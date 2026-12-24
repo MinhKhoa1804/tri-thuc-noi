@@ -30,6 +30,7 @@ export default function AskPage() {
   const latestFetch = useRef(0);
   const msgSeq = useRef(0);
   const threadEndRef = useRef(null);
+  const panelRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -58,6 +59,13 @@ export default function AskPage() {
       threadEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [messages.length, asking]);
+
+  // Trên điện thoại khung trích dẫn nằm dưới hội thoại: cuộn tới để người dùng thấy nguồn vừa chọn.
+  useEffect(() => {
+    if (activeSource.index !== null) {
+      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [activeSource]);
 
   async function submitQuestion(rawText) {
     const trimmed = String(rawText ?? "").trim();
@@ -119,7 +127,8 @@ export default function AskPage() {
   }
 
   function handleKeyDown(event) {
-    if (event.key === "Enter" && !event.shiftKey) {
+    // isComposing: Enter đang dùng để chốt chữ của bộ gõ tiếng Việt, chưa phải để gửi
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submitQuestion(questionInput);
     }
@@ -313,7 +322,7 @@ export default function AskPage() {
                 value={questionInput}
                 onChange={(e) => setQuestionInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                disabled={asking}
+                readOnly={asking} // không dùng disabled: con trỏ sẽ mất khỏi ô sau mỗi câu hỏi
               />
               <span className="muted ask-char-count">
                 {questionInput.length}/{MAX_QUESTION_LEN}
@@ -331,6 +340,7 @@ export default function AskPage() {
         </section>
 
         <CitationPanel
+          panelRef={panelRef}
           citations={activeCitations}
           selectedIndex={activeSource.index}
           onSelect={(idx) =>

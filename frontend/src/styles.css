@@ -1354,6 +1354,7 @@ mark {
 .citation-panel {
   position: sticky;
   top: 74px;
+  scroll-margin: 74px 0 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;

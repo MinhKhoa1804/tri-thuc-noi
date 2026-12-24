@@ -16,7 +16,10 @@ export function parseAnswerSegments(text, citationCount = 0) {
     const raw = match[0];
     const num = Number(match[1]);
     const prevChar = start > 0 ? input[start - 1] : "";
-    const isAttachedToWord = prevChar !== "" && WORD_CHAR_BEFORE.test(prevChar);
+    // "]" đứng trước: cặp ngoặc trước là nguồn ([1][2]) thì đây cũng là nguồn, còn là chỉ số
+    // mảng (m[2][1]) thì đây cũng là chỉ số mảng.
+    const followsIndex = prevChar === "]" && start !== lastIndex;
+    const isAttachedToWord = WORD_CHAR_BEFORE.test(prevChar) || followsIndex;
     const hasCitation = Number.isInteger(num) && num >= 1 && num <= citationCount;
 
     if (!isAttachedToWord && hasCitation) {

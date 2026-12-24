@@ -106,7 +106,7 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   3. Ô nhập không giới hạn độ dài theo contract (`q` tối đa 200 ký tự): dùng `maxLength`.
   4. Ghi "10 kết quả" trong khi còn nhiều hơn, vì API chỉ trả `k` kết quả đầu. Đã tăng lên 20 và ghi rõ "20 kết quả khớp nhất".
 
-### AG-04 · Trang Hỏi trợ lý — `review`
+### AG-04 · Trang Hỏi trợ lý — `done`
 - **Được sửa:** `frontend/src/pages/Ask*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-04)
 - **Làm:** giao diện chat; câu trả lời hiện số nguồn `[1]` bấm được → khung trích dẫn (tài liệu, trang, đoạn gốc); khi `found=false` hiện kiểu thông báo khác; trạng thái đang trả lời.
 - **Theo contract v0.4:**
@@ -118,6 +118,11 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - Đã dựng `AskPage.jsx` (chat, lọc học phần, câu hỏi mẫu cho cả `found=true`/`false`, `textarea` `maxLength={500}` kèm bộ đếm, khoá nút gửi và hiện trạng thái đang trả lời trên CPU, dùng `latestFetch` bỏ qua phản hồi cũ khi làm mới hội thoại, lỗi 503/mạng hiện nguyên `detail` và giữ câu hỏi trong ô, bubble `found=false` tách biệt kiểu cảnh báo), `AnswerText.jsx` (văn bản thuần giữ xuống dòng, không HTML, chỉ biến `[i]` có nguồn tương ứng và không dính sau chữ/số/gạch dưới như `a[1]` thành nút) và `CitationPanel.jsx` (tài liệu, số trang, đoạn trích gốc giữ xuống dòng).
   - Đã thay Placeholder AG-04 trong `App.jsx` và thêm CSS responsive dùng biến `:root` Tri Thức Nội; không sửa `api.js` (`USE_MOCK = true`), không thêm thư viện, không có mã màu cứng hay `dangerouslySetInnerHTML`.
   - Kiểm tra: `npm.cmd run build` xanh (1.11s), unit-test `parseAnswerSegments` (`[1][2]`, `a[1]`, `arr[2]`, `mảng[1]`, `[0]`, `[3]`, XSS, `\n`) và mock `api.ask` (`found=true` có 2 nguồn, `found=false` 0 nguồn) đều đạt; nhánh `ag/AG-04`, chưa merge vào `main`.
+- **Kết quả review** (Claude Code, 2026-12-24, chạy với mock và backend thật, LLM giả): đạt, đã gộp. Văn bản thuần an toàn, lỗi 503 giữ câu hỏi, không lặp lại lỗi của AG-02 và AG-03. Claude Code sửa luôn 4 lỗi nhỏ, Antigravity lưu ý cho các trang sau:
+  1. Trên điện thoại, bấm `[1]` thì khung trích dẫn đổi ở ngoài tầm nhìn. Nội dung thay đổi do người dùng bấm phải nằm trong màn hình: cuộn tới nó.
+  2. Phím Enter gửi luôn khi bộ gõ đang ghép chữ: phải kiểm tra `event.nativeEvent.isComposing`.
+  3. Ô nhập bị `disabled` trong lúc chờ nên mất con trỏ: dùng `readOnly`.
+  4. `m[2][1]` bị hiểu thành nguồn `[1]`.
 
 ### AG-05 · Script dữ liệu giả — `todo`
 - **Được sửa:** `backend/scripts/seed.py`, `backend/data/seed/**`

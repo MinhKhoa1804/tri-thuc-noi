@@ -11,3 +11,4 @@
 | 2026-12-24 | Claude Code | Khoa | Viết mô-đun `search` (chỉ mục ngược, BM25, tìm không dấu, đoạn trích, đồng bộ chỉ mục), test, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết `chunking.py`, `embedding.py`, `vector_store.py`, đồng bộ kho vector với CSDL, chọn mô hình nhúng `multilingual-e5-small`, test, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-03: trang tìm kiếm (Antigravity viết; Claude Code review và sửa 4 lỗi nhỏ) | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Antigravity, Claude Code | Khoa | AG-04: trang Hỏi trợ lý (Antigravity viết; Claude Code review và sửa 4 lỗi nhỏ) | (Khoa điền sau khi đọc lại mã) |

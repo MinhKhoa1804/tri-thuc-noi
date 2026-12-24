@@ -4,6 +4,7 @@ export default function CitationPanel({
   selectedIndex = null,
   onSelect,
   onClose,
+  panelRef,
 }) {
   const activeIndex =
     selectedIndex !== null && selectedIndex >= 0 && selectedIndex < citations.length
@@ -12,7 +13,7 @@ export default function CitationPanel({
   const activeCitation = activeIndex !== null ? citations[activeIndex] : null;
 
   return (
-    <aside className="card citation-panel" aria-label="Khung trích dẫn nguồn">
+    <aside ref={panelRef} className="card citation-panel" aria-label="Khung trích dẫn nguồn">
       <div className="citation-panel-header">
         <h2>Trích dẫn nguồn</h2>
         {activeCitation && onClose && (

@@ -2,6 +2,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, ProtectedRoute } from "./AuthContext.jsx";
 import Layout from "./components/Layout.jsx";
+import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
+import LibraryPage from "./pages/LibraryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 
 function Placeholder({ title, description, taskCode }) {
@@ -29,16 +31,8 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route
-            path="/"
-            element={
-              <Placeholder
-                title="Thư viện học liệu"
-                taskCode="AG-02"
-                description="Cây học phần → chương, danh sách tài liệu, chi tiết phiên bản và tải lên học liệu sẽ được xây dựng ở AG-02."
-              />
-            }
-          />
+          <Route path="/" element={<LibraryPage />} />
+          <Route path="/documents/:id" element={<LibraryDetailPage />} />
           <Route
             path="/search"
             element={

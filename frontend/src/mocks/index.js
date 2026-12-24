@@ -1,4 +1,5 @@
 export { MOCK_USERS, stripPassword } from "./users.js";
+export { MOCK_CLASSES } from "./classes.js";
 export { MOCK_COURSES } from "./courses.js";
 export { MOCK_DOCUMENTS } from "./documents.js";
 export {

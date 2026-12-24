@@ -33,10 +33,12 @@ export default function Layout() {
         <div className="topbar-inner">
           <div className="brand-group">
             <NavLink to="/" className="brand" onClick={() => setMenuOpen(false)}>
-              <span className="brand-mark" aria-hidden="true">
-                TL
-              </span>
-              <span>Thư viện học liệu số</span>
+              <img
+                src="/logo.webp"
+                alt="Logo Tri Thức Nội"
+                className="brand-logo"
+              />
+              <span>Tri Thức Nội</span>
             </NavLink>
             {USE_MOCK && <span className="badge badge-warn">Chế độ mock</span>}
           </div>

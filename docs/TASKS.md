@@ -57,8 +57,8 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
 - **Kiểm tra:** `npm install && npm run build` không lỗi; `npm run dev` mở được mọi trang.
 - **Ghi chú bàn giao:**
   - Đã dựng `frontend/src/api.js` (`USE_MOCK = true`, token `localStorage`, header `Authorization: Bearer`), bộ mock trong `frontend/src/mocks/` (3 học phần, 8 tài liệu, 3 tài khoản giả `admin`/`gv01`/`hv01` mật khẩu `123`), `AuthContext.jsx`, `components/Layout.jsx` (ẩn mục `Xem lại câu hỏi` và `Thống kê` với vai trò `student`, có menu thu gọn mobile), `pages/LoginPage.jsx` và `styles.css`.
-  - Đã chạy `npm.cmd install && npm.cmd run build` xanh (816ms), kiểm tra `npm.cmd run dev` trả HTTP 200 cho cả 6 route (`/`, `/login`, `/search`, `/ask`, `/review`, `/stats`) và smoke-test toàn bộ hàm mock trong `api.js` (kể cả chặn `student` gọi `listQaLogs` với lỗi 403).
-  - Không thêm thư viện ngoài `package.json`; nhánh `ag/AG-01`, chưa merge vào `main`.
+  - Đã áp dụng nhận diện thương hiệu **Tri Thức Nội** theo `docs/brand/README.md`: chép `logo.webp` sang `frontend/public/logo.webp`, cập nhật favicon & `<title>` trong `index.html`, logo 34px + nền `--brand-navy` trên thanh điều hướng, logo 120px + khẩu hiệu trên trang đăng nhập, khai báo biến `:root` (`--brand-navy`, `--brand-blue`, `--brand-cyan`, `--brand-white`, `--brand-bg`) và style `<mark>` cyan nhạt; không có mã màu viết cứng trong JSX.
+  - Đã chạy `npm.cmd install && npm.cmd run build` xanh (`dist/logo.webp` đã có), kiểm tra `npm.cmd run dev` trả HTTP 200 cho cả 6 route và smoke-test các hàm mock trong `api.js`; nhánh `ag/AG-01`, chưa merge vào `main`.
 
 ### AG-02 · Trang Thư viện học liệu — `todo` (sau AG-01)
 - **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`

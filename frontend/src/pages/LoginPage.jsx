@@ -49,13 +49,13 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="card login-card">
         <div className="login-header">
-          <div className="brand-mark brand-mark-lg" aria-hidden="true">
-            TL
-          </div>
-          <h1>Thư viện học liệu số</h1>
-          <p className="muted">
-            Đăng nhập để tra cứu học liệu và sử dụng trợ lý hỏi đáp.
-          </p>
+          <img
+            src="/logo.webp"
+            alt="Logo Tri Thức Nội"
+            className="login-logo"
+          />
+          <h1>Tri Thức Nội</h1>
+          <p className="muted">Thư viện học liệu số &amp; trợ lý học tập</p>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>

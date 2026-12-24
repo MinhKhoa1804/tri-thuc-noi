@@ -1126,6 +1126,291 @@ mark {
   line-height: 1.6;
 }
 
+/* ---------- Trang Hỏi trợ lý (AG-04) ---------- */
+.ask-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ask-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ask-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.ask-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 520px;
+}
+
+.ask-thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 320px;
+  max-height: 62vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ask-empty {
+  margin: auto 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 12px;
+}
+
+.ask-samples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chat-row {
+  display: flex;
+}
+
+.chat-row-user {
+  justify-content: flex-end;
+}
+
+.chat-row-bot {
+  justify-content: flex-start;
+}
+
+.chat-bubble {
+  max-width: 88%;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-bubble-user {
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  color: var(--brand-navy);
+}
+
+.chat-bubble-bot {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.chat-bubble-not-found {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-text);
+  color: var(--warn-text);
+}
+
+.chat-bubble-loading {
+  border-style: dashed;
+}
+
+.chat-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.chat-bubble-not-found .chat-meta {
+  color: var(--warn-text);
+}
+
+.chat-user-text,
+.ask-answer-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.citation-ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--brand-cyan);
+  background: var(--accent-soft);
+  color: var(--brand-navy);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 5px;
+  margin: 0 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+
+.citation-ref:hover,
+.citation-ref.active {
+  background: var(--brand-cyan);
+  color: var(--brand-white);
+}
+
+.chat-sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.citation-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--brand-navy);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.citation-chip:hover,
+.citation-chip.active {
+  border-color: var(--brand-cyan);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.ask-error {
+  margin: 0;
+}
+
+.ask-composer {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ask-input-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ask-input-wrap textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 56px;
+  max-height: 160px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.ask-input-wrap textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.ask-char-count {
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.ask-send-btn {
+  min-width: 112px;
+  min-height: 44px;
+}
+
+/* ---------- Khung trích dẫn nguồn ---------- */
+.citation-panel {
+  position: sticky;
+  top: 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.citation-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.citation-panel-header h2 {
+  font-size: 1.05rem;
+}
+
+.citation-empty {
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.citation-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.citation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.citation-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.citation-doc-title {
+  font-size: 0.98rem;
+  color: var(--brand-navy);
+}
+
+.citation-quote {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-left: 3px solid var(--brand-cyan);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
 /* ---------- Đáp ứng điện thoại ---------- */
 @media (max-width: 768px) {
   .topbar-inner {
@@ -1212,5 +1497,26 @@ mark {
   .search-hit-header {
     flex-direction: column;
     gap: 6px;
+  }
+
+  .ask-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .citation-panel {
+    position: static;
+  }
+
+  .chat-bubble {
+    max-width: 96%;
+  }
+
+  .ask-composer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ask-send-btn {
+    width: 100%;
   }
 }

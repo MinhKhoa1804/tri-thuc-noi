@@ -57,6 +57,9 @@ Mỗi bộ ôn tập mới có thêm bản tóm tắt theo mục, dẫn số tra
 ### M-14 · Quản trị người dùng, lớp, học phần; tự đổi mật khẩu — `review` · trình bày: Khoa
 `auth/admin.py`, trang Quản trị và Đổi mật khẩu. Đổi mật khẩu hoặc khoá tài khoản thì phiên cũ hết hiệu lực ngay. Giải thích: `docs/giai_thich/auth.md`.
 
+### M-15 · Nhập danh sách lớp từ Excel — `review` · trình bày: Khoa
+`auth/roster.py`, `components/RosterImport.jsx`. Xem trước rồi mới ghi, trả về tệp tài khoản để phát cho lớp. Cần cài thêm `openpyxl` (đã có trong `requirements.txt`). Giải thích: `docs/giai_thich/auth.md`.
+
 ---
 
 ## Việc của thành viên không cần môi trường lập trình

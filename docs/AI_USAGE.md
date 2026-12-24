@@ -23,3 +23,4 @@
 | 2026-12-24 | Claude Code | Khoa | Viết mô-đun ôn tập (sinh thẻ ghi nhớ, câu trắc nghiệm), trang Ôn tập, test, tài liệu giải thích; đo thử với `qwen2.5:3b` | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết phần tóm tắt theo chương (chia mục, TextRank, kiểm tra căn cứ), mục Tóm tắt trên giao diện, test, tài liệu; đo thử với `qwen2.5:3b` | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết phần quản trị người dùng, lớp, học phần và tự đổi mật khẩu (API, giao diện, test, tài liệu) | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Claude Code | Khoa | Viết phần nhập danh sách lớp từ Excel (đọc tệp, API, giao diện, test, tài liệu) | (Khoa điền sau khi đọc lại mã) |

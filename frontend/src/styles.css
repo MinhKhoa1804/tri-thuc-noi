@@ -2319,6 +2319,11 @@ mark {
   margin: 0;
 }
 
+.roster-rows {
+  max-height: 420px;
+  overflow: auto;
+}
+
 .account-card {
   max-width: 480px;
   padding: 20px;

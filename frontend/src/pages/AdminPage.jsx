@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as api from "../api.js";
 import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
 import DeleteButton from "../components/DeleteButton.jsx";
+import RosterImport from "../components/RosterImport.jsx";
 
 const PAGE_SIZE = 50; // khớp PAGE_SIZE ở backend/app/modules/auth/admin.py
 
@@ -539,10 +540,16 @@ function CourseForm({ initial, busy, onSave, onCancel }) {
 }
 
 /** Danh sách mã, tên và một cột riêng; dùng chung cho lớp và học phần vì cách thêm, sửa, xoá như nhau. */
-function CatalogTab({ noun, title, fetcher, save, remove, Form, extraTitle, extra }) {
+function CatalogTab({ noun, title, fetcher, save, remove, Form, extraTitle, extra, Import }) {
   const { items, reload, status } = useList(fetcher);
   const [editing, setEditing] = useState(null);
+  const [importing, setImporting] = useState(null); // lớp đang nhập danh sách
   const { busy, run, notice } = useAction();
+
+  function open(item) {
+    setImporting(null);
+    setEditing(item);
+  }
 
   async function handleSave(body) {
     const id = editing === "new" ? undefined : editing.id;
@@ -556,7 +563,7 @@ function CatalogTab({ noun, title, fetcher, save, remove, Form, extraTitle, extr
     <section className="card admin-section" aria-label={title}>
       {notice}
       <div>
-        <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+        <button type="button" className="btn btn-primary" onClick={() => open("new")}>
           Thêm {noun}
         </button>
       </div>
@@ -568,6 +575,9 @@ function CatalogTab({ noun, title, fetcher, save, remove, Form, extraTitle, extr
           onSave={handleSave}
           onCancel={() => setEditing(null)}
         />
+      )}
+      {importing && (
+        <Import key={importing.id} group={importing} onImported={reload} onClose={() => setImporting(null)} />
       )}
       {status}
       {items && (
@@ -589,11 +599,24 @@ function CatalogTab({ noun, title, fetcher, save, remove, Form, extraTitle, extr
                   <td>{extra(item)}</td>
                   <td>
                     <div className="admin-actions">
+                      {Import && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={busy}
+                          onClick={() => {
+                            setEditing(null);
+                            setImporting(item);
+                          }}
+                        >
+                          Nhập từ Excel
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
                         disabled={busy}
-                        onClick={() => setEditing(item)}
+                        onClick={() => open(item)}
                       >
                         Sửa
                       </button>
@@ -632,6 +655,7 @@ const TABS = [
         Form={ClassForm}
         extraTitle="Thành viên"
         extra={(item) => item.member_count}
+        Import={RosterImport}
       />
     ),
   },

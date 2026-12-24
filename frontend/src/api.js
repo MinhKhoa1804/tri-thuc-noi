@@ -1104,6 +1104,22 @@ export const saveClass = (body, id) =>
   id ? change("PUT", `/admin/classes/${id}`, body) : change("POST", "/admin/classes", body);
 export const deleteClass = (id) => change("DELETE", `/admin/classes/${id}`);
 
+/** Nhập học viên từ tệp Excel. confirm = false chỉ để xem trước, không ghi gì. */
+export async function importRoster(classId, file, confirm) {
+  if (USE_MOCK) rejectChange();
+  const body = new FormData();
+  body.append("file", file);
+  body.append("confirm", String(confirm));
+  return request(`/admin/classes/${classId}/import`, { method: "POST", body });
+}
+
+/** Lưu tệp tài khoản (.xlsx dạng base64) do máy chủ trả về. */
+export function saveAccountsFile(base64, classCode) {
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  const type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  triggerBrowserDownload(new Blob([bytes], { type }), `Tai-khoan-${classCode}.xlsx`);
+}
+
 export const saveCourse = (body, id) =>
   id ? change("PUT", `/courses/${id}`, body) : change("POST", "/courses", body);
 export const deleteCourse = (id) => change("DELETE", `/courses/${id}`);

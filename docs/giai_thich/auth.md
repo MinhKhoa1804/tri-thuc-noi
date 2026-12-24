@@ -29,11 +29,26 @@ Mã nguồn: `auth/admin.py`, chỉ quản trị viên gọi được. Trang **Q
 - **Giảng viên đang có tài liệu** không chuyển thành học viên được, vì người tải lên luôn quản lý được tài liệu của mình.
 - **Xoá lớp** chỉ gỡ thành viên khỏi lớp. Lớp đang được cấp quyền xem tài liệu thì phải gỡ quyền trước.
 
+### Nhập danh sách lớp từ Excel
+Mã nguồn: `auth/roster.py` (đọc và ghi tệp, không đụng CSDL) và `import_class` trong `auth/admin.py`. Thư viện `openpyxl` chỉ lấy nội dung từng ô, phần hiểu danh sách do nhóm viết.
+
+1. **Tìm dòng tên cột** trong 30 dòng đầu, vì danh sách thật thường có tên trường, tên lớp ở trên. Tên cột được bỏ dấu, viết thường rồi so với các cách viết thường gặp (“Mã học viên”, “MSSV”, “Họ và tên”, “Họ đệm” + “Tên”).
+2. **Đọc từng dòng, kiểm tra** thiếu mã, thiếu tên, mã sai dạng, trùng mã. Dòng lỗi được giữ lại kèm lý do để người dùng tìm lại trong Excel.
+3. **So với tài khoản đã có:** chưa có thì tạo mới, đã có thì chỉ thêm vào lớp. Tài khoản giảng viên, quản trị viên bị bỏ qua. Tên đã lưu không bị ghi đè.
+4. **Xem trước rồi mới ghi.** Khi ghi thì cả danh sách nằm trong một giao dịch: lỗi giữa chừng thì không ai được thêm.
+5. **Trả về tệp tài khoản** có mật khẩu ngẫu nhiên. Tệp chỉ có một lần, vì CSDL chỉ giữ bản băm.
+
+Độ phức tạp: O(số ô) để đọc, kiểm tra trùng mã bằng bảng băm O(1) mỗi dòng. Tốn thời gian nhất là băm mật khẩu (khoảng 0,25 giây mỗi cái) nên chạy song song trên nhiều nhân.
+
+Giới hạn: 300 học viên và 2 MB mỗi tệp, chỉ nhận `.xlsx`. Nhập danh sách không gỡ người cũ khỏi lớp.
+
 ## 4. Câu hỏi vấn đáp có thể gặp
 1. **401 khác 403 thế nào?** 401 là chưa đăng nhập hoặc token hỏng; 403 là đã đăng nhập nhưng không đủ quyền.
 2. **Sửa vai trò trong token được không?** Không. Sửa nội dung thì chữ ký sai. Hơn nữa server lấy vai trò từ CSDL, không lấy từ token.
 3. **JWT có được mã hoá không?** Không, chỉ được ký. Ai có token cũng đọc được nội dung, nên không đặt thông tin mật vào đó.
 4. **Vì sao mật khẩu tối đa 72 byte?** Đó là giới hạn của bcrypt.
-5. **Hạn chế?** Chưa giới hạn số lần đăng nhập sai và chưa thu hồi được riêng một token (chỉ thu hồi được tất cả phiên của một người, bằng cách đổi mật khẩu). Thêm người dùng phải làm từng người một, chưa nhập được từ tệp Excel.
+5. **Hạn chế?** Chưa giới hạn số lần đăng nhập sai và chưa thu hồi được riêng một token (chỉ thu hồi được tất cả phiên của một người, bằng cách đổi mật khẩu).
 6. **Dấu vết mật khẩu trong token có làm lộ mật khẩu không?** Không. Đó là 16 ký tự đầu của SHA-256 tính trên bản băm bcrypt có muối, không suy ngược ra mật khẩu được.
 7. **Vì sao nhập sai mật khẩu hiện tại lại trả 422 chứ không phải 401?** Phiên đăng nhập vẫn hợp lệ. Trả 401 thì giao diện hiểu là hết phiên và đẩy người dùng ra trang đăng nhập.
+8. **Vì sao không lấy ngày sinh hay mã học viên làm mật khẩu ban đầu?** Người khác trong lớp đoán được. Mật khẩu ngẫu nhiên lấy từ `secrets`, không dùng `random` vì `random` đoán được chuỗi tiếp theo.
+9. **Tệp Excel độc hại thì sao?** Giới hạn cả kích thước tệp lẫn kích thước sau khi giải nén (`.xlsx` là tệp nén, có thể nhỏ mà bung ra rất lớn). Khi ghi tệp tài khoản, mọi ô đều là chữ nên họ tên bắt đầu bằng `=` không thành công thức.

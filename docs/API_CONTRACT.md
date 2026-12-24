@@ -70,6 +70,7 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | DELETE | `/admin/users/{id}` | admin | → `204`; `409` nếu đã có tài liệu hoặc nhật ký |
 | GET, POST | `/admin/classes` | admin | `{code,name}` → `Class` kèm `member_count` |
 | PUT, DELETE | `/admin/classes/{id}` | admin | như trên; xoá lớp đang được cấp quyền thì `409` |
+| POST | `/admin/classes/{id}/import` | admin | multipart: `file` (.xlsx), `confirm` (mặc định `false`, chỉ xem trước) → `{rows:[{line,username,full_name,status,note}],done,accounts_file}`; `status`: `new\|add\|member\|error`; `accounts_file` là tệp .xlsx dạng base64, chỉ có khi vừa tạo tài khoản. Tệp không dùng được thì `422` |
 | GET | `/classes` | lecturer, admin | → `Class[]` (để chọn khi cấp quyền) |
 | GET | `/documents?course_id&chapter_id&q` | mọi | → `Document[]` (chỉ tài liệu được xem) |
 | POST | `/documents` (multipart) | lecturer, admin | `course_id,title,author,kind,license_note,chapter_id?,file` → `DocumentDetail`. Mới tạo chỉ người tải lên và admin thấy, cần cấp quyền để học viên xem |

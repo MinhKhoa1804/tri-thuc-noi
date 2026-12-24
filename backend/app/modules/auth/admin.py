@@ -6,9 +6,12 @@ làm, nên quy tắc này đủ để hệ thống luôn còn ít nhất một q
 
 from __future__ import annotations
 
+import base64
+import os
+from concurrent.futures import ThreadPoolExecutor
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
@@ -17,6 +20,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.contracts import Role
 from app.core.db import get_db
 from app.core.security import LOCKED, hash_password
+from app.modules.auth import roster
 from app.modules.auth.deps import CurrentUser, require_role
 from app.modules.auth.models import ClassGroup, User, class_members
 from app.modules.auth.router import Password
@@ -28,7 +32,7 @@ router = APIRouter(tags=["admin"], dependencies=[Depends(require_role(Role.ADMIN
 Db = Annotated[Session, Depends(get_db)]
 
 
-Username = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Za-z0-9._-]{3,64}$")]
+Username = Annotated[str, StringConstraints(strip_whitespace=True, pattern=f"^{roster.USERNAME.pattern}$")]
 FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
 RoleName = Literal["admin", "lecturer", "student"]
 
@@ -73,6 +77,20 @@ class ClassIn(BaseModel):
 class ClassDetail(ClassIn):
     id: int
     member_count: int
+
+
+class ImportRow(BaseModel):
+    line: int
+    username: str
+    full_name: str
+    status: Literal["new", "add", "member", "error"]  # tạo tài khoản | chỉ thêm vào lớp | đã ở trong lớp | bỏ qua
+    note: str = ""
+
+
+class ImportResult(BaseModel):
+    rows: list[ImportRow]
+    done: bool  # False: mới xem trước, chưa ghi gì
+    accounts_file: str | None = None  # tệp .xlsx dạng base64, chỉ có khi vừa tạo tài khoản mới
 
 
 def _conflict(message: str) -> HTTPException:
@@ -253,3 +271,76 @@ def delete_class(class_id: int, db: Db) -> None:
         raise _conflict("Lớp đang được cấp quyền xem tài liệu nên không xoá được, hãy gỡ quyền trước")
     db.execute(delete(ClassGroup).where(ClassGroup.id == group.id))
     db.commit()
+
+
+# ---------- Nhập danh sách lớp ----------
+
+
+def _compare(db: Session, group: ClassGroup, students: list[roster.Student]) -> list[tuple[ImportRow, User | None]]:
+    """So danh sách trong tệp với tài khoản đã có. Không sửa gì."""
+    names = [student.username.lower() for student in students if not student.error]
+    query = select(User).where(func.lower(User.username).in_(names)).options(selectinload(User.classes))
+    known = {user.username.lower(): user for user in db.scalars(query)}
+    result = []
+    for student in students:
+        user = None if student.error else known.get(student.username.lower())
+        state, note = "new", student.error
+        if student.error:
+            state = "error"
+        elif user is not None and user.role != Role.STUDENT.value:
+            state, note = "error", "Mã này là tài khoản của giảng viên hoặc quản trị viên"
+        elif user is not None:
+            state = "member" if group in user.classes else "add"
+            if user.full_name.casefold() != student.full_name.casefold():
+                note = f"Tên trong hệ thống là {user.full_name}, được giữ nguyên"
+        row = ImportRow(
+            line=student.line, username=student.username, full_name=student.full_name, status=state, note=note
+        )
+        result.append((row, user))
+    return result
+
+
+@router.post("/admin/classes/{class_id}/import")
+def import_class(
+    class_id: int,
+    db: Db,
+    file: Annotated[UploadFile, File()],
+    confirm: Annotated[bool, Form()] = False,
+) -> ImportResult:
+    """Nhập học viên từ tệp Excel. confirm=False chỉ để xem trước.
+
+    Dòng có lỗi thì bỏ qua, các dòng khác vẫn nhập. Chỉ thêm, không gỡ ai khỏi lớp.
+    """
+    group = _get_class(db, class_id)
+    try:
+        students = roster.read(file.file.read(roster.MAX_BYTES + 1))
+    except roster.RosterError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    compared = _compare(db, group, students)
+    rows = [row for row, _ in compared]
+    if not confirm:
+        return ImportResult(rows=rows, done=False)
+
+    new = [row for row in rows if row.status == "new"]
+    passwords = [roster.new_password() for _ in new]
+    # bcrypt cố ý chậm (khoảng 0,25 giây một mật khẩu) nhưng nhả khoá GIL, nên chạy song song nhanh hơn hẳn
+    with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as pool:
+        hashes = list(pool.map(hash_password, passwords))
+    for row, password_hash in zip(new, hashes, strict=True):
+        db.add(
+            User(
+                username=row.username, full_name=row.full_name, role=Role.STUDENT.value,
+                password_hash=password_hash, classes=[group],
+            )
+        )  # fmt: skip
+    for row, user in compared:
+        if row.status == "add":
+            user.classes.append(group)
+    try:
+        db.commit()  # một giao dịch: hoặc nhập được cả danh sách, hoặc không ghi gì
+    except IntegrityError as exc:
+        db.rollback()
+        raise _conflict("Danh sách vừa bị thay đổi ở nơi khác, hãy xem trước lại") from exc
+    accounts = [(row.username, row.full_name, password) for row, password in zip(new, passwords, strict=True)]
+    content = roster.accounts_file(group.code, accounts) if accounts else None
+    return ImportResult(rows=rows, done=True, accounts_file=content and base64.b64encode(content).decode("ascii"))

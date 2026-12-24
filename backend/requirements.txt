@@ -6,6 +6,7 @@ python-multipart>=0.0.9
 pyjwt>=2.8
 python-dotenv>=1.0
 bcrypt>=4.1
+openpyxl>=3.1  # nhập danh sách lớp từ Excel
 
 # Đọc tệp & OCR (thư viện phụ trợ; phần xử lý văn bản do nhóm tự viết)
 pymupdf>=1.24

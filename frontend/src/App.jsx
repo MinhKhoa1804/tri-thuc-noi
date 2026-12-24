@@ -5,6 +5,7 @@ import Layout from "./components/Layout.jsx";
 import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
 import LibraryPage from "./pages/LibraryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import SearchPage from "./pages/SearchPage.jsx";
 
 function Placeholder({ title, description, taskCode }) {
   return (
@@ -33,16 +34,7 @@ export default function App() {
         >
           <Route path="/" element={<LibraryPage />} />
           <Route path="/documents/:id" element={<LibraryDetailPage />} />
-          <Route
-            path="/search"
-            element={
-              <Placeholder
-                title="Tìm kiếm toàn văn"
-                taskCode="AG-03"
-                description="Ô tìm kiếm, lọc theo học phần và hiển thị kết quả kèm đoạn trích nổi bật sẽ được xây dựng ở AG-03."
-              />
-            }
-          />
+          <Route path="/search" element={<SearchPage />} />
           <Route
             path="/ask"
             element={

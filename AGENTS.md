@@ -4,7 +4,10 @@ Bạn là trợ lý phụ. Trưởng đội kỹ thuật là Claude Code; ngư�
 
 ## Cách nhận việc
 1. Đọc `docs/TASKS.md`. Chỉ làm task có mã `AG-xx` được giao trong câu lệnh, trạng thái `todo`.
-2. Tạo nhánh `ag/AG-xx` từ `main` (`git checkout main && git pull && git checkout -b ag/AG-xx`).
+2. **Chỉ làm việc trong thư mục `D:\Tri_thuc_noi_ag`** (git worktree riêng của Antigravity).
+   Không bao giờ mở, sửa hay `git checkout` trong `D:\Tri_thuc_noi` — đó là thư mục của Claude Code.
+   Tạo nhánh mới cho task: `git switch -c ag/AG-xx main` (nếu nhánh đã có thì `git switch ag/AG-xx`).
+   Không `git switch main` trong worktree này (main đang được dùng ở thư mục kia).
 3. Đổi trạng thái task thành `doing`.
 4. Làm xong: chạy kiểm tra ghi trong task, commit với thông điệp `AG-xx: <mô tả ngắn>`,
    đổi trạng thái thành `review`, ghi 1–3 dòng "Ghi chú bàn giao" dưới task.

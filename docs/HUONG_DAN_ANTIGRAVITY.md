@@ -11,13 +11,17 @@ Bạn là người chuyển lời giữa hai bên bằng các câu lệnh mẫu 
 
 ## 1. Kết nối (làm một lần)
 
-1. **Mở dự án:** trong Antigravity chọn **File → Open Folder** rồi chọn `D:\Tri_thuc_noi`. Đây phải là chính thư mục Claude Code đang làm việc.
+1. **Mở dự án:** trong Antigravity chọn **File → Open Folder** rồi chọn **`D:\Tri_thuc_noi_ag`**.
+   - Đây là git worktree riêng của Antigravity: cùng một repo, nhưng thư mục làm việc khác.
+   - Claude Code dùng `D:\Tri_thuc_noi` (nhánh `main`).
+   - Nhờ vậy, hai bên chuyển nhánh không ảnh hưởng nhau.
+   - **Không mở `D:\Tri_thuc_noi` trong Antigravity.**
 2. **Kiểm tra quy tắc:** repo đã có sẵn `.agent/rules/project.md`. Đây là rule của workspace, luôn bật, yêu cầu Antigravity đọc `AGENTS.md`.
    - Mở phần **Customizations / Rules** của Antigravity và kiểm tra có rule `project` ở mục Workspace.
    - Nếu không thấy, tạo một Workspace rule mới, chế độ *Always On*, rồi dán toàn bộ nội dung `AGENTS.md` vào.
 3. **Chế độ làm việc:** khi giao task, chọn chế độ **Planning** (có kế hoạch, cho bạn duyệt trước). Không dùng chế độ tự chạy hoàn toàn.
    - Nếu có tuỳ chọn duyệt lệnh terminal, để ở mức **hỏi trước khi chạy**.
-4. **Kiểm tra Git:** mở terminal trong Antigravity và chạy `git status`. Kết quả phải báo đang ở nhánh `main`.
+4. **Kiểm tra Git:** mở terminal trong Antigravity và chạy `git worktree list`. Kết quả phải có hai dòng: `D:/Tri_thuc_noi [main]` và `D:/Tri_thuc_noi_ag [ag/...]`.
 
 **Lưu ý:** commit do Antigravity tạo mang tên Git của repo (`Group_3_B5D15`).
 - Antigravity chỉ làm phần giao diện và dữ liệu giả. Phần cốt lõi do nhóm trưởng và Claude Code viết.
@@ -35,7 +39,8 @@ Tóm tắt lại cho tôi: (1) bạn được phép và không được phép s�
 ### Lệnh giao task (đổi `AG-01` thành mã task cần làm)
 ```
 Làm task AG-01 trong docs/TASKS.md, tuân thủ AGENTS.md.
-- Tạo nhánh ag/AG-01 từ main, đổi trạng thái task sang doing.
+- Làm trong D:\Tri_thuc_noi_ag. Tạo nhánh: git switch -c ag/AG-01 main
+  (đã có thì git switch ag/AG-01), đổi trạng thái task sang doing.
 - Lập kế hoạch cho tôi duyệt trước khi sửa code.
 - Chỉ sửa các tệp trong mục "Được sửa" của task.
 - Xong thì chạy phần "Kiểm tra" của task, commit "AG-01: <mô tả>",

@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Iterator
+from datetime import datetime
 from itertools import chain
 
 from fastapi import HTTPException, status
 from sqlalchemy import delete, func, or_, select, update
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.contracts import Page, Role
@@ -146,6 +146,24 @@ def unfinished_sets(db: Session) -> list[int]:
     return list(db.scalars(select(StudySet.id).where(StudySet.status == "pending").order_by(StudySet.id)))
 
 
+def _still_waiting(db: Session, set_id: int, created_at: datetime | None) -> bool:
+    """Bộ đang sinh có còn không? Gọi ngay TRƯỚC khi ghi, trong cùng giao dịch với việc ghi.
+
+    Chỉ hỏi theo id là chưa đủ: SQLite cấp lại id của bộ vừa xoá cho bộ tạo sau, nên nội dung của bộ
+    cũ có thể ghi nhầm vào bộ mới. Vì vậy so thêm thời điểm tạo.
+
+    Dùng UPDATE (giữ nguyên giá trị) thay cho SELECT để giữ khoá ghi đến khi commit: không ai xoá
+    hay tạo lại được bộ này ở giữa lúc kiểm tra và lúc ghi.
+    """
+    found = db.scalar(
+        update(StudySet)
+        .where(StudySet.id == set_id, StudySet.status == "pending")
+        .values(status="pending")
+        .returning(StudySet.created_at)
+    )
+    return found is not None and found == created_at
+
+
 def generate(
     set_id: int, sessions: sessionmaker[Session], should_stop: Callable[[], bool] = lambda: False
 ) -> None:
@@ -153,29 +171,29 @@ def generate(
     trạng thái cho giảng viên thấy.
     """
     saved = False  # đã có gì dùng được chưa
-    error = None
+    error = created_at = None
     try:
         with sessions() as db:
             study_set = db.get(StudySet, set_id)
             if study_set is None or study_set.status != "pending":
                 return
-            target = study_set.target
+            target, created_at = study_set.target, study_set.created_at
             pages = _pages(db, study_set.version_id, study_set.page_from, study_set.page_to)
+            if not _still_waiting(db, set_id, created_at):
+                return
             for table in (StudyPoint, StudyCard):  # phần dở dang của lần chạy trước
                 db.execute(delete(table).where(table.set_id == set_id))
             db.commit()
         # Mỗi bước là một lần gọi LLM. Ghi ngay từng bước để giảng viên thấy tiến độ
         for rows in chain(_summary_steps(set_id, pages), _card_steps(set_id, pages, target)):
             with sessions() as db:
-                if db.get(StudySet, set_id) is None:
-                    return
+                if not _still_waiting(db, set_id, created_at):
+                    return  # đã bị xoá
                 db.add_all(rows)
                 db.commit()
             saved = saved or bool(rows)
             if should_stop():
                 return  # vẫn "pending": lần khởi động sau làm lại
-    except IntegrityError:
-        return  # bộ bị xoá giữa chừng nên khoá ngoại báo lỗi
     except LlmUnavailable as exc:
         error = str(exc)
     except Exception:
@@ -183,6 +201,8 @@ def generate(
         error = "Lỗi hệ thống khi sinh bộ ôn tập"
     # Mô hình lỗi giữa chừng nhưng đã có tóm tắt hoặc thẻ thì vẫn dùng được phần đã sinh
     with sessions() as db:
+        if not _still_waiting(db, set_id, created_at):
+            return
         has_cards = db.scalar(select(StudyCard.id).where(StudyCard.set_id == set_id).limit(1)) is not None
         if not has_cards and error is None:
             error = "Không tìm thấy khái niệm nào để làm thẻ trong khoảng trang này, hãy thử khoảng trang khác"

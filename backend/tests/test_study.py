@@ -1,7 +1,9 @@
 """Test bộ ôn tập: nhận chương, chọn đoạn, kiểm tra thẻ, ghép câu trắc nghiệm, tóm tắt, API (LLM giả)."""
 
+import time
+
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import sessionmaker
 
 from app.contracts import Chunk, Page
@@ -389,3 +391,41 @@ def test_set_deleted_while_generating(db, api, document, fake_llm, monkeypatch):
     run(db, set_id)
     # Dừng ngay sau lần gọi đầu, không viết tiếp cho một bộ đã xoá
     assert fake_llm == [] and db.scalars(select(StudyPoint)).all() == []
+
+
+@pytest.mark.parametrize("replaced_at", [1, 3])  # khi đang viết tóm tắt; khi đang rút thẻ
+def test_new_set_reusing_the_id_gets_nothing_from_the_deleted_one(
+    db, api, document, fake_llm, monkeypatch, replaced_at
+):
+    """SQLite cấp lại số của bộ vừa xoá cho bộ tạo sau, nên chỉ hỏi "còn bộ số này không" là chưa đủ."""
+    lecturer = api["lecturer"]
+    set_id = new_set(lecturer, document, page_from=1, page_to=3).json()["id"]
+    working, calls = llm.generate, []
+
+    def replace_midway(*args, **kwargs):
+        calls.append(args)
+        if len(calls) == replaced_at:
+            time.sleep(0.05)
+            lecturer("DELETE", f"/study/sets/{set_id}")
+            assert new_set(lecturer, document, page_from=5, page_to=6).json()["id"] == set_id
+        return working(*args, **kwargs)
+
+    monkeypatch.setattr(llm, "generate", replace_midway)
+    run(db, set_id)
+    assert len(calls) == replaced_at  # dừng ngay, không viết tiếp cho bộ đã xoá
+    assert db.get(StudySet, set_id).status == "pending"
+    assert db.scalars(select(StudyPoint)).all() == [] == db.scalars(select(StudyCard)).all()
+
+    run(db, set_id)  # đến lượt bộ mới
+    assert db.get(StudySet, set_id).status == "ready"
+    assert {card.page_no for card in db.scalars(select(StudyCard))} == {5, 6}
+    assert {point.page_no for point in db.scalars(select(StudyPoint))} <= {5, 6}
+
+
+def test_waiting_set_from_the_previous_release_is_still_generated(db, api, document, fake_llm):
+    """Bộ tạo trước khi nâng cấp có giờ tạo do SQLite điền, không có phần lẻ của giây."""
+    set_id = new_set(api["lecturer"], document).json()["id"]
+    db.execute(text("UPDATE study_sets SET created_at = '2026-12-20 02:00:00'"))
+    db.commit()
+    run(db, set_id)
+    assert db.get(StudySet, set_id).status == "ready"

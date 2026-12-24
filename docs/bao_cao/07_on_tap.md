@@ -40,6 +40,10 @@ Khó khăn chính: mô hình ngôn ngữ nhỏ chạy trên CPU chỉ đọc đ�
 
 Đáp án sai là mô tả của ba khái niệm khác ở trang gần nhất. Nhóm từng để mô hình tự viết đáp án sai, nhưng nó hay viết ra câu cũng đúng.
 
+### 3.4. Xoá một bộ khi đang sinh
+
+SQLite cấp lại số của bộ vừa xoá cho bộ tạo sau. Nếu luồng nền chỉ hỏi "còn bộ số này không" thì nội dung của bộ cũ có thể ghi nhầm vào bộ mới. Vì vậy trước mỗi lần ghi, hệ thống so cả số lẫn thời điểm tạo, trong cùng giao dịch với việc ghi.
+
 ## 4. Độ phức tạp
 
 | Bước | Thời gian |

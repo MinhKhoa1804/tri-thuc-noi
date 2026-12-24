@@ -54,6 +54,9 @@ Mô-đun `study`, trang Ôn tập. Giảng viên sinh bộ theo chương, duyệ
 ### M-13 · Tóm tắt theo chương (N2) — `review` · trình bày: Đức Anh
 Mỗi bộ ôn tập mới có thêm bản tóm tắt theo mục, dẫn số trang (`study/summary.py`: TextRank chọn câu, LLM viết gọn). Bộ sinh trước đó không có tóm tắt, muốn có thì sinh lại.
 
+### M-14 · Quản trị người dùng, lớp, học phần; tự đổi mật khẩu — `review` · trình bày: Khoa
+`auth/admin.py`, trang Quản trị và Đổi mật khẩu. Đổi mật khẩu hoặc khoá tài khoản thì phiên cũ hết hiệu lực ngay. Giải thích: `docs/giai_thich/auth.md`.
+
 ---
 
 ## Việc của thành viên không cần môi trường lập trình

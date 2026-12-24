@@ -8,7 +8,7 @@ from fastapi import HTTPException
 
 from app.contracts import Role
 from app.core.config import settings
-from app.core.security import ALGORITHM, create_access_token, hash_password, verify_password
+from app.core.security import ALGORITHM, create_access_token, hash_password, password_stamp, verify_password
 from app.modules.auth.deps import require_role
 from tests.conftest import PASSWORD
 
@@ -56,18 +56,18 @@ def test_me_requires_valid_token(client, users):
 
 
 def test_expired_and_forged_tokens_are_rejected(client, users):
-    uid = str(users["admin"].id)
+    claims = {"sub": str(users["admin"].id), "pwd": password_stamp(users["admin"].password_hash)}
     past = datetime.now(UTC) - timedelta(minutes=1)
     future = datetime.now(UTC) + timedelta(hours=1)
-    expired = jwt.encode({"sub": uid, "exp": past}, settings.jwt_secret, ALGORITHM)
-    forged = jwt.encode({"sub": uid, "exp": future}, "k" * 64, ALGORITHM)
+    expired = jwt.encode(claims | {"exp": past}, settings.jwt_secret, ALGORITHM)
+    forged = jwt.encode(claims | {"exp": future}, "k" * 64, ALGORITHM)
     for token in (expired, forged):
         assert client.get("/api/auth/me", headers=_bearer(token)).status_code == 401
 
 
 def test_deleted_user_token_stops_working(client, db, users):
     user = users["lecturer"]
-    token = create_access_token(user.id, user.role)
+    token = create_access_token(user.id, user.role, user.password_hash)
     db.delete(user)
     db.commit()
     assert client.get("/api/auth/me", headers=_bearer(token)).status_code == 401

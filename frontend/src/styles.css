@@ -2232,3 +2232,94 @@ mark {
     flex-direction: column;
   }
 }
+
+/* ---------- Quản trị ---------- */
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.admin-toolbar .form-group {
+  flex: 1 1 180px;
+  margin: 0;
+}
+
+.admin-form {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.admin-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-checks legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.admin-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.data-table .admin-actions,
+.data-table .study-confirm {
+  flex-wrap: nowrap;
+}
+
+.data-table .btn {
+  white-space: nowrap;
+}
+
+.admin-chapters {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-chapters li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-chapters .form-group {
+  flex: 1;
+  margin: 0;
+}
+
+.account-card {
+  max-width: 480px;
+  padding: 20px;
+}

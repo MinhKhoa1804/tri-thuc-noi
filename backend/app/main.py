@@ -14,6 +14,7 @@ from app.core.errors import register_error_handlers
 from app.core.init_db import create_tables
 from app.core.instance_lock import instance_lock
 from app.modules.analytics.router import router as analytics_router
+from app.modules.auth.admin import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.ingest import jobs
 from app.modules.ingest.router import router as ingest_router
@@ -53,7 +54,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth_router, library_router, ingest_router, search_router, rag_router, study_router, analytics_router):
+for r in (
+    auth_router, admin_router, library_router, ingest_router, search_router, rag_router, study_router,
+    analytics_router,
+):  # fmt: skip
     app.include_router(r, prefix="/api")
 
 

@@ -8,6 +8,7 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 ```jsonc
 // User
 { "id": 1, "username": "gv01", "full_name": "Giảng viên A", "role": "lecturer", "class_ids": [1] }
+// AdminUser = User + { "locked": false }
 // Course
 { "id": 1, "code": "KTLT", "name": "Kỹ thuật lập trình",
   "chapters": [{ "id": 3, "order": 1, "title": "Chương 1. Tổng quan" }] }
@@ -62,6 +63,13 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | POST | `/courses` | admin | `{code,name,chapters:[{order,title}]}` → `Course` |
 | PUT | `/courses/{id}` | admin | `{code,name,chapters:[{id?,order,title}]}` (danh sách chương đầy đủ) → `Course` |
 | DELETE | `/courses/{id}` | admin | → `204`; còn tài liệu thì `409` |
+| POST | `/auth/password` | mọi | `{current_password,new_password}` → `{access_token,token_type}`; token cũ hết hiệu lực, phải lưu token mới. Sai mật khẩu hiện tại thì `422` |
+| GET | `/admin/users?q&role&class_id&page` | admin | → `{items:AdminUser[],total}`, 50 người mỗi trang |
+| POST | `/admin/users` | admin | `{username,full_name,role,password,class_ids?}` → `201 AdminUser`; mật khẩu từ 8 ký tự; trùng tên đăng nhập thì `409` |
+| PATCH | `/admin/users/{id}` | admin | `{full_name?,role?,password?,class_ids?,locked?:true}` → `AdminUser`; đặt mật khẩu mới là mở khoá; `409` khi tự khoá, tự đổi vai trò |
+| DELETE | `/admin/users/{id}` | admin | → `204`; `409` nếu đã có tài liệu hoặc nhật ký |
+| GET, POST | `/admin/classes` | admin | `{code,name}` → `Class` kèm `member_count` |
+| PUT, DELETE | `/admin/classes/{id}` | admin | như trên; xoá lớp đang được cấp quyền thì `409` |
 | GET | `/classes` | lecturer, admin | → `Class[]` (để chọn khi cấp quyền) |
 | GET | `/documents?course_id&chapter_id&q` | mọi | → `Document[]` (chỉ tài liệu được xem) |
 | POST | `/documents` (multipart) | lecturer, admin | `course_id,title,author,kind,license_note,chapter_id?,file` → `DocumentDetail`. Mới tạo chỉ người tải lên và admin thấy, cần cấp quyền để học viên xem |

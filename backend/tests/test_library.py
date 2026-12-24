@@ -27,7 +27,7 @@ class Api:
 
     def __init__(self, client, user):
         self.client = client
-        self.headers = {"Authorization": f"Bearer {create_access_token(user.id, user.role)}"}
+        self.headers = {"Authorization": f"Bearer {create_access_token(user.id, user.role, user.password_hash)}"}
 
     def __call__(self, method, path, **kwargs):
         return self.client.request(method, f"/api{path}", headers=self.headers, **kwargs)

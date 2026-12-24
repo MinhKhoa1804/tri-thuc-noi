@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: "/study", label: "Ôn tập" },
   { to: "/review", label: "Xem lại câu hỏi", roles: ["lecturer", "admin"] },
   { to: "/stats", label: "Thống kê", roles: ["lecturer", "admin"] },
+  { to: "/admin", label: "Quản trị", roles: ["admin"] },
 ];
 
 export default function Layout() {
@@ -79,6 +80,9 @@ export default function Layout() {
                     {ROLE_LABELS[user.role] || user.role}
                   </span>
                 </div>
+                <NavLink to="/account" className="btn btn-secondary btn-sm" onClick={() => setMenuOpen(false)}>
+                  Đổi mật khẩu
+                </NavLink>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"

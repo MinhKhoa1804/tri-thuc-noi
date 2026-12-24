@@ -1045,3 +1045,65 @@ export async function deleteStudyPoint(setId, pointId) {
   if (USE_MOCK) return rejectInMock();
   return request(`/study/sets/${setId}/points/${pointId}`, { method: "DELETE" });
 }
+
+// ---------- Tài khoản và quản trị ----------
+
+function rejectChange() {
+  requireMockUser();
+  throw createError("Bản dùng thử không lưu thay đổi. Chức năng này chạy trên bản có máy chủ.", 503);
+}
+
+/** Gửi thay đổi lên máy chủ; bản dùng thử thì báo không lưu được. */
+function change(method, path, body) {
+  if (USE_MOCK) return Promise.resolve().then(rejectChange);
+  return request(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+}
+
+/** Đổi mật khẩu của chính mình. Token cũ hết hiệu lực nên phải lưu token mới. */
+export async function changePassword(currentPassword, newPassword) {
+  const data = await change("POST", "/auth/password", {
+    current_password: currentPassword,
+    new_password: newPassword,
+  });
+  setToken(data.access_token);
+}
+
+export async function listUsers({ q, role, class_id, page = 1 } = {}) {
+  if (USE_MOCK) {
+    await delay();
+    requireMockRole(["admin"]);
+    const keyword = normalizeForMatch(q);
+    const items = MOCK_USERS.filter(
+      (u) =>
+        (!role || u.role === role) &&
+        (!class_id || u.class_ids.includes(Number(class_id))) &&
+        normalizeForMatch(`${u.username} ${u.full_name}`).includes(keyword)
+    ).map((u) => ({ ...stripPassword(u), locked: false }));
+    return { items, total: items.length };
+  }
+  return request(`/admin/users${buildQuery({ q, role, class_id, page })}`);
+}
+
+export const createUser = (body) => change("POST", "/admin/users", body);
+export const updateUser = (id, changes) => change("PATCH", `/admin/users/${id}`, changes);
+export const deleteUser = (id) => change("DELETE", `/admin/users/${id}`);
+
+export async function listClassDetails() {
+  if (USE_MOCK) {
+    await delay();
+    requireMockRole(["admin"]);
+    return MOCK_CLASSES.map((c) => ({
+      ...c,
+      member_count: MOCK_USERS.filter((u) => u.class_ids.includes(c.id)).length,
+    }));
+  }
+  return request("/admin/classes");
+}
+
+export const saveClass = (body, id) =>
+  id ? change("PUT", `/admin/classes/${id}`, body) : change("POST", "/admin/classes", body);
+export const deleteClass = (id) => change("DELETE", `/admin/classes/${id}`);
+
+export const saveCourse = (body, id) =>
+  id ? change("PUT", `/courses/${id}`, body) : change("POST", "/courses", body);
+export const deleteCourse = (id) => change("DELETE", `/courses/${id}`);

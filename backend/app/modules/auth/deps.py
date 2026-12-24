@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.contracts import Role
 from app.core.db import get_db
-from app.core.security import decode_access_token
+from app.core.security import LOCKED, decode_access_token, password_stamp
 from app.modules.auth.models import User
 
 _bearer = HTTPBearer(auto_error=False, description="Token lấy từ /api/auth/login")
@@ -34,7 +34,7 @@ def get_current_user(
     """Đọc header Authorization: Bearer <token> và trả về người dùng.
 
     Luôn đọc lại người dùng từ CSDL (không tin vai trò ghi trong token), nhờ đó khi
-    quản trị đổi vai trò hoặc xoá tài khoản thì có hiệu lực ngay.
+    quản trị đổi vai trò, khoá hoặc xoá tài khoản thì có hiệu lực ngay.
     """
     unauthorized = HTTPException(
         status.HTTP_401_UNAUTHORIZED,
@@ -47,7 +47,9 @@ def get_current_user(
     if payload is None:
         raise unauthorized
     user = db.get(User, int(payload["sub"]))
-    if user is None:
+    if user is None or user.password_hash == LOCKED:
+        raise unauthorized
+    if payload.get("pwd") != password_stamp(user.password_hash):  # mật khẩu đã đổi sau khi cấp token
         raise unauthorized
     return user
 

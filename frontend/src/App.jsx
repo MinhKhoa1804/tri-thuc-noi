@@ -2,6 +2,8 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, ProtectedRoute } from "./AuthContext.jsx";
+import AccountPage from "./pages/AccountPage.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
 import AskPage from "./pages/AskPage.jsx";
 import Layout from "./components/Layout.jsx";
 import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
@@ -36,6 +38,15 @@ export default function App() {
           <Route path="/ask" element={<AskPage />} />
           <Route path="/study" element={<StudyPage />} />
           <Route path="/study/:id" element={<StudySetPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <AdminPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/review"
             element={

@@ -118,8 +118,8 @@ export function ProtectedRoute({ roles, children }) {
       <div className="card state-card">
         <h2>Không có quyền truy cập</h2>
         <p className="muted">
-          Trang này chỉ dành cho vai trò giảng viên hoặc quản trị viên. Tài khoản
-          hiện tại của bạn là <strong>{ROLE_LABELS[user.role] || user.role}</strong>.
+          Trang này chỉ dành cho: {roles.map((role) => ROLE_LABELS[role].toLowerCase()).join(", ")}. Tài
+          khoản hiện tại của bạn là <strong>{ROLE_LABELS[user.role] || user.role}</strong>.
         </p>
         <Link className="btn btn-primary" to="/">
           Về trang Thư viện

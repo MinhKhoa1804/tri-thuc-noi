@@ -13,3 +13,8 @@ export {
   MOCK_TOP_DOCUMENTS,
   MOCK_TOP_TOPICS,
 } from "./stats.js";
+export {
+  MOCK_VERSION_STATUS_META,
+  MOCK_SPECIAL_PAGES,
+  buildMockPageText,
+} from "./pages.js";

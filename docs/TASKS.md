@@ -153,7 +153,7 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   4. Bộ lọc học phần chỉ áp dụng cho biểu đồ chủ đề nhưng đặt ở đầu trang, và đổi lọc làm trắng cả trang: chuyển vào thẻ chủ đề, giữ số liệu cũ khi tải.
   5. Nhãn biểu đồ chủ đề dính nhau ở 375px: đổi sang cột ngang.
 
-### AG-07 · Xem nội dung trang và trạng thái xử lý — `todo` (sau AG-02)
+### AG-07 · Xem nội dung trang và trạng thái xử lý — `review` (sau AG-02)
 - **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/pages/Reader*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thêm route đọc trang), `frontend/src/api.js` (chỉ thêm `versionStatus`, `getPage`, `reprocess` theo contract v0.4)
 - **Làm:**
   - Trang đọc `/read/:versionId/:pageNo`: hiện văn bản một trang, nút trang trước/sau, ô nhảy tới trang, nhãn "Nhận dạng từ ảnh (OCR)" khi `from_ocr`. Giữ nguyên xuống dòng, không render HTML từ nội dung.
@@ -164,3 +164,7 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - API trạng thái chỉ cho người tải lên và admin: không gọi cho người khác. Trang không tồn tại hoặc chưa xử lý xong trả 404: hiện thông báo và nút quay lại tài liệu.
   - Chuyển trang nhanh nhiều lần thì chỉ hiện trang bấm sau cùng (xem lưu ý review AG-03, AG-06).
 - **Kiểm tra:** `npm.cmd run build`; thao tác được với mock ở đủ bốn trạng thái.
+- **Ghi chú bàn giao:**
+  - Đã thêm `mocks/pages.js` (khớp mọi trang `MOCK_SEARCH_HITS`/`MOCK_ANSWERS`, có trang OCR `101:2`, `106:1`, trang chứa `<stdio.h>` thuần `101:1`, đủ 4 trạng thái `pending`/`processing`/`ready`/`failed`) và bổ sung `versionStatus`, `getPage`, `reprocess` trong `api.js` (giữ `USE_MOCK = true`, mô phỏng chuyển `pending → processing → ready` khi poll).
+  - Đã dựng `ReaderPage.jsx` (`/read/:versionId/:pageNo`: văn bản thuần giữ xuống dòng, không HTML, nhãn OCR, trước/sau/nhảy trang kèm `isComposing`, `latestFetch` chống đè khi chuyển trang nhanh, giữ nội dung cũ khi đang chuyển trang cùng phiên bản, xử lý 404 và lỗi khác tách biệt); cập nhật `LibraryDetailPage.jsx` (chỉ gọi `versionStatus`/`reprocess` khi `can_manage = true`, poll mỗi 3 giây và dừng khi xong/rời trang/401/403 mà không làm trắng trang hay mất form đang nhập, hiện `error` + nút "Xử lý lại" khi `failed`, nút "Đọc" cho mọi người có quyền xem khi `ready`), `SearchPage.jsx` (bấm kết quả mở `/read/:versionId/:pageNo`), `CitationPanel.jsx` (nút "Mở trang") và `App.jsx` (thêm route đọc).
+  - Kiểm tra: `npm.cmd ci` (0 lỗ hổng), `npm.cmd run build` xanh (495ms, gói chính 82.88 kB gzip, `StatsPage` vẫn lazy), không có mã màu cứng hay `dangerouslySetInnerHTML`, kiểm thử Node ESM đủ 4 trạng thái + quyền `403`/`404`/`409` + mọi trang đích từ Tìm kiếm đều xanh; nhánh `ag/AG-07`, chưa merge, chưa push.

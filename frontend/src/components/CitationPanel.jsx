@@ -1,4 +1,6 @@
 // Khung hiển thị trích dẫn nguồn tương ứng với số [i] người dùng bấm.
+import { Link } from "react-router-dom";
+
 export default function CitationPanel({
   citations = [],
   selectedIndex = null,
@@ -63,6 +65,15 @@ export default function CitationPanel({
           <blockquote className="citation-quote">
             {activeCitation.quote}
           </blockquote>
+
+          <div className="citation-actions">
+            <Link
+              to={`/read/${activeCitation.version_id}/${activeCitation.page_no}`}
+              className="btn btn-primary btn-sm"
+            >
+              Mở trang {activeCitation.page_no} →
+            </Link>
+          </div>
         </div>
       )}
     </aside>

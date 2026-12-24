@@ -1632,6 +1632,154 @@ mark {
   font-size: 0.85rem;
 }
 
+/* ---------- Trang đọc tài liệu & trạng thái xử lý (AG-07) ---------- */
+.reader-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reader-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.reader-doc-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+}
+
+.reader-page-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.reader-page-info h1 {
+  font-size: 1.2rem;
+}
+
+.reader-loading-tag {
+  font-size: 0.84rem;
+}
+
+.reader-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reader-jump-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.reader-jump-form input[type="number"] {
+  width: 68px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--surface);
+  text-align: center;
+}
+
+.reader-content-card {
+  padding: 24px;
+  transition: opacity 0.15s ease;
+}
+
+.reader-content-card.reader-loading {
+  opacity: 0.6;
+}
+
+.reader-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--text);
+  max-width: 78ch;
+}
+
+.reader-error-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.version-status-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.version-meta-hint {
+  font-size: 0.8rem;
+}
+
+.version-error-text {
+  font-size: 0.82rem;
+  color: var(--error-text);
+  max-width: 340px;
+  line-height: 1.4;
+}
+
+.version-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.search-hit-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  transition: background-color 0.15s ease;
+}
+
+.search-hit-link:hover {
+  background: var(--primary-soft);
+}
+
+.search-hit-open {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--brand-blue);
+}
+
+.citation-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* ---------- Đáp ứng điện thoại ---------- */
 @media (max-width: 768px) {
   .topbar-inner {
@@ -1761,5 +1909,22 @@ mark {
 
   .qa-item-actions .btn {
     width: 100%;
+  }
+
+  .reader-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reader-nav-controls {
+    justify-content: space-between;
+  }
+
+  .reader-content-card {
+    padding: 16px;
+  }
+
+  .version-row-actions {
+    justify-content: flex-start;
   }
 }

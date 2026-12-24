@@ -7,6 +7,7 @@ import Layout from "./components/Layout.jsx";
 import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
 import LibraryPage from "./pages/LibraryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import ReaderPage from "./pages/ReaderPage.jsx";
 import ReviewPage from "./pages/ReviewPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 
@@ -28,6 +29,7 @@ export default function App() {
         >
           <Route path="/" element={<LibraryPage />} />
           <Route path="/documents/:id" element={<LibraryDetailPage />} />
+          <Route path="/read/:versionId/:pageNo" element={<ReaderPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/ask" element={<AskPage />} />
           <Route

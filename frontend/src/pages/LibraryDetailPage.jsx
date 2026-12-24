@@ -39,6 +39,10 @@ export default function LibraryDetailPage() {
   const [newVersionFile, setNewVersionFile] = useState(null);
   const [uploadingVersion, setUploadingVersion] = useState(false);
 
+  // Trạng thái chi tiết từ /ingest/versions/{id}/status (chỉ gọi khi can_manage = true).
+  const [versionStatuses, setVersionStatuses] = useState({});
+  const [reprocessingId, setReprocessingId] = useState(null);
+
   // Xác nhận xoá tài liệu
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -84,6 +88,139 @@ export default function LibraryDetailPage() {
   useEffect(() => {
     loadDetail();
   }, [loadDetail]);
+
+  // Chỉ gọi API trạng thái cho người quản lý (người tải lên / admin).
+  // Poll mỗi 3 giây khi còn phiên bản ở trạng thái pending hoặc processing; dừng khi xong hoặc rời trang.
+  const activeVersionKey = doc?.can_manage
+    ? doc.versions
+        .filter((v) => v.status === "pending" || v.status === "processing")
+        .map((v) => v.id)
+        .sort((a, b) => a - b)
+        .join(",")
+    : "";
+
+  const failedVersionKey = doc?.can_manage
+    ? doc.versions
+        .filter((v) => v.status === "failed")
+        .map((v) => v.id)
+        .sort((a, b) => a - b)
+        .join(",")
+    : "";
+
+  // Lấy lý do lỗi cho các phiên bản đang ở trạng thái failed (chỉ 1 lần khi tải/đổi danh sách).
+  useEffect(() => {
+    if (!doc?.can_manage || !failedVersionKey) return undefined;
+    let active = true;
+    const ids = failedVersionKey.split(",").map(Number);
+
+    async function fetchFailedReasons() {
+      const results = await Promise.allSettled(
+        ids.map((vid) => api.versionStatus(vid).then((info) => ({ vid, info })))
+      );
+      if (!active) return;
+      setVersionStatuses((prev) => {
+        const next = { ...prev };
+        results.forEach((res) => {
+          if (res.status === "fulfilled") {
+            next[res.value.vid] = res.value.info;
+          }
+        });
+        return next;
+      });
+    }
+
+    fetchFailedReasons();
+    return () => {
+      active = false;
+    };
+  }, [doc?.can_manage, failedVersionKey]);
+
+  // Poll trạng thái mỗi 3 giây cho các phiên bản pending / processing.
+  useEffect(() => {
+    if (!doc?.can_manage || !activeVersionKey) return undefined;
+    let active = true;
+    let timerId = null;
+    const ids = activeVersionKey.split(",").map(Number);
+
+    async function pollStatuses() {
+      const results = await Promise.allSettled(
+        ids.map((vid) => api.versionStatus(vid).then((info) => ({ vid, info })))
+      );
+      if (!active) return;
+
+      const updates = {};
+      let unauthorized = false;
+      results.forEach((res) => {
+        if (res.status === "fulfilled") {
+          updates[res.value.vid] = res.value.info;
+        } else if (res.reason?.status === 401 || res.reason?.status === 403) {
+          unauthorized = true;
+        }
+      });
+
+      if (Object.keys(updates).length > 0) {
+        setVersionStatuses((prev) => ({ ...prev, ...updates }));
+        setDoc((prev) => {
+          if (!prev) return prev;
+          let changed = false;
+          const nextVersions = prev.versions.map((ver) => {
+            const info = updates[ver.id];
+            if (info && info.status !== ver.status) {
+              changed = true;
+              return { ...ver, status: info.status };
+            }
+            return ver;
+          });
+          if (!changed) return prev;
+          return {
+            ...prev,
+            current_version: nextVersions[0] || prev.current_version,
+            versions: nextVersions,
+          };
+        });
+      }
+
+      if (unauthorized && timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    timerId = setInterval(pollStatuses, 3000);
+    return () => {
+      active = false;
+      if (timerId) clearInterval(timerId);
+    };
+  }, [doc?.can_manage, activeVersionKey]);
+
+  async function handleReprocess(version) {
+    setActionError("");
+    setActionNotice("");
+    setReprocessingId(version.id);
+    try {
+      await api.reprocess(version.id);
+      setVersionStatuses((prev) => ({
+        ...prev,
+        [version.id]: { status: "pending", pages: 0, ocr_pages: 0, error: null },
+      }));
+      setDoc((prev) => {
+        if (!prev) return prev;
+        const nextVersions = prev.versions.map((v) =>
+          v.id === version.id ? { ...v, status: "pending" } : v
+        );
+        return {
+          ...prev,
+          current_version: nextVersions[0] || prev.current_version,
+          versions: nextVersions,
+        };
+      });
+      setActionNotice(`Đã gửi yêu cầu xử lý lại phiên bản v${version.version_no}.`);
+    } catch (err) {
+      setActionError(err.message || "Không thể yêu cầu xử lý lại phiên bản.");
+    } finally {
+      setReprocessingId(null);
+    }
+  }
 
   async function handleDownloadVersion(versionNo) {
     setActionError("");
@@ -250,10 +387,18 @@ export default function LibraryDetailPage() {
           </div>
 
           <div className="detail-actions">
+            {doc.current_version?.status === "ready" && (
+              <Link
+                to={`/read/${doc.current_version.id}/1`}
+                className="btn btn-primary btn-sm"
+              >
+                Đọc tài liệu
+              </Link>
+            )}
             {doc.can_download && (
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-secondary btn-sm"
                 onClick={() => handleDownloadVersion(doc.current_version?.version_no)}
                 disabled={downloadingVersion !== null}
               >
@@ -443,39 +588,91 @@ export default function LibraryDetailPage() {
                 <th>Định dạng</th>
                 <th>Trạng thái xử lý</th>
                 <th>Thời gian tải lên</th>
-                {doc.can_download && <th className="col-actions">Tải về</th>}
+                <th className="col-actions">Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              {doc.versions.map((ver, index) => (
-                <tr key={ver.id}>
-                  <td>
-                    <strong>v{ver.version_no}</strong>
-                    {index === 0 && (
-                      <span className="badge badge-accent ml-6">Mới nhất</span>
-                    )}
-                  </td>
-                  <td>{(ver.file_type || "file").toUpperCase()}</td>
-                  <td>
-                    <DocumentStatusBadge status={ver.status} />
-                  </td>
-                  <td>{formatLocalDateTime(ver.uploaded_at)}</td>
-                  {doc.can_download && (
-                    <td className="col-actions">
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => handleDownloadVersion(ver.version_no)}
-                        disabled={downloadingVersion !== null}
-                      >
-                        {downloadingVersion === ver.version_no
-                          ? "Đang tải..."
-                          : "Tải"}
-                      </button>
+              {doc.versions.map((ver, index) => {
+                const statusInfo = versionStatuses[ver.id];
+                const isProcessing =
+                  ver.status === "pending" || ver.status === "processing";
+
+                return (
+                  <tr key={ver.id}>
+                    <td>
+                      <strong>v{ver.version_no}</strong>
+                      {index === 0 && (
+                        <span className="badge badge-accent ml-6">Mới nhất</span>
+                      )}
                     </td>
-                  )}
-                </tr>
-              ))}
+                    <td>{(ver.file_type || "file").toUpperCase()}</td>
+                    <td>
+                      <div className="version-status-cell">
+                        <DocumentStatusBadge status={ver.status} />
+                        {doc.can_manage && isProcessing && (
+                          <span className="muted version-meta-hint">
+                            Đang tự cập nhật mỗi 3 giây...
+                          </span>
+                        )}
+                        {doc.can_manage &&
+                          ver.status === "ready" &&
+                          statusInfo?.pages > 0 && (
+                            <span className="muted version-meta-hint">
+                              {statusInfo.pages} trang
+                              {statusInfo.ocr_pages > 0
+                                ? ` (${statusInfo.ocr_pages} OCR)`
+                                : ""}
+                            </span>
+                          )}
+                        {doc.can_manage &&
+                          ver.status === "failed" &&
+                          statusInfo?.error && (
+                            <span className="version-error-text">
+                              {statusInfo.error}
+                            </span>
+                          )}
+                      </div>
+                    </td>
+                    <td>{formatLocalDateTime(ver.uploaded_at)}</td>
+                    <td className="col-actions">
+                      <div className="version-row-actions">
+                        {ver.status === "ready" && (
+                          <Link
+                            to={`/read/${ver.id}/1`}
+                            className="btn btn-primary btn-sm"
+                          >
+                            Đọc
+                          </Link>
+                        )}
+                        {doc.can_download && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => handleDownloadVersion(ver.version_no)}
+                            disabled={downloadingVersion !== null}
+                          >
+                            {downloadingVersion === ver.version_no
+                              ? "Đang tải..."
+                              : "Tải"}
+                          </button>
+                        )}
+                        {doc.can_manage && ver.status === "failed" && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => handleReprocess(ver)}
+                            disabled={reprocessingId === ver.id}
+                          >
+                            {reprocessingId === ver.id
+                              ? "Đang gửi..."
+                              : "Xử lý lại"}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

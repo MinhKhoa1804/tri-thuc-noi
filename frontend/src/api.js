@@ -8,10 +8,13 @@ import {
   MOCK_NOT_FOUND_ANSWER,
   MOCK_QA_LOGS,
   MOCK_SEARCH_HITS,
+  MOCK_SPECIAL_PAGES,
   MOCK_STATS_OVERVIEW,
   MOCK_TOP_DOCUMENTS,
   MOCK_TOP_TOPICS,
   MOCK_USERS,
+  MOCK_VERSION_STATUS_META,
+  buildMockPageText,
   stripPassword,
 } from "./mocks/index.js";
 
@@ -29,6 +32,9 @@ let mockDocuments = MOCK_DOCUMENTS.map((doc) => ({
   access: doc.access.map((r) => ({ ...r })),
 }));
 let mockQaLogs = MOCK_QA_LOGS.map((log) => ({ ...log }));
+const mockVersionMeta = new Map(
+  Object.entries(MOCK_VERSION_STATUS_META).map(([k, v]) => [Number(k), { ...v, pollCount: 0 }])
+);
 
 let unauthorizedHandler = null;
 
@@ -658,6 +664,134 @@ export async function setAccess(id, rules) {
   return request(`/documents/${id}/access`, {
     method: "PUT",
     body: JSON.stringify(rules),
+  });
+}
+
+// ---------- Trạng thái xử lý & đọc nội dung trang (contract v0.4) ----------
+
+function findMockDocAndVersion(versionId) {
+  const targetId = Number(versionId);
+  for (const doc of mockDocuments) {
+    const version = doc.versions.find((v) => Number(v.id) === targetId);
+    if (version) return { doc, version };
+  }
+  return null;
+}
+
+function getOrInitMockVersionMeta(version) {
+  const id = Number(version.id);
+  if (!mockVersionMeta.has(id)) {
+    mockVersionMeta.set(id, {
+      status: version.status,
+      pages: version.status === "ready" ? 6 : 0,
+      ocr_pages: 0,
+      error: version.status === "failed" ? "Lỗi trích xuất nội dung tệp." : null,
+      pollCount: 0,
+    });
+  }
+  return mockVersionMeta.get(id);
+}
+
+/** Chỉ dành cho người tải lên và admin: kiểm tra trạng thái xử lý một phiên bản. */
+export async function versionStatus(versionId) {
+  if (USE_MOCK) {
+    await delay(140);
+    const user = requireMockUser();
+    const found = findMockDocAndVersion(versionId);
+    if (!found) {
+      throw createError("Không tìm thấy phiên bản tài liệu.", 404);
+    }
+    const { doc, version } = found;
+    if (!getMockPermissions(doc, user).can_manage) {
+      throw createError("Bạn không có quyền xem trạng thái xử lý phiên bản này.", 403);
+    }
+    const meta = getOrInitMockVersionMeta(version);
+    // Mô phỏng chuyển trạng thái pending -> processing -> ready khi giao diện poll mỗi 3 giây.
+    if (meta.status === "pending") {
+      meta.pollCount += 1;
+      if (meta.pollCount >= 1) {
+        meta.status = "processing";
+        version.status = "processing";
+      }
+    } else if (meta.status === "processing") {
+      meta.pollCount += 1;
+      if (meta.pollCount >= 2) {
+        meta.status = "ready";
+        meta.pages = Number(version.id) === 106 ? 10 : 8;
+        meta.ocr_pages = Number(version.id) === 106 ? 10 : 1;
+        meta.error = null;
+        version.status = "ready";
+      }
+    }
+    return {
+      status: meta.status,
+      pages: meta.pages,
+      ocr_pages: meta.ocr_pages,
+      error: meta.error,
+    };
+  }
+  return request(`/ingest/versions/${versionId}/status`);
+}
+
+/** Đọc nội dung văn bản một trang của phiên bản đã xử lý xong (ai có quyền xem đều đọc được). */
+export async function getPage(versionId, pageNo) {
+  if (USE_MOCK) {
+    await delay(160);
+    const user = requireMockUser();
+    const found = findMockDocAndVersion(versionId);
+    if (!found || !getMockPermissions(found.doc, user).can_view) {
+      throw createError("Không tìm thấy trang tài liệu hoặc bạn không có quyền xem.", 404);
+    }
+    const { doc, version } = found;
+    if (version.status !== "ready") {
+      throw createError("Phiên bản tài liệu chưa xử lý xong, chưa thể đọc nội dung.", 404);
+    }
+    const meta = getOrInitMockVersionMeta(version);
+    const totalPages = Math.max(1, Number(meta.pages) || 6);
+    const requestedPage = Number(pageNo);
+    if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > totalPages) {
+      throw createError(`Trang ${pageNo} không tồn tại (tài liệu có ${totalPages} trang).`, 404);
+    }
+    const special = MOCK_SPECIAL_PAGES[`${version.id}:${requestedPage}`];
+    return {
+      version_id: version.id,
+      document_id: doc.id,
+      page_no: requestedPage,
+      total_pages: totalPages,
+      text:
+        special?.text ||
+        buildMockPageText(doc.title, version.version_no, requestedPage, totalPages),
+      from_ocr: special ? Boolean(special.from_ocr) : Number(version.id) === 106,
+    };
+  }
+  return request(`/ingest/versions/${versionId}/pages/${pageNo}`);
+}
+
+/** Xử lý lại phiên bản bị lỗi (chỉ người tải lên và admin). */
+export async function reprocess(versionId) {
+  if (USE_MOCK) {
+    await delay(200);
+    const user = requireMockUser();
+    const found = findMockDocAndVersion(versionId);
+    if (!found) {
+      throw createError("Không tìm thấy phiên bản tài liệu.", 404);
+    }
+    const { doc, version } = found;
+    if (!getMockPermissions(doc, user).can_manage) {
+      throw createError("Bạn không có quyền yêu cầu xử lý lại phiên bản này.", 403);
+    }
+    if (version.status === "pending" || version.status === "processing") {
+      throw createError("Phiên bản này đang được xử lý, vui lòng chờ hoàn tất.", 409);
+    }
+    const meta = getOrInitMockVersionMeta(version);
+    meta.status = "pending";
+    meta.error = null;
+    meta.pollCount = 0;
+    version.status = "pending";
+    return { status: "pending" };
+  }
+  return request(`/ingest/versions/${versionId}/reprocess`, {
+    method: "POST",
   });
 }
 

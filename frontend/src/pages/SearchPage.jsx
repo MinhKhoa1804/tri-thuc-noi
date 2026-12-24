@@ -1,6 +1,6 @@
 // Trang Tìm kiếm toàn văn: ô tìm kiếm, lọc theo học phần, hiển thị snippet <mark> an toàn.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import * as api from "../api.js";
 import SafeSnippet from "../components/SafeSnippet.jsx";
 
@@ -243,18 +243,24 @@ export default function SearchPage() {
                     key={`${hit.version_id}-${hit.page_no}-${index}`}
                     className="search-hit"
                   >
-                    <div className="search-hit-header">
-                      <h3 className="search-hit-title">{hit.document_title}</h3>
-                      <div className="search-hit-meta">
-                        <span className="badge badge-neutral">
-                          Trang {hit.page_no}
-                        </span>
-                        <span className="badge badge-accent">
-                          Điểm: {typeof hit.score === "number" ? hit.score.toFixed(2) : hit.score}
-                        </span>
+                    <Link
+                      to={`/read/${hit.version_id}/${hit.page_no}`}
+                      className="search-hit-link"
+                    >
+                      <div className="search-hit-header">
+                        <h3 className="search-hit-title">{hit.document_title}</h3>
+                        <div className="search-hit-meta">
+                          <span className="badge badge-neutral">
+                            Trang {hit.page_no}
+                          </span>
+                          <span className="badge badge-accent">
+                            Điểm: {typeof hit.score === "number" ? hit.score.toFixed(2) : hit.score}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <SafeSnippet text={hit.snippet} />
+                      <SafeSnippet text={hit.snippet} />
+                      <span className="search-hit-open">Mở trang {hit.page_no} →</span>
+                    </Link>
                   </article>
                 ))}
               </div>

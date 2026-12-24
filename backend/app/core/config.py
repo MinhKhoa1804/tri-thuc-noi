@@ -27,13 +27,15 @@ class Settings:
     llm_provider: str = os.getenv("LLM_PROVIDER", "ollama")  # ollama | api
     llm_model: str = os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
     ollama_url: str = os.getenv("OLLAMA_URL", "http://localhost:11434")
+    # Thư mục chứa mô hình, tải bằng scripts/setup_embedding.py
     embedding_model: str = os.getenv(
-        "EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+        "EMBEDDING_MODEL", str(BASE_DIR / "data" / "models" / "multilingual-e5-small")
     )
     chunk_size: int = int(os.getenv("CHUNK_SIZE", "800"))  # ký tự
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "150"))
     rag_top_k: int = int(os.getenv("RAG_TOP_K", "5"))
-    # Dưới ngưỡng này coi như học liệu không có thông tin
+    # Dưới ngưỡng này coi như học liệu không có thông tin.
+    # TODO(M-07): chọn lại trên câu hỏi thật; với mô hình E5, câu lạc đề cũng đạt trên 0,75
     rag_min_score: float = float(os.getenv("RAG_MIN_SCORE", "0.35"))
 
     # OCR

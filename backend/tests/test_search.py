@@ -321,5 +321,5 @@ def test_index_survives_restart_and_rebuilds_when_broken(db, library, search_ind
 
 
 def test_refresh_failure_does_not_raise(db, library, monkeypatch):
-    monkeypatch.setattr(service, "searchable_version_ids", lambda _: 1 / 0)
+    monkeypatch.setattr(service, "sync_index", lambda *_: 1 / 0)
     refresh(db)

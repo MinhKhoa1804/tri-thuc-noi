@@ -18,6 +18,7 @@ py -V:3.12 -m venv .venv
 pip install -r requirements.txt
 copy ..\.env.example .env
 powershell -ExecutionPolicy Bypass -File scripts\setup_ocr.ps1
+.venv\Scripts\python.exe scripts\setup_embedding.py   # tải mô hình nhúng, khoảng 490 MB
 uvicorn app.main:app --reload
 ```
 API ở http://localhost:8000/docs.

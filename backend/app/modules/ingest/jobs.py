@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from app.core.db import SessionLocal
 from app.modules.ingest.service import process_version, unfinished_versions
+from app.modules.rag import index as rag
 from app.modules.search import service as search
 
 _executor: ThreadPoolExecutor | None = None
@@ -28,9 +29,10 @@ def start() -> None:
     _stopping.clear()
     _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ingest")
     search.load()
-    refresh_index()
+    rag.load()
     with SessionLocal() as db:
         waiting = unfinished_versions(db)
+    refresh_index()
     for version_id in waiting:
         enqueue(version_id)
 
@@ -45,9 +47,10 @@ def stop() -> None:
 
 
 def refresh_index() -> None:
-    """Cập nhật chỉ mục tìm kiếm ở luồng nền, ví dụ sau khi xoá tài liệu."""
+    """Cập nhật chỉ mục từ khoá và kho vector ở luồng nền, ví dụ sau khi xoá tài liệu."""
     if _executor is not None:
         _executor.submit(search.refresh, SessionLocal, _stopping.is_set)
+        _executor.submit(rag.refresh, SessionLocal, _stopping.is_set)
 
 
 def enqueue(version_id: int) -> None:

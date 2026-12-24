@@ -19,8 +19,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.contracts import Page, SearchHit
 from app.core.config import settings
 from app.modules.auth.models import User
-from app.modules.library.models import Document, DocumentVersion, PageText
-from app.modules.library.permissions import allowed_version_ids, searchable_version_ids
+from app.modules.library.index_sync import sync_index
+from app.modules.library.models import Document, DocumentVersion
+from app.modules.library.permissions import allowed_version_ids
 from app.modules.search.bm25 import BM25Index
 
 logger = logging.getLogger(__name__)
@@ -56,25 +57,13 @@ def refresh(sessions: sessionmaker[Session], should_stop: Callable[[], bool] = l
     sau sẽ tự sửa. Kết quả tìm kiếm vẫn đúng quyền vì search() luôn lọc theo CSDL.
     """
     try:
-        _sync(sessions, should_stop)
+        changed = sync_index(
+            _index, sessions, lambda _, pages: _index.add_pages(pages, ""), should_stop
+        )
+        if changed:
+            _index.save(settings.index_dir)
     except Exception:
         logger.exception("Không cập nhật được chỉ mục tìm kiếm")
-
-
-def _sync(sessions: sessionmaker[Session], should_stop: Callable[[], bool]) -> None:
-    with sessions() as db:
-        wanted = searchable_version_ids(db)
-    indexed = _index.version_ids()
-    for version_id in indexed - wanted:
-        _index.remove_version(version_id)
-    for version_id in sorted(wanted - indexed):
-        if should_stop():
-            break
-        with sessions() as db:
-            rows = db.scalars(select(PageText).where(PageText.version_id == version_id)).all()
-        _index.add_pages([Page(r.version_id, r.page_no, r.text, r.from_ocr) for r in rows], "")
-    if indexed != wanted:
-        _index.save(settings.index_dir)
 
 
 def search(

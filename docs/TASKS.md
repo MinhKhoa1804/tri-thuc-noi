@@ -30,9 +30,11 @@ Xong khi `pytest tests/test_vn_text.py` xanh. **Làm đầu tiên — search và
 ### M-05 · `bm25.py`: chỉ mục ngược, BM25, không dấu, snippet, lưu/đọc đĩa — `review` · trình bày: Hưng
 Xong khi `pytest tests/test_bm25.py` xanh và `/api/search` trả kết quả thật.
 
-### M-06 · `chunking.py`, `embedding.py`, `vector_store.py` — `todo` · trình bày: Đức Anh
+### M-06 · `chunking.py`, `embedding.py`, `vector_store.py` — `review` · trình bày: Đức Anh
+Giải thích: `docs/giai_thich/rag_truy_hoi.md`. Máy mới phải chạy `scripts/setup_embedding.py` một lần.
 
 ### M-07 · `llm.py` (Ollama), `pipeline.py`, `/api/ask`, lưu QaLog — `todo` · trình bày: Đức Anh
+Lưu ý từ M-06: `RAG_MIN_SCORE=0.35` không chặn được câu lạc đề (E5 luôn cho điểm trên 0,75), phải chọn lại ngưỡng và để LLM tự từ chối. Nên nạp sẵn mô hình nhúng khi khởi động, vì lần đầu mất khoảng 18 giây.
 
 ---
 

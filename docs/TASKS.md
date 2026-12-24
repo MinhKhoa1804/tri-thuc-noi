@@ -154,10 +154,13 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   5. Nhãn biểu đồ chủ đề dính nhau ở 375px: đổi sang cột ngang.
 
 ### AG-07 · Xem nội dung trang và trạng thái xử lý — `todo` (sau AG-02)
-- **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/pages/Reader*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thêm route đọc trang), `frontend/src/api.js` (chỉ thêm `versionStatus`, `getPage`, `reprocess` theo contract v0.3)
+- **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/pages/Reader*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thêm route đọc trang), `frontend/src/api.js` (chỉ thêm `versionStatus`, `getPage`, `reprocess` theo contract v0.4)
 - **Làm:**
   - Trang đọc `/read/:versionId/:pageNo`: hiện văn bản một trang, nút trang trước/sau, ô nhảy tới trang, nhãn "Nhận dạng từ ảnh (OCR)" khi `from_ocr`. Giữ nguyên xuống dòng, không render HTML từ nội dung.
   - Trang chi tiết: khi `pending` hoặc `processing` thì hỏi lại trạng thái mỗi 3 giây và dừng khi xong hoặc rời trang; khi `failed` hiện `error` và nút "Xử lý lại" (chỉ người quản lý).
   - Nút "Đọc" cho mọi người có quyền xem khi phiên bản `ready`.
   - Bấm vào một kết quả ở trang Tìm kiếm thì mở `/read/:versionId/:pageNo` tương ứng (được sửa thêm `frontend/src/pages/SearchPage.jsx`).
+  - Khung trích dẫn (`CitationPanel`) có thêm nút "Mở trang" tới `/read/:versionId/:pageNo` của nguồn đang chọn.
+  - API trạng thái chỉ cho người tải lên và admin: không gọi cho người khác. Trang không tồn tại hoặc chưa xử lý xong trả 404: hiện thông báo và nút quay lại tài liệu.
+  - Chuyển trang nhanh nhiều lần thì chỉ hiện trang bấm sau cùng (xem lưu ý review AG-03, AG-06).
 - **Kiểm tra:** `npm.cmd run build`; thao tác được với mock ở đủ bốn trạng thái.

@@ -32,6 +32,14 @@ npm run dev
 ```
 Giao diện ở http://localhost:5173, dùng dữ liệu thật từ máy chủ nên phải bật backend trước. Muốn xem giao diện mà không cần máy chủ thì chạy `npm run dev:mock` (dữ liệu giả).
 
+## Sao lưu và phục hồi
+Chạy trong thư mục `backend`. Sao lưu được cả khi máy chủ đang chạy; phục hồi thì phải tắt máy chủ trước.
+```powershell
+.venv\Scripts\python.exe scripts\backup.py --out E:\sao_luu
+.venv\Scripts\python.exe scripts\restore.py E:\sao_luu\<tên tệp>.zip
+```
+Bỏ `--out` thì lưu vào `backend\data\backups`. Tệp sao lưu chứa toàn bộ dữ liệu và không mã hoá, hãy cất nơi an toàn. Tệp `.env` không nằm trong bản sao lưu. Chi tiết: `docs/giai_thich/sao_luu.md`.
+
 ## Tài liệu
 - `docs/DAC_TA_TUAN2.md`: đặc tả và thiết kế
 - `docs/API_CONTRACT.md`: hợp đồng API

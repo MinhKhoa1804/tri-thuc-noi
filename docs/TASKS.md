@@ -42,6 +42,9 @@ Giải thích: `docs/giai_thich/rag_truy_hoi.md`. Máy mới phải chạy `scri
 ### M-09 · Nối giao diện với máy chủ thật — `review` · trình bày: Khoa
 `npm run dev` dùng máy chủ thật, `npm run dev:mock` dùng dữ liệu giả; demo trên Render vẫn dùng dữ liệu giả. Đã thử trọn luồng trên trình duyệt: tải lên, phân quyền, đọc, tìm, hỏi trợ lý, xem lại, thống kê.
 
+### M-10 · Sao lưu và phục hồi dữ liệu — `review` · trình bày: Khoa
+`scripts/backup.py`, `scripts/restore.py`, lõi ở `core/backup.py`. Đã diễn tập phục hồi với máy chủ thật. Giải thích và hạn chế: `docs/giai_thich/sao_luu.md`.
+
 ---
 
 ## Việc của thành viên không cần môi trường lập trình

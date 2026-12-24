@@ -18,3 +18,4 @@
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-07: trang đọc nội dung và trạng thái xử lý (Antigravity viết; Claude Code review và sửa 3 lỗi) | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết API thống kê và thuật toán gom chủ đề câu hỏi (`analytics`), đo so sánh với cách dùng vector, test, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Nối giao diện với máy chủ thật (công tắc dữ liệu thật/giả, thông báo khi máy chủ tắt), thử trọn luồng trên trình duyệt | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Claude Code | Khoa | Viết lệnh sao lưu, phục hồi dữ liệu và khoá máy chủ, test, diễn tập phục hồi, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |

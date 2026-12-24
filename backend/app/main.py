@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.core.db import engine
 from app.core.errors import register_error_handlers
 from app.core.init_db import create_tables
+from app.core.instance_lock import instance_lock
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.router import router as auth_router
 from app.modules.ingest import jobs
@@ -25,10 +26,11 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     """Khi khởi động: tạo thư mục dữ liệu, các bảng còn thiếu, bật hàng đợi xử lý tệp. Khi tắt: dừng hàng đợi."""
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
     settings.index_dir.mkdir(parents=True, exist_ok=True)
-    create_tables(engine)
-    jobs.start()
-    yield
-    jobs.stop()
+    with instance_lock(settings.index_dir):  # không cho phục hồi dữ liệu trong lúc máy chủ chạy
+        create_tables(engine)
+        jobs.start()
+        yield
+        jobs.stop()
 
 
 app = FastAPI(

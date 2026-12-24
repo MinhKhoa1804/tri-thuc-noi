@@ -19,6 +19,8 @@ class Settings:
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BASE_DIR / "data" / "files")))
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "50"))
     index_dir: Path = Path(os.getenv("INDEX_DIR", str(BASE_DIR / "data" / "index")))
+    # Nên đặt sang ổ đĩa khác: hỏng ổ thì không mất cả dữ liệu lẫn bản sao lưu
+    backup_dir: Path = Path(os.getenv("BACKUP_DIR", str(BASE_DIR / "data" / "backups")))
     # Không đặt JWT_SECRET thì sinh ngẫu nhiên: an toàn, nhưng khởi động lại server là phải đăng nhập lại
     jwt_secret: str = os.getenv("JWT_SECRET") or secrets.token_hex(32)
     jwt_expire_minutes: int = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))

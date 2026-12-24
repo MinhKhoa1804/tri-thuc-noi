@@ -35,3 +35,6 @@ Giao diện ở http://localhost:5173.
 - `docs/TASKS.md`: bảng việc
 - `docs/HUONG_DAN_ANTIGRAVITY.md`: phối hợp với Antigravity
 - `docs/AI_USAGE.md`: ghi nhận sử dụng AI
+
+## Bản demo giao diện trên Render
+`render.yaml` khai báo một Static Site chỉ gồm giao diện với dữ liệu giả. Không có backend: tải lên, tìm kiếm và hỏi đáp trên đó chỉ là mô phỏng. Bản đầy đủ chạy trên máy theo hướng dẫn ở trên.

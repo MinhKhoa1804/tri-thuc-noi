@@ -1,0 +1,23 @@
+# Triển khai BẢN DEMO GIAO DIỆN lên Render (Static Site, gói miễn phí).
+# Chỉ có giao diện với dữ liệu giả (USE_MOCK = true trong frontend/src/api.js), không có backend.
+# Mỗi lần main có thay đổi trong frontend/, Render tự build lại.
+services:
+  - type: web
+    runtime: static
+    name: trithucnoit07 # địa chỉ: https://trithucnoit07.onrender.com nếu tên còn trống
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      # Ứng dụng một trang: mọi đường dẫn (/login, /search...) đều trả về index.html
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      # Bản demo, không cho công cụ tìm kiếm lập chỉ mục
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex

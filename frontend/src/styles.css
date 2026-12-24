@@ -1047,6 +1047,7 @@ mark {
 }
 
 .search-course-select {
+  min-width: 0; /* tên học phần dài không đẩy ô chọn tràn khung */
   flex: 0 1 230px;
   min-height: 42px;
   padding: 8px 12px;

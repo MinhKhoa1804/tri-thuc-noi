@@ -59,18 +59,24 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - Đã dựng `frontend/src/api.js` (`USE_MOCK = true`, token `localStorage`, header `Authorization: Bearer`), bộ mock trong `frontend/src/mocks/` (3 học phần, 8 tài liệu, 3 tài khoản giả `admin`/`gv01`/`hv01` mật khẩu `123`), `AuthContext.jsx`, `components/Layout.jsx` (ẩn mục `Xem lại câu hỏi` và `Thống kê` với vai trò `student`, có menu thu gọn mobile), `pages/LoginPage.jsx` và `styles.css`.
   - Đã áp dụng nhận diện thương hiệu **Tri Thức Nội** theo `docs/brand/README.md`: chép `logo.webp` sang `frontend/public/logo.webp`, cập nhật favicon & `<title>` trong `index.html`, logo 34px + nền `--brand-navy` trên thanh điều hướng, logo 120px + khẩu hiệu trên trang đăng nhập, khai báo biến `:root` (`--brand-navy`, `--brand-blue`, `--brand-cyan`, `--brand-white`, `--brand-bg`) và style `<mark>` cyan nhạt; không có mã màu viết cứng trong JSX.
   - Đã chạy `npm.cmd install && npm.cmd run build` xanh (`dist/logo.webp` đã có), kiểm tra `npm.cmd run dev` trả HTTP 200 cho cả 6 route và smoke-test các hàm mock trong `api.js`; nhánh `ag/AG-01`, chưa merge vào `main`.
+- **Yêu cầu sửa** (Claude Code review ngày 2026-12-24, đã tái hiện khi nối backend thật):
+  1. **Hết phiên giữa chừng mà giao diện vẫn như đang đăng nhập.** Khi API trả 401, `request()` xoá token nhưng `AuthContext` vẫn giữ `user`, nên mọi thao tác sau đó đều lỗi. Cần báo cho `AuthContext` (ví dụ `api.js` cho đăng ký hàm `onUnauthorized`) để đặt `user = null` và về `/login`. Đăng nhập sai (`/auth/login` trả 401) không được kích hoạt việc này. Nhánh mock cũng phải xử lý như vậy.
+  2. **Server tạm ngắt là bị đăng xuất.** `hydrateSession` xoá token với mọi loại lỗi. Chỉ xoá khi `err.status === 401`; lỗi mạng hoặc 5xx thì giữ token, hiện thông báo "Không kết nối được máy chủ" và nút "Thử lại".
+  3. **Mất tham số trên địa chỉ sau khi đăng nhập.** Mở `/search?q=quicksort` lúc chưa đăng nhập, đăng nhập xong chỉ về `/search`. `ProtectedRoute` cần lưu cả `location.search`.
+  4. **Nâng thư viện có lỗ hổng bảo mật:** `react-router-dom@7`, `vite@8`, `@vitejs/plugin-react` bản mới nhất (đã thử: build được với mã hiện tại). Giữ React 18.
+  - Kiểm tra lại: `npm.cmd install`, `npm.cmd run build` không lỗi, `npm.cmd audit` báo 0 lỗ hổng, thử tay mục 1–3.
 
 ### AG-02 · Trang Thư viện học liệu — `todo` (sau AG-01)
-- **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`
+- **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-02 và thêm route chi tiết), `frontend/src/api.js` (chỉ thêm `getDocument`, `uploadVersion`, `downloadDocument`, `setAccess` theo contract)
 - **Làm:** cây học phần → chương bên trái; danh sách tài liệu (tiêu đề, tác giả, loại, phiên bản, trạng thái xử lý); lọc; trang chi tiết có lịch sử phiên bản, nút tải; form tải lên (giảng viên) gồm tệp PDF/DOCX/PPTX, học phần, chương, tác giả, loại, căn cứ được phép sử dụng.
 - **Kiểm tra:** `npm run build`; thao tác được với mock.
 
 ### AG-03 · Trang Tìm kiếm — `todo` (sau AG-01)
-- **Được sửa:** `frontend/src/pages/Search*.jsx`, `frontend/src/components/**`
+- **Được sửa:** `frontend/src/pages/Search*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-03)
 - **Làm:** ô tìm kiếm, lọc theo học phần; kết quả hiện tiêu đề, số trang, điểm, snippet (render `<mark>` an toàn — chỉ cho phép thẻ `mark`).
 
 ### AG-04 · Trang Hỏi trợ lý — `todo` (sau AG-01)
-- **Được sửa:** `frontend/src/pages/Ask*.jsx`, `frontend/src/components/**`
+- **Được sửa:** `frontend/src/pages/Ask*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-04)
 - **Làm:** giao diện chat; câu trả lời hiện số nguồn `[1]` bấm được → khung trích dẫn (tài liệu, trang, đoạn gốc); khi `found=false` hiện kiểu thông báo khác; trạng thái đang trả lời.
 
 ### AG-05 · Script dữ liệu giả — `todo`
@@ -79,5 +85,5 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
 - **Kiểm tra:** `python scripts/seed.py` chạy 2 lần liên tiếp không lỗi.
 
 ### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `todo` (sau AG-01)
-- **Được sửa:** `frontend/src/pages/Review*.jsx`, `frontend/src/pages/Stats*.jsx`, `frontend/src/components/**`
+- **Được sửa:** `frontend/src/pages/Review*.jsx`, `frontend/src/pages/Stats*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-06), `frontend/package.json`, `frontend/package-lock.json`
 - **Làm:** bảng QaLog lọc theo học phần/đã đánh dấu, nút đánh dấu sai + ghi chú + câu trả lời đúng; trang thống kê với biểu đồ lượt truy cập theo ngày, top tài liệu, top chủ đề (được thêm thư viện `recharts`).

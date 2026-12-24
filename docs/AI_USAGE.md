@@ -29,3 +29,4 @@
 | 2026-12-25 | Claude Code | Khoa | Viết phần báo cáo về các mô-đun (`docs/bao_cao/`) | (Khoa điền sau khi đọc lại) |
 | 2026-12-25 | Claude Code | Khoa | Viết các chương còn lại của báo cáo, chụp ảnh giao diện, viết tập lệnh ghép thành tệp Word (`scripts/build_report.py`) | (Khoa điền sau khi đọc lại) |
 | 2026-12-25 | Claude Code | Khoa | Sửa lỗi nội dung bộ ôn tập vừa xoá ghi nhầm vào bộ mới, kèm kiểm thử | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-25 | Claude Code | Khoa | Sửa lỗi nội dung tài liệu vừa xoá ghi nhầm vào tài liệu mới, kèm kiểm thử | (Khoa điền sau khi đọc lại mã) |

@@ -50,6 +50,7 @@ DOCX dùng phông cũ thì không có hình để đọc, nên hệ thống báo
 - Tải lên xong trả lời ngay, OCR chạy ở luồng riêng, trang web không bị chậm.
 - Trạng thái lưu trong CSDL, nên máy chủ tắt giữa chừng thì lần khởi động sau tự làm lại.
 - Nhận việc bằng một câu `UPDATE ... WHERE status = 'pending'`, nên hai luồng không thể cùng xử lý một tệp.
+- Ghi kết quả thì so cả số phiên bản lẫn đường dẫn tệp (`_finish`), để tài liệu bị xoá giữa chừng không ghi nhầm vào tài liệu tải lên sau.
 
 ## 6. Độ phức tạp
 | Việc | Độ phức tạp |
@@ -79,3 +80,4 @@ DOCX dùng phông cũ thì không có hình để đọc, nên hệ thống báo
 7. **Nhiều người đọc cùng lúc thì sao?** PyMuPDF không an toàn với đa luồng nên mỗi thời điểm chỉ vẽ một trang, người khác chờ khoảng 0,1–0,3 giây.
 8. **Vì sao ngưỡng thêm dấu cách là 0,15?** Dấu cách rộng khoảng 0,25 cỡ chữ, khe trong một từ gần bằng 0. Ngưỡng nằm giữa hai mức nên ít nhầm về cả hai phía.
 9. **Vì sao không luôn xếp khối chữ từ trên xuống?** Trang hai cột sẽ bị trộn dòng của hai cột vào nhau.
+10. **Xoá tài liệu đang xử lý rồi tải tệp khác lên thì sao?** SQLite cấp lại số của phiên bản vừa xoá, nên trùng số chưa chắc là cùng một tệp. Tên tệp trên đĩa là ngẫu nhiên, so thêm đường dẫn là phân biệt được. Không khớp thì bỏ kết quả, tệp mới vẫn chờ đến lượt.

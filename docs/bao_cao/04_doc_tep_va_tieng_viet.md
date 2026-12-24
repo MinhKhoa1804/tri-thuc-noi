@@ -101,6 +101,8 @@ WHERE id = ? AND status = 'pending'
 
 Nếu hai luồng cùng nhận một tệp, chỉ một luồng sửa được dòng này; luồng kia thấy số dòng bị sửa bằng 0 nên bỏ qua.
 
+Tài liệu có thể bị xoá khi đang xử lý, và SQLite cấp lại số của phiên bản vừa xoá cho tệp tải lên sau. Vì vậy lúc ghi kết quả, hệ thống so cả số lẫn đường dẫn tệp (tên ngẫu nhiên, không trùng); khác thì bỏ kết quả. Nhờ đó nội dung của tài liệu cũ không lọt sang tài liệu mới.
+
 ## 4. Độ phức tạp
 
 Gọi n là số ký tự, P là số trang, b là số khối chữ trên một trang, W là số trang OCR song song.

@@ -388,6 +388,45 @@ def test_document_deleted_while_processing(db, version, client, users, monkeypat
     assert page_count(db) == 0
 
 
+def test_new_document_reusing_the_id_gets_nothing_from_the_deleted_one(
+    db, version, client, users, monkeypatch, search_index
+):
+    """SQLite cấp lại số của phiên bản vừa xoá cho tệp tải lên sau, nên phải nhận ra đúng tệp đang xử lý."""
+    version_id, document_id = version.id, version.document_id
+    course_id, owner = version.document.course_id, users["lecturer"].id
+
+    def replace_midway(*args):
+        assert Api(client, users["lecturer"])("DELETE", f"/documents/{document_id}").status_code == 204
+        db.expire_all()
+        other = Document(
+            course_id=course_id, title="B", author="B", kind="slide", license_note="L", created_by=owner
+        )
+        db.add(other)
+        db.flush()
+        row = DocumentVersion(
+            document_id=other.id, version_no=1, file_path="b.pdf", file_type="pdf", sha256="y",
+            status="pending", uploaded_by=owner,
+        )
+        db.add(row)
+        db.flush()
+        other.current_version_id = row.id
+        db.commit()
+        assert row.id == version_id
+        return [extract_module.Page(version_id, 1, "Nội dung của tài liệu cũ")]
+
+    monkeypatch.setattr(service, "extract", replace_midway)
+    service.process_version(version_id, sessionmaker(bind=db.get_bind()))
+    db.expire_all()
+    assert db.get(DocumentVersion, version_id).status == "pending"  # vẫn chờ đến lượt
+    assert page_count(db) == 0 and search_index.version_ids() == set()
+
+    monkeypatch.setattr(service, "extract", lambda *args: [extract_module.Page(version_id, 1, "Tài liệu mới")])
+    service.process_version(version_id, sessionmaker(bind=db.get_bind()))
+    db.expire_all()
+    assert db.get(DocumentVersion, version_id).status == "ready"
+    assert [page.text for page in db.scalars(select(PageText))] == ["Tài liệu mới"]
+
+
 def test_upload_enqueues_processing(client, db, users, monkeypatch, tmp_path):
     queued = []
     monkeypatch.setattr(jobs, "enqueue", queued.append)

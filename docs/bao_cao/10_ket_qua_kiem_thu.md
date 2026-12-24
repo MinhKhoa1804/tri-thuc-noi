@@ -14,11 +14,11 @@ Mọi đáp án và trang đúng được chốt trước khi chạy đo. Cách 
 
 ## 2. Kiểm thử tự động
 
-Bộ kiểm thử viết bằng `pytest`, gồm 254 trường hợp, tất cả đều đạt (chạy ngày 25/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
+Bộ kiểm thử viết bằng `pytest`, gồm 255 trường hợp, tất cả đều đạt (chạy ngày 25/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
 
 | Tệp kiểm thử | Số trường hợp | Kiểm tra |
 |---|---|---|
-| `test_ingest` | 34 | Ba định dạng, trang scan, phông cũ, dấu cách bị mất, xử lý lại khi bị ngắt |
+| `test_ingest` | 35 | Ba định dạng, trang scan, phông cũ, dấu cách bị mất, xử lý lại khi bị ngắt |
 | `test_vn_text` | 9 | Chuẩn hoá Unicode, vị trí dấu thanh, bỏ dấu, tách từ |
 | `test_bm25`, `test_search` | 30 | Công thức tính tay, không dấu, đoạn trích, lọc quyền, dựng lại chỉ mục |
 | `test_chunking`, `test_rag_index` | 21 | Chia đoạn, tìm vector, đồng bộ kho vector |

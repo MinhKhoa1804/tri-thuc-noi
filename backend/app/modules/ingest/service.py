@@ -14,7 +14,6 @@ import logging
 from collections.abc import Callable
 
 from sqlalchemy import delete, select, update
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.modules.ingest import office
@@ -28,12 +27,19 @@ from app.modules.search import service as search
 logger = logging.getLogger(__name__)
 
 
-def _set_status(db: Session, version_id: int, status: str, error: str | None = None) -> None:
-    db.execute(
+def _finish(db: Session, version_id: int, path: str, error: str | None) -> bool:
+    """Ghi trạng thái cuối. Trả về False nếu phiên bản đã bị xoá trong lúc đang xử lý.
+
+    Chỉ tìm theo id là chưa đủ: SQLite cấp lại id của phiên bản vừa xoá cho tệp tải lên sau, nên nội
+    dung của tài liệu cũ có thể ghi nhầm vào tài liệu mới. Tên tệp trên đĩa là ngẫu nhiên, không bao
+    giờ trùng, nên so thêm đường dẫn là nhận ra đúng phiên bản.
+    """
+    changed = db.execute(
         update(DocumentVersion)
-        .where(DocumentVersion.id == version_id)
-        .values(status=status, error=error)
+        .where(DocumentVersion.id == version_id, DocumentVersion.file_path == path)
+        .values(status="failed" if error else "ready", error=error)
     )
+    return changed.rowcount == 1
 
 
 def _claim(db: Session, version_id: int) -> str | None:
@@ -91,7 +97,9 @@ def process_version(
         error = "Lỗi hệ thống khi xử lý tệp"
 
     with sessions() as db:
-        try:
+        # Ghi trạng thái trước: câu UPDATE giữ khoá ghi, nên không ai xoá được phiên bản này trước khi commit.
+        # Người khác chỉ thấy "ready" sau khi commit, lúc đó văn bản cũng đã có đủ.
+        if _finish(db, version_id, path, error):
             # Xoá kết quả cũ (khi xử lý lại) và ghi kết quả mới trong cùng một giao dịch
             db.execute(delete(PageText).where(PageText.version_id == version_id))
             if error is None:
@@ -99,10 +107,8 @@ def process_version(
                     PageText(version_id=p.version_id, page_no=p.page_no, text=p.text, from_ocr=p.from_ocr)
                     for p in pages
                 )
-            _set_status(db, version_id, "failed" if error else "ready", error)
             db.commit()
-        except IntegrityError:
-            db.rollback()  # tài liệu đã bị xoá trong lúc đang xử lý
+        else:
             storage.remove(path)  # bản xem trước có thể được tạo sau khi tài liệu bị xoá
             logger.info("Phiên bản %s không còn, bỏ qua kết quả", version_id)
     _refresh_indexes(sessions, should_stop)  # gỡ bản cũ khỏi chỉ mục

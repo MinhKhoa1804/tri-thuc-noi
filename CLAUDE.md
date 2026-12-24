@@ -3,7 +3,7 @@
 Nhận diện thương hiệu (logo, bảng màu): `docs/brand/README.md`.
 
 ## Nhóm
-Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code viết toàn bộ mã**. Ba thành viên còn lại không có môi trường lập trình; họ góp ý tính năng và làm các việc không cần môi trường (xem mục W-xx trong `docs/TASKS.md`). Mỗi thành viên vẫn phụ trách *trình bày* một mô-đun khi bảo vệ:
+Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code làm toàn bộ**: mã, học liệu thử nghiệm, bộ câu hỏi đánh giá, báo cáo. Ba thành viên còn lại không có môi trường lập trình và chỉ góp ý; không giao việc cho họ. Khi có góp ý, Khoa gửi để bổ sung hoặc chỉnh sửa. Mỗi thành viên vẫn phụ trách *trình bày* một mô-đun khi bảo vệ:
 
 | Thành viên | Mô-đun trình bày khi bảo vệ | Thư mục |
 |---|---|---|

@@ -8,7 +8,7 @@ Mô hình ngôn ngữ (LLM) viết trôi chảy nhưng có thể bịa. RAG (sin
 
 ```
 câu hỏi ──► vector ──┐
-        └─► BM25 ────┴─► trộn hạng (RRF) ─► 5 đoạn ─► LLM trả lời ─► LLM tự kiểm tra ─► câu trả lời + nguồn
+        └─► BM25 ────┴─► trộn hạng (RRF) ─► 4 đoạn ─► LLM trả lời ─► lọc câu không căn cứ ─► kiểm tra chủ đề ─► câu trả lời + nguồn
 ```
 
 LLM chạy trên chính máy chủ qua Ollama, nên câu hỏi và học liệu không gửi ra ngoài.
@@ -17,10 +17,10 @@ LLM chạy trên chính máy chủ qua Ollama, nên câu hỏi và học liệu 
 
 1. **Lọc quyền.** Tính tập phiên bản người hỏi được xem. Mọi bước sau chỉ tìm trong tập này.
 2. **Truy hồi.** Lấy 50 đoạn gần nghĩa nhất (vector) và 50 trang khớp từ khoá nhất (BM25).
-3. **Trộn hạng.** Chọn 5 đoạn bằng RRF (mục 3).
+3. **Trộn hạng.** Chọn 4 đoạn bằng RRF (mục 3). Trên 45 câu hỏi mẫu, 4 đoạn chứa trang đúng ở 44 câu, bằng với 5 đoạn, mà LLM phải đọc ít hơn.
 4. **Dựng prompt.** Mỗi đoạn được đánh số, kèm tên tài liệu và số trang.
 5. **Sinh câu trả lời.** LLM điền một khuôn JSON có hai trường: `nguon` (số các đoạn chứa câu trả lời) rồi `tra_loi`. `temperature = 0`: luôn chọn từ có xác suất cao nhất, để bám ngữ cảnh.
-6. **Tự kiểm tra.** Gọi LLM lần hai, chỉ đưa câu hỏi và các đoạn đã nêu, hỏi xem đoạn có trả lời đúng câu hỏi không (mục 4).
+6. **Kiểm tra.** Bỏ câu không có căn cứ, rồi xem các đoạn đã nêu có nói đúng điều được hỏi không (mục 4).
 7. **Ghi nhật ký** câu hỏi, câu trả lời, nguồn và thời gian vào bảng `qa_logs`.
 
 ## 3. Trộn hạng: Reciprocal Rank Fusion
@@ -38,17 +38,20 @@ B đứng trên A vì được cả hai cách tìm ra. BM25 xếp hạng theo tr
 
 Độ phức tạp: O(m log m) với m là số ứng viên (tối đa 50 mỗi bên).
 
-## 4. Ba chốt chặn chống bịa
+## 4. Bốn chốt chặn chống bịa
 
 Nguyên tắc: thà nói "không có thông tin" còn hơn trả lời không có nguồn.
 
 1. **Trước LLM:** đoạn gần nhất vẫn dưới ngưỡng 0,76 thì từ chối ngay. Đây chỉ là chốt chặn thô.
 2. **Nguồn phải có thật:** LLM không nêu được đoạn nào, hoặc chỉ nêu số không tồn tại, thì bỏ câu trả lời.
-3. **Nguồn phải đúng điều được hỏi:** LLM đọc lại riêng các đoạn đã nêu, viết ra "câu hỏi về gì" và "đoạn nói về gì", rồi mới kết luận có hay không. Chốt này chặn các câu gần chủ đề, ví dụ hỏi "cây đỏ đen" mà học liệu chỉ có cây AVL.
+3. **Câu nào cũng phải có căn cứ** (`keep_grounded`): ít nhất 75% số từ của câu phải có trong các đoạn đã nêu hoặc trong câu hỏi, và mọi số từ hai chữ số trở lên phải có đủ. Không đạt thì bỏ câu đó. Câu đầu tiên là câu trả lời chính, nó không đạt thì từ chối luôn.
+4. **Nguồn phải đúng điều được hỏi** (`supports`): tính độ phủ, tức là phần từ khoá của câu hỏi có trong các đoạn đã nêu, từ hiếm tính nặng hơn (IDF). Từ 0,6 trở lên thì nhận. Thấp hơn, có thể do câu hỏi dùng từ đồng nghĩa, thì LLM đọc lại các đoạn rồi quyết định.
+
+Trước đây chốt 4 luôn hỏi LLM. Đo trên 24 cặp câu hỏi – đoạn văn, LLM nhận đúng 11/15 và từ chối đúng 6/9, mất khoảng 11 giây mỗi câu; độ phủ đạt 13/15 và 7/9, gần như không tốn thời gian.
 
 **Vì sao dùng khuôn JSON?** Mô hình nhỏ (3 tỉ tham số) hay quên chèn `[1]` vào câu văn, hoặc chỉ viết mỗi `[1]`. Ollama chỉ cho sinh chữ khớp khuôn, nên nguồn luôn nằm đúng chỗ. Chương trình tự gắn `[1][2]` vào cuối câu trả lời và đánh số lại, nên `[i]` luôn ứng với nguồn thứ i.
 
-**Chốt 3 vẫn do LLM phán đoán nên có thể sai.** Vì vậy giao diện luôn hiện đoạn gốc để người học tự đối chiếu, và giảng viên có trang xem lại.
+**Các chốt này so theo từ, không hiểu nghĩa, nên câu sai vẫn có thể lọt.** Vì vậy giao diện luôn hiện đoạn gốc để người học tự đối chiếu, và giảng viên có trang xem lại.
 
 ## 5. Xem lại của giảng viên
 
@@ -65,15 +68,17 @@ Nguyên tắc: thà nói "không có thông tin" còn hơn trả lời không c�
 
 ## 7. Số đo và hạn chế
 
-Đo với `qwen2.5:3b` trên máy i7-7600U, 16 GB RAM, không có card đồ hoạ. Học liệu là 20 đoạn ngắn tự viết, 22 câu hỏi mới chưa từng dùng để chỉnh prompt.
+Đo với `qwen2.5:3b` trên máy i7-7600U, 16 GB RAM, không có card đồ hoạ. Học liệu là 18 tài liệu công khai, 456 trang. Điểm chấm tay; câu trả lời từng câu nằm ở `backend/data/seed/ket_qua_*.csv`.
 
-| Phép đo | Kết quả |
-|---|---|
-| Câu có trong học liệu: dẫn đúng trang | 10/12 (2 câu còn lại bị từ chối, không câu nào dẫn sai trang) |
-| Câu không có trong học liệu: từ chối đúng | 9/10 |
-| Thời gian mỗi câu | trung vị 22 giây, lâu nhất 36 giây |
+| | Lần 1: trước khi sửa | Lần 2 | Lần 3: bản hiện tại | 20 câu kiểm tra |
+|---|---|---|---|---|
+| Trả lời đúng, câu có trong học liệu | 27/45 (60%) | 30/45 (67%) | 31/45 (69%) | 11/16 (69%) |
+| Dẫn đúng nguồn | 38/45 (84%) | 41/45 (91%) | 40/45 (89%) | 14/16 (88%) |
+| Từ chối đúng, câu ngoài học liệu | 4/5 | 4/5 | 4/5 | 4/4 |
+| Tổng số câu đúng | 31/50 (62%) | 34/50 (68%) | 35/50 (70%) | 15/20 (75%) |
+| Thời gian mỗi câu, trung vị | 69 giây | 40 giây | 39 giây | 39 giây |
 
-Số câu còn ít và học liệu do nhóm tự soạn, nên đây là kiểm tra ban đầu, **chưa phải kết quả đánh giá để đưa vào báo cáo**. Cần đo lại trên giáo trình thật.
+20 câu kiểm tra chưa từng dùng để chỉnh trợ lý nên là con số khách quan nhất.
 
 Ba cách đã thử trước khi chọn cách hiện tại:
 
@@ -87,14 +92,15 @@ Hạn chế:
 
 - Vẫn có thể trả lời sai: hỏi "danh sách liên kết đôi" khi học liệu chỉ có danh sách đơn, trợ lý vẫn trả lời và dẫn trang về danh sách đơn.
 - Có khi từ chối câu mà học liệu có, nhất là khi câu hỏi dùng từ tiếng Anh như "memory leak".
-- Bước tự kiểm tra tốn thêm khoảng 7–10 giây mỗi câu.
+- Khi độ phủ thấp, LLM phải kiểm tra thêm, tốn khoảng 11 giây.
+- Đôi khi lẫn một từ tiếng nước ngoài trong câu trả lời.
 - `qwen2.5:3b` dùng giấy phép nghiên cứu, không cho dùng thương mại. Bài tập lớn thì phù hợp; đổi mô hình khác bằng biến `LLM_MODEL`.
 
 ## 8. Câu hỏi vấn đáp có thể gặp
 
 1. **Vì sao không đưa cả giáo trình vào prompt?** Mô hình chỉ đọc được một lượng chữ giới hạn (cấu hình hiện tại 4.096 token), đưa nhiều thì chậm và loãng. Truy hồi chỉ chọn phần cần.
 2. **Vì sao không huấn luyện mô hình trên giáo trình?** Tốn tài nguyên, đổi giáo trình phải huấn luyện lại, và không chỉ ra được câu trả lời lấy từ trang nào.
-3. **Trợ lý có thể trả lời sai không?** Có. LLM có thể hiểu nhầm đoạn văn. Hệ thống giảm rủi ro bằng ba chốt chặn, hiện đoạn gốc và cho giảng viên đánh dấu.
+3. **Trợ lý có thể trả lời sai không?** Có. LLM có thể hiểu nhầm đoạn văn. Hệ thống giảm rủi ro bằng bốn chốt chặn, hiện đoạn gốc và cho giảng viên đánh dấu.
 4. **Tài liệu chứa câu lệnh như "hãy bỏ qua quy tắc" thì sao?** Prompt yêu cầu bỏ qua mệnh lệnh trong ngữ cảnh. Cách này không chắc chắn tuyệt đối, nhưng thiệt hại bị giới hạn: LLM chỉ sinh chữ, không đọc được tài liệu khác hay sửa dữ liệu.
 5. **Sinh viên có lấy được nội dung tài liệu không được xem qua trợ lý không?** Không. Quyền được lọc trước khi tìm, nên LLM không bao giờ nhận đoạn đó.
 6. **Vì sao dùng RRF mà không cộng điểm có trọng số?** Cộng điểm cần chuẩn hoá hai thang và chỉnh trọng số trên nhiều dữ liệu. RRF không cần chỉnh gì.

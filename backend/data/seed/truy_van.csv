@@ -1,0 +1,31 @@
+﻿stt,truy_van,co_dau,trang_dung
+1,danh sách liên kết đôi,co,"Danh sách liên kết: 2,3"
+2,danh sach lien ket doi,khong,"Danh sách liên kết: 2,3"
+3,ngăn xếp vào sau ra trước,co,Ngăn xếp: 1
+4,ngan xep vao sau ra truoc,khong,Ngăn xếp: 1
+5,cấp phát bộ nhớ động,co,"C (ngôn ngữ lập trình): 4,5 | Hướng dẫn lập trình C (Beej): 85,86,87"
+6,cap phat bo nho dong,khong,"C (ngôn ngữ lập trình): 4,5 | Hướng dẫn lập trình C (Beej): 85,86,87"
+7,phép chiếu đại số quan hệ,co,Đại số quan hệ: 4
+8,phep chieu dai so quan he,khong,Đại số quan hệ: 4
+9,giải quyết va chạm bảng băm,co,"Bảng băm: 2,3"
+10,giai quyet va cham bang bam,khong,"Bảng băm: 2,3"
+11,hàng đợi mảng vòng,co,"Hàng đợi: 3,4"
+12,chọn phần tử chốt,co,"Sắp xếp nhanh: 1,2"
+13,sắp xếp ổn định,co,Thuật toán sắp xếp: 1
+14,phụ thuộc bắc cầu,co,Dạng chuẩn 3: 1
+15,đệ quy tương hỗ,co,Đệ quy: 6
+16,rò rỉ bộ nhớ,co,Hướng dẫn lập trình C (Beej): 85 | C (ngôn ngữ lập trình): 6
+17,duyệt trung thứ tự,co,"Cây tìm kiếm nhị phân: 5,6"
+18,mệnh đề GROUP BY,co,SQL: 3
+19,tính nguyên tử nhất quán cô lập độ bền,co,Cơ sở dữ liệu: 13
+20,nhược điểm chương trình con,co,Chương trình con: 2
+21,con tro rong,khong,C (ngôn ngữ lập trình): 4
+22,sap xep dem phan phoi,khong,Thuật toán sắp xếp: 3
+23,ham bam hoan hao,khong,Bảng băm: 2
+24,al-khwarizmi,khong,Thuật toán: 1
+25,xoa nut trong cay,khong,"Cây tìm kiếm nhị phân: 4,5"
+26,tim kiem nua khoang,khong,Tìm kiếm nhị phân: 1
+27,quan he kha hop,khong,Đại số quan hệ: 1
+28,sql injection,khong,SQL: 5
+29,function prototype,khong,Hướng dẫn lập trình C (Beej): 37
+30,do phuc tap ham mu,khong,"Độ phức tạp thuật toán: 5,6"

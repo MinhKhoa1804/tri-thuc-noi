@@ -24,3 +24,6 @@
 | 2026-12-24 | Claude Code | Khoa | Viết phần tóm tắt theo chương (chia mục, TextRank, kiểm tra căn cứ), mục Tóm tắt trên giao diện, test, tài liệu; đo thử với `qwen2.5:3b` | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết phần quản trị người dùng, lớp, học phần và tự đổi mật khẩu (API, giao diện, test, tài liệu) | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết phần nhập danh sách lớp từ Excel (đọc tệp, API, giao diện, test, tài liệu) | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Claude Code | Khoa | Tìm và chuyển định dạng 18 học liệu công khai, viết tập lệnh nạp; sửa lỗi mất dấu cách và sai thứ tự đọc của PDF | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-25 | Claude Code | Khoa | Soạn 30 truy vấn, 50 câu hỏi và 20 câu kiểm tra (kèm đáp án), viết tập lệnh đo, chấm tay câu trả lời; sửa trợ lý theo kết quả đo | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-25 | Claude Code | Khoa | Viết phần báo cáo về các mô-đun (`docs/bao_cao/`) | (Khoa điền sau khi đọc lại) |

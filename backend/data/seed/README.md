@@ -31,3 +31,36 @@ Tập lệnh dùng sẵn `create_tables` và `hash_password` (bcrypt), chạy l�
   - `KTLT` — Kỹ thuật lập trình (4 chương)
   - `CTDL` — Cấu trúc dữ liệu và giải thuật (3 chương)
   - `CSDL` — Cơ sở dữ liệu (3 chương)
+
+## Học liệu mẫu (18 tệp)
+
+Thư mục `hoc_lieu/` chứa học liệu công khai của ba học phần. `hoc_lieu/danh_sach.csv` ghi tên, tác giả, nguồn, giấy phép và phần đã chỉnh sửa của từng tệp.
+
+- 17 tệp lấy từ Wikipedia tiếng Việt (CC BY-SA 4.0). Nhóm chuyển một số bài sang DOCX, PPTX và bản scan để thử đủ định dạng.
+- 1 tệp là sách *Hướng dẫn lập trình C* của Beej, bản tiếng Việt (CC BY-NC-ND 3.0): giữ nguyên bản gốc, không dùng thương mại.
+
+Nạp vào hệ thống (đã chạy `seed.py`, máy chủ đang chạy):
+
+```powershell
+.venv\Scripts\python.exe scripts\load_samples.py
+```
+
+Tập lệnh tải tệp lên qua API như giảng viên thật, mở quyền xem và tải cho mọi giảng viên, học viên, rồi chờ xử lý xong (khoảng 5–8 phút, lâu nhất là sách 322 trang). Tài liệu đã có tên trùng thì bỏ qua, nên chạy lại không sinh bản trùng.
+
+## Bộ đo chất lượng
+
+| Tệp | Nội dung |
+|---|---|
+| `truy_van.csv` | 30 truy vấn tìm kiếm (15 có dấu, 15 không dấu) kèm trang đúng |
+| `cau_hoi.csv` | 50 câu hỏi kèm đáp án, từ khoá bắt buộc và trang nguồn; 5 câu cuối học liệu không trả lời được |
+| `cau_hoi_kiem_tra.csv` | 20 câu khác, chưa dùng để chỉnh trợ lý |
+| `ket_qua_lan_1.csv` đến `ket_qua_lan_3.csv` | Câu trả lời của 50 câu ở ba lần đo, có điểm máy chấm và điểm chấm tay |
+| `ket_qua_kiem_tra.csv` | Câu trả lời của 20 câu kiểm tra |
+
+```powershell
+.venv\Scripts\python.exe scripts\evaluate.py search    # vài giây
+.venv\Scripts\python.exe scripts\evaluate.py ask       # 35-60 phút, ghi vào ket_qua_tro_ly.csv
+.venv\Scripts\python.exe scripts\evaluate.py report    # tính lại sau khi sửa cột `dung` bằng tay
+```
+
+Câu hỏi và đáp án do Claude Code soạn từ chính học liệu và chốt trước khi chạy thử; nhóm cần đọc lại.

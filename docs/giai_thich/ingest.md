@@ -40,6 +40,8 @@ OCR chậm (khoảng 2–3 giây mỗi trang) nên chỉ dùng khi cần:
 DOCX dùng phông cũ thì không có hình để đọc, nên hệ thống báo giảng viên chuyển phông hoặc xuất ra PDF.
 
 ## 4. Làm sạch
+- **Thêm lại dấu cách** (`restore_spaces`): nhiều PDF chỉ chừa khoảng trống chứ không ghi dấu cách, nên "bộ nhớ" bị đọc thành "bộnhớ". Khe giữa hai chữ rộng hơn 0,15 cỡ chữ thì thêm dấu cách. Tiêu đề giãn chữ có hơn nửa số khe rộng nên được bỏ qua. Trên giáo trình C 322 trang, cách này sửa được 10.043 từ (8,6%).
+- **Khôi phục thứ tự đọc** (`reading_order`): PDF xuất từ trình duyệt hay vẽ tiêu đề sau cùng. Trang một cột thì xếp các khối từ trên xuống; trang nhiều cột thì giữ nguyên.
 - **Nối dòng:** PDF ngắt dòng ở lề phải. Dòng bắt đầu bằng chữ thường được nối vào dòng trước, trừ mục liệt kê và dòng mã nguồn.
 - **Bỏ tiêu đề lặp:** thay số bằng `#` rồi đếm dòng đầu và dòng cuối của các trang; dòng lặp ở từ 60% số trang thì bỏ. Nếu giữ, từ "Giáo trình" có ở mọi trang sẽ làm nhiễu xếp hạng.
 
@@ -75,3 +77,5 @@ DOCX dùng phông cũ thì không có hình để đọc, nên hệ thống báo
 5. **Dữ liệu có gửi ra ngoài không?** Không. Tesseract chạy ngay trên máy chủ.
 6. **Vì sao gửi ảnh mà không gửi luôn tệp PDF cho trình duyệt?** Người chỉ có quyền xem sẽ lấy được cả tệp, như vậy quyền tải không còn ý nghĩa.
 7. **Nhiều người đọc cùng lúc thì sao?** PyMuPDF không an toàn với đa luồng nên mỗi thời điểm chỉ vẽ một trang, người khác chờ khoảng 0,1–0,3 giây.
+8. **Vì sao ngưỡng thêm dấu cách là 0,15?** Dấu cách rộng khoảng 0,25 cỡ chữ, khe trong một từ gần bằng 0. Ngưỡng nằm giữa hai mức nên ít nhầm về cả hai phía.
+9. **Vì sao không luôn xếp khối chữ từ trên xuống?** Trang hai cột sẽ bị trộn dòng của hai cột vào nhau.

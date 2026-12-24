@@ -72,6 +72,57 @@ def extract(
 # ---------- PDF ----------
 
 
+def restore_spaces(chars: list[tuple[str, float, float]], size: float) -> str:
+    """Ghép các chữ của một dòng, thêm dấu cách ở chỗ PDF chỉ chừa khoảng trống. O(số chữ).
+
+    `chars` là (chữ, mép trái, mép phải), `size` là cỡ chữ. Nhiều PDF (nhất là xuất từ LaTeX) không ghi
+    ký tự dấu cách. PyMuPDF tự đoán được phần lớn, nhưng bỏ sót sau các chữ như "ộ", "ớ", "ủ", khiến
+    "bộ nhớ của" thành "bộnhớcủa". Dấu cách rộng khoảng 0,25 cỡ chữ, còn khe giữa hai chữ trong
+    một từ gần bằng 0, nên lấy ngưỡng 0,15.
+    """
+    missing = [
+        right[1] - left[2] > 0.15 * size and not left[0].isspace() and not right[0].isspace()
+        for left, right in zip(chars, chars[1:], strict=False)
+    ]
+    # Tiêu đề giãn chữ ("C H Ư Ơ N G") có khe rộng ở khắp nơi, đó không phải ranh giới từ
+    if sum(missing) * 2 > len(missing):
+        missing = [False] * len(missing)
+    missing.append(False)  # sau chữ cuối dòng không thêm gì
+    return "".join(char[0] + (" " if gap else "") for char, gap in zip(chars, missing, strict=False))
+
+
+def reading_order(blocks: list[dict]) -> list[dict]:
+    """Xếp các khối chữ từ trên xuống, nếu trang chỉ có một cột. O(b log b) với b khối.
+
+    PDF lưu chữ theo thứ tự vẽ, không theo thứ tự đọc: trình duyệt thường vẽ mọi tiêu đề sau cùng,
+    khiến chúng dồn xuống cuối trang. Trang có hai khối nằm cạnh nhau (chia cột, bảng) thì giữ nguyên
+    thứ tự trong tệp, vì xếp theo chiều dọc sẽ trộn lẫn các cột.
+    """
+    ordered = sorted(blocks, key=lambda block: block["bbox"][1])
+    bottom = float("-inf")
+    for block in ordered:
+        _, top, _, end = block["bbox"]
+        if bottom - top > 0.5 * (end - top):  # hơn nửa khối nằm ngang hàng với khối phía trên
+            return blocks
+        bottom = max(bottom, end)
+    return ordered
+
+
+def _page_text(page: pymupdf.Page) -> str:
+    """Như page.get_text(), nhưng không mất dấu cách và đúng thứ tự đọc."""
+    result = []
+    for block in reading_order(page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]):
+        for line in block.get("lines", ()):
+            chars = [
+                (char["c"], char["bbox"][0], char["bbox"][2]) for span in line["spans"] for char in span["chars"]
+            ]
+            if line["dir"] == (1.0, 0.0) and chars:
+                result.append(restore_spaces(chars, max(span["size"] for span in line["spans"])))
+            else:  # chữ xoay dọc: giữ nguyên
+                result.append("".join(char[0] for char in chars))
+    return "".join(line + "\n" for line in result)
+
+
 def _needs_ocr(page: pymupdf.Page, text: str) -> bool:
     """Trang có phải nhận dạng bằng ảnh không.
 
@@ -112,7 +163,7 @@ def _read_pdf(path: Path, should_stop: Callable[[], bool]) -> list[tuple[str, bo
             # Chỉ giữ khoá trong một trang, để người đang đọc tài liệu khác không phải chờ
             with PDF_LOCK:
                 page = document[index]
-                text = page.get_text()
+                text = _page_text(page)
                 if _needs_ocr(page, text):
                     scanned.append(index)
                 page = None

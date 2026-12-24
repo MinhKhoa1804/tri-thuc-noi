@@ -71,6 +71,11 @@ def top_pages(query: str, k: int, allowed_versions: set[int]) -> list[tuple[int,
     return [(hit.version_id, hit.page_no) for hit in _index.search(query, k, allowed_versions)]
 
 
+def coverage(words: set[str], texts: list[str]) -> float:
+    """Xem BM25Index.coverage. Mô-đun rag dùng để biết đoạn văn có nói đúng điều được hỏi không."""
+    return _index.coverage(words, texts)
+
+
 def search(
     db: Session, user: User, query: str, course_id: int | None = None, k: int = 10
 ) -> list[SearchHit]:

@@ -22,7 +22,7 @@ from app.modules.ingest.cleaning import (
     join_wrapped,
     strip_running_lines,
 )
-from app.modules.ingest.extract import ExtractError, extract, split_blocks
+from app.modules.ingest.extract import ExtractError, extract, reading_order, restore_spaces, split_blocks
 from app.modules.ingest.ocr import OcrUnavailable
 from app.modules.library import storage
 from app.modules.library.models import Course, Document, DocumentAccess, DocumentVersion, PageText
@@ -123,6 +123,34 @@ def test_pdf_pages_keep_their_numbers(tmp_path):
     assert [(p.version_id, p.page_no, p.from_ocr) for p in pages] == [(7, i, False) for i in (1, 2, 3)]
     assert " ".join(pages[0].text.split()) == SENTENCE
     assert pages[1].text == ""  # trang trắng: giữ số trang, không OCR
+
+
+def test_missing_spaces_are_restored():
+    def line(text, gap):
+        """Mỗi chữ rộng 5; dấu "_" là chỗ PDF chừa khoảng trống mà không ghi dấu cách."""
+        chars, x = [], 0.0
+        for char in text:
+            if char == "_":
+                x += gap
+            else:
+                chars.append((char, x, x + 5))
+                x += 5
+        return chars
+
+    assert restore_spaces(line("bộ_nhớ_của máy", 2.6), 10) == "bộ nhớ của máy"
+    assert restore_spaces(line("bộ_nhớ", 0.3), 10) == "bộnhớ"  # khe nhỏ giữa hai chữ thì không phải dấu cách
+    assert restore_spaces(line("C_H_Ư_Ơ_N_G", 4), 10) == "CHƯƠNG"
+    assert restore_spaces([], 10) == ""
+
+
+def test_headings_drawn_last_return_to_their_place():
+    def names(*blocks):
+        return [b["name"] for b in reading_order([{"name": name, "bbox": box} for name, box in blocks])]
+
+    one_column = [("đoạn 1", (0, 40, 500, 90)), ("đoạn 2", (0, 140, 500, 190)), ("tiêu đề 2", (0, 110, 200, 135))]
+    assert names(*one_column) == ["đoạn 1", "tiêu đề 2", "đoạn 2"]
+    two_columns = [("trái 1", (0, 0, 90, 50)), ("trái 2", (0, 60, 90, 99)), ("phải 1", (100, 0, 190, 50))]
+    assert names(*two_columns) == ["trái 1", "trái 2", "phải 1"]
 
 
 def test_scanned_and_garbled_pages_go_to_ocr(tmp_path, monkeypatch):

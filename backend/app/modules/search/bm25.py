@@ -183,6 +183,24 @@ class BM25Index:
                     if not pages_with_term:
                         del self._postings[term]
 
+    def _idf(self, term: str) -> float:
+        """Từ càng hiếm thì càng đáng giá; từ không có ở trang nào có giá trị cao nhất. O(1)."""
+        found = len(self._postings.get(term, ()))
+        return math.log((len(self._pages) - found + 0.5) / (found + 0.5) + 1)
+
+    def coverage(self, words: set[str], texts: list[str]) -> float:
+        """Các đoạn văn nhắc tới bao nhiêu phần (0 đến 1) của `words`, từ hiếm được tính nặng hơn.
+
+        `words` là các âm tiết viết thường. Tất cả đều không dấu thì so theo dạng bỏ dấu. O(độ dài đoạn).
+        """
+        known = {syllable for text in texts for syllable in split_syllables(text)}
+        prefix = ""
+        if all(remove_accents(word) == word for word in words):
+            known, prefix = {remove_accents(word) for word in known}, PLAIN
+        with self._lock:
+            value = {word: self._idf(prefix + word) for word in words}
+        return sum(value[word] for word in words & known) / (sum(value.values()) or 1)
+
     def search(
         self, query: str, k: int = 10, allowed_versions: set[int] | None = None
     ) -> list[SearchHit]:
@@ -197,15 +215,13 @@ class BM25Index:
         with self._lock:
             if not self._pages:
                 return []
-            total = len(self._pages)
-            average = self._total_length / total or 1
+            average = self._total_length / len(self._pages) or 1
             scores: dict[PageKey, float] = {}
             for term, weight in query_terms(query).items():
                 postings = self._postings.get(term)
                 if not postings:
                     continue
-                found = len(postings)
-                idf = math.log((total - found + 0.5) / (found + 0.5) + 1)
+                idf = self._idf(term)
                 for key, count in postings.items():
                     if allowed_versions is not None and key[0] not in allowed_versions:
                         continue

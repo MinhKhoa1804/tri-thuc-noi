@@ -19,9 +19,6 @@ from app.modules.ingest.cleaning import clean_lines, drop_ocr_noise
 
 _PAGE_TIMEOUT = 180  # giây; trang quá phức tạp thì báo lỗi thay vì treo mãi
 
-# Mỗi trang một luồng: chạy nhiều trang song song nhanh hơn để một trang chiếm hết CPU
-os.environ.setdefault("OMP_THREAD_LIMIT", "1")
-
 
 class OcrUnavailable(RuntimeError):
     """Máy chủ chưa cài Tesseract hoặc thiếu gói ngôn ngữ."""
@@ -39,6 +36,10 @@ def _setup() -> None:
     if command is None:
         raise OcrUnavailable("Máy chủ chưa cài Tesseract nên không đọc được trang scan")
     pytesseract.pytesseract.tesseract_cmd = command
+    # Tesseract chỉ dùng một luồng cho mỗi trang: chạy nhiều trang song song nhanh hơn để một trang chiếm
+    # hết CPU. Đặt ở đây chứ không đặt khi nạp tệp, vì mô hình nhúng cũng đọc biến này lúc khởi động
+    # (warm_up) và sẽ chậm đi khoảng 1,5 lần nếu bị giới hạn theo.
+    os.environ.setdefault("OMP_THREAD_LIMIT", "1")
     if (settings.tessdata_dir / f"{settings.tesseract_lang}.traineddata").is_file():
         os.environ["TESSDATA_PREFIX"] = str(settings.tessdata_dir)
     if settings.tesseract_lang not in pytesseract.get_languages():

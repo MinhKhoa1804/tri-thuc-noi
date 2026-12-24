@@ -6,12 +6,13 @@ import httpx
 import pytest
 from sqlalchemy.orm import sessionmaker
 
-from app.contracts import Chunk, Citation
+from app.contracts import Chunk, Citation, Page
 from app.modules.analytics.models import AccessLog
 from app.modules.rag import index, llm, pipeline, router
 from app.modules.rag.models import QaLog
 from app.modules.rag.pipeline import NOT_FOUND, build_prompt, fuse
 from app.modules.search import service as search
+from app.modules.search.bm25 import BM25Index
 from tests.test_library import Api
 from tests.test_search import library  # noqa: F401 (fixture)
 
@@ -50,15 +51,15 @@ def fake_llm(monkeypatch, sources, text, supported=True):
 
 def test_sources_are_renumbered(monkeypatch):
     chunks = [chunk(0), chunk(1, 2, 7), chunk(2, 1, 9)]
-    fake_llm(monkeypatch, [3, 1, 3, 9, 0], "Ý một [3]. Ý hai [1, 3].")  # có số trùng và số bịa
+    fake_llm(monkeypatch, [3, 1, 3, 9, 0], "Đoạn 2 [3]. Đoạn 0 [1, 3].")  # có số trùng và số bịa
     result = pipeline.answer("Hỏi?", chunks, TITLES)
-    assert (result.text, result.found) == ("Ý một. Ý hai. [1][2]", True)
+    assert (result.text, result.found) == ("Đoạn 2. Đoạn 0. [1][2]", True)
     assert result.citations == [Citation(1, "Giáo trình", 9, "đoạn 2"), Citation(1, "Giáo trình", 1, "đoạn 0")]
 
 
 def test_array_indexes_are_not_citations(monkeypatch):
     fake_llm(monkeypatch, [1], "Mảng a[i], a[1] và m[2][1].")
-    assert pipeline.answer("Hỏi?", [chunk(0)], TITLES).text == "Mảng a[i], a[1] và m[2][1]. [1]"
+    assert pipeline.answer("Mảng a[i], a[1], m[2] là gì?", [chunk(0)], TITLES).text == "Mảng a[i], a[1] và m[2][1]. [1]"
 
 
 def test_prompt_numbers_passages():
@@ -69,12 +70,40 @@ def test_prompt_numbers_passages():
 
 @pytest.mark.parametrize(
     ("sources", "text", "supported"),
-    [([], "", True), ([], "Trả lời không nguồn", True), ([7], "Nguồn bịa", True), ([1], "[1]", True), ([1], "Lạc đề", False)],
+    [([], "", True), ([], "Trả lời không nguồn", True), ([7], "Nguồn bịa", True), ([1], "[1]", True), ([1], "Bịa thêm", True), ([1], "Đoạn 0", False)],
 )
 def test_refuses_without_real_source(monkeypatch, sources, text, supported):
     fake_llm(monkeypatch, sources, text, supported)
     result = pipeline.answer("Hỏi?", [chunk(0)], TITLES)
     assert (result.text, result.found, result.citations) == (NOT_FOUND, False, [])
+
+
+def test_llm_is_asked_only_when_few_words_match(monkeypatch):
+    page = Page(1, 1, "Đệ quy là khi một hàm tự gọi chính nó. Mỗi lần gọi tốn thêm bộ nhớ ngăn xếp.")
+    keywords = BM25Index()
+    keywords.add_pages([page], "Giáo trình")
+    monkeypatch.setattr(search, "_index", keywords)
+    chunks = [Chunk(0, 1, 1, page.text)]
+    for verdict in (True, False):
+        fake_llm(monkeypatch, [1], "", verdict)
+        assert pipeline.supports("Đệ quy là gì?", chunks) and pipeline.supports("de quy la gi", chunks)
+        assert pipeline.supports("Con trỏ thông minh là gì?", chunks) is verdict
+
+
+def test_ungrounded_sentences_are_dropped():
+    source = [Chunk(0, 1, 1, "Sắp xếp nhanh do C.A.R. Hoare phát triển năm 1960, dựa trên chia để trị.")]
+    text = "Sắp xếp nhanh do C.A.R. Hoare phát triển. Nó chạy trên mọi máy tính hiện đại rất ổn định. Năm 1975."
+    assert pipeline.keep_grounded(text, "Ai phát triển sắp xếp nhanh?", source) == (
+        "Sắp xếp nhanh do C.A.R. Hoare phát triển."
+    )
+    # Câu trả lời chính sai năm thì bỏ hết, không giữ lại câu phụ
+    assert pipeline.keep_grounded("Hoare phát triển năm 1975. Nó dựa trên chia để trị.", "", source) == ""
+
+
+def test_grounding_accepts_list_numbers_and_small_digits():
+    source = [Chunk(0, 1, 1, "Có ba cách cấp phát: tĩnh, tự động và động. Hàm calloc() xoá bộ nhớ về không.")]
+    for text in ("Có ba cách cấp phát: 1. tĩnh, 2. tự động và 3. động.", "Hàm calloc() xoá bộ nhớ về 0."):
+        assert pipeline.keep_grounded(text, "", source) == text
 
 
 # ---------- Gọi Ollama ----------
@@ -138,7 +167,7 @@ def ask(client, db, users, library, monkeypatch):  # noqa: F811
         if "co" in fields:
             return {"co": True}
         prompts.append(user)
-        return {"nguon": [1], "tra_loi": "Trả lời."}
+        return {"nguon": [1], "tra_loi": "Sắp xếp nhanh."}
 
     monkeypatch.setattr(llm, "generate", generate)
     monkeypatch.setattr(pipeline, "settings", pipeline.settings.__class__(rag_min_score=0.05))
@@ -153,7 +182,7 @@ def ask(client, db, users, library, monkeypatch):  # noqa: F811
 
 def test_ask_answers_with_source_and_logs(ask, db):
     body = ask("admin").json()
-    assert body["found"] is True and body["text"] == "Trả lời. [1]"
+    assert body["found"] is True and body["text"] == "Sắp xếp nhanh. [1]"
     assert body["citations"][0].keys() == {"version_id", "document_title", "page_no", "quote"}
     log = db.query(QaLog).one()
     assert (log.found, log.citations) == (True, body["citations"])

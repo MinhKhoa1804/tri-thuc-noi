@@ -1,0 +1,51 @@
+﻿stt,cau_hoi,dap_an,tu_khoa,trang_dung
+1,Ngôn ngữ C do ai phát triển và ban đầu dùng cho hệ điều hành nào?,"Dennis Ritchie phát triển từ đầu thập niên 1970, để dùng trong hệ điều hành UNIX.",ritchie;unix,"C (ngôn ngữ lập trình): 1,9"
+2,C có mấy cách cấp phát bộ nhớ cho các đối tượng? Kể tên.,"Ba cách: cấp phát tĩnh, cấp phát tự động và cấp phát động.",tĩnh;tự động;động,"C (ngôn ngữ lập trình): 4,5"
+3,Con trỏ rỗng trong C có nghĩa là gì?,Là con trỏ không chỉ đến chỗ nào hết.,không,C (ngôn ngữ lập trình): 4 | Hướng dẫn lập trình C (Beej): 44
+4,Con trỏ trong C là gì?,Là biến chứa địa chỉ của dữ liệu trong bộ nhớ.,địa chỉ,"Hướng dẫn lập trình C (Beej): 39,40 | C (ngôn ngữ lập trình): 3"
+5,"Trong C, dùng toán tử nào để lấy địa chỉ của một biến?","Toán tử address-of, ký hiệu &.",&,"Hướng dẫn lập trình C (Beej): 40,41,42,43,44"
+6,Toán tử dereference (gián tiếp) trong C được viết bằng ký hiệu nào?,Dấu sao *.,*|dấu sao,Hướng dẫn lập trình C (Beej): 42
+7,Hàm malloc() nhận đối số gì và trả về gì?,"Nhận số byte cần cấp phát, trả về con trỏ void tới khối bộ nhớ vừa cấp phát.",byte;con trỏ,"Hướng dẫn lập trình C (Beej): 85,86"
+8,Điều gì xảy ra nếu không giải phóng bộ nhớ đã cấp phát thủ công?,Bị rò rỉ bộ nhớ (memory leak): tiến trình tiếp tục chiếm bộ nhớ đó cho đến khi thoát.,rò rỉ|memory leak|chiếm,Hướng dẫn lập trình C (Beej): 85 | C (ngôn ngữ lập trình): 6
+9,Hàm calloc() khác malloc() ở những điểm nào?,"calloc() nhận kích cỡ một phần tử và số phần tử, và xoá bộ nhớ về không.",phần tử;về không|bằng 0|về 0|số 0|khởi tạo,Hướng dẫn lập trình C (Beej): 87
+10,Khi không cấp phát được bộ nhớ thì các hàm cấp phát trả về gì?,Trả về NULL.,null,Hướng dẫn lập trình C (Beej): 86
+11,"Khi truyền một biến vào hàm trong C, hàm có làm thay đổi biến gốc không? Vì sao?","Không, vì tham số chỉ là bản sao giá trị của đối số.",không;bản sao|sao chép|copy|giá trị,"Hướng dẫn lập trình C (Beej): 35,36,37 | C (ngôn ngữ lập trình): 1"
+12,Làm thế nào để tính số phần tử của một mảng bằng sizeof?,Lấy sizeof của mảng chia cho kích thước của một phần tử.,chia|/,Hướng dẫn lập trình C (Beej): 47
+13,struct trong C dùng để làm gì?,"Là kiểu do người dùng định nghĩa, gói nhiều dữ liệu có thể khác kiểu vào làm một.",nhiều|khác nhau|các dữ liệu,Hướng dẫn lập trình C (Beej): 60 | C (ngôn ngữ lập trình): 1
+14,typedef dùng để làm gì?,Đặt tên mới (bí danh) cho một kiểu đã có.,tên|bí danh|alias,"Hướng dẫn lập trình C (Beej): 72,73"
+15,Dùng chương trình con đem lại những lợi ích gì?,"Mã ngắn hơn, sáng sủa, dễ bảo dưỡng; đưa được vào thư viện để dùng lại; chia việc cho nhiều người.",ngắn|bảo dưỡng|thư viện|sáng sủa,"Chương trình con: 1,2"
+16,Nhược điểm chính của việc dùng chương trình con là gì?,"Mã sao lưu và khôi phục khi vào, ra chương trình con làm thời gian thi hành kéo dài hơn.",thời gian,Chương trình con: 2
+17,Một chương trình con đệ quy gồm những phần nào?,Hai phần: phần cơ sở và phần đệ quy.,cơ sở;đệ quy,Đệ quy: 3
+18,Đệ quy tương hỗ là gì?,Là khi hai chương trình con gọi lẫn nhau.,lẫn nhau|gọi nhau,Đệ quy: 6
+19,Từ algorithm (thuật toán) bắt nguồn từ tên của ai?,Từ nhà toán học thế kỷ thứ 9 al-Khwārizmī.,khwarizmi,Thuật toán: 1
+20,Thế nào là một thuật toán sắp xếp ổn định?,"Sau khi sắp xếp, vị trí tương đối giữa các phần tử bằng nhau không thay đổi.",bằng nhau;không,Thuật toán sắp xếp: 1
+21,Thuật toán sắp xếp nổi bọt hoạt động như thế nào?,"So sánh từng cặp phần tử kề nhau từ đầu dãy, đứng trước lớn hơn thì đổi chỗ, lặp lại đến khi không cần đổi nữa.",so sánh;đổi chỗ|hoán đổi|đổi,Thuật toán sắp xếp: 1
+22,Sắp xếp vun đống giảm độ phức tạp so với sắp xếp chọn nhờ cấu trúc dữ liệu nào?,Nhờ cấu trúc đống (heap).,đống|heap,Thuật toán sắp xếp: 2
+23,Sắp xếp nhanh do ai phát triển?,C.A.R. Hoare.,hoare,Sắp xếp nhanh: 1
+24,Có những cách nào để chọn phần tử chốt trong sắp xếp nhanh?,"Chọn phần tử đầu hoặc cuối, phần tử giữa, trung vị của ba phần tử đầu - giữa - cuối, hoặc ngẫu nhiên.",giữa;ngẫu nhiên|trung vị,Sắp xếp nhanh: 1
+25,Muốn áp dụng tìm kiếm nhị phân thì mảng phải thoả mãn điều kiện gì?,Mảng phải được sắp xếp trước.,sắp xếp,"Tìm kiếm nhị phân: 1,2"
+26,Độ phức tạp thời gian của tìm kiếm nhị phân trong trường hợp xấu nhất là bao nhiêu?,O(log n).,log,"Tìm kiếm nhị phân: 1,5,6,7"
+27,"Thuật toán có độ phức tạp O(n²), khi đầu vào tăng gấp đôi thì tài nguyên cần dùng tăng bao nhiêu lần?",Khoảng gấp bốn lần.,bốn|4,Độ phức tạp thuật toán: 5
+28,Ký hiệu Θ khác ký hiệu O-lớn ở điểm nào?,"O chỉ chặn trên, còn Θ chặn cả hai phía nên biểu thị chặt chẽ độ phức tạp.",hai phía|chặt chẽ|chặn dưới|cả hai,"Độ phức tạp thuật toán: 4,7"
+29,Nhược điểm của danh sách liên kết so với mảng là gì?,"Thời gian truy cập là tuyến tính, không truy cập ngẫu nhiên được.",truy cập,Danh sách liên kết: 1
+30,Danh sách liên kết đôi khác danh sách liên kết đơn ở điểm nào?,Mỗi nút có thêm một con trỏ trỏ về nút trước đó.,trước,Danh sách liên kết: 2
+31,"Trong danh sách liên kết vòng, nút cuối cùng trỏ đến đâu?",Trỏ đến nút đầu tiên của danh sách.,đầu tiên|nút đầu,Danh sách liên kết: 3
+32,Ngăn xếp hoạt động theo nguyên lý nào?,Vào sau ra trước (LIFO).,lifo|vào sau,Ngăn xếp: 1
+33,"Khi tính biểu thức hậu tố bằng ngăn xếp, gặp một toán tử thì phải làm gì?","Lấy hai phần tử trên đỉnh ngăn xếp ra, thực hiện phép toán rồi đặt kết quả trở lại ngăn xếp.",hai;kết quả,Ngăn xếp: 3
+34,"Trong hàng đợi, phần tử được thêm vào và lấy ra ở đầu nào?","Thêm vào ở cuối hàng đợi, lấy ra từ đầu hàng đợi.",cuối;đầu,Hàng đợi: 1
+35,"Khi cài đặt hàng đợi bằng mảng thường, nhược điểm sau mỗi lần xoá phần tử là gì và khắc phục thế nào?",Phần sử dụng được của mảng giảm đi do front tăng; khắc phục bằng mảng vòng.,giảm;vòng,"Hàng đợi: 2,3"
+36,Va chạm băm là gì?,Là khi các khoá khác nhau được băm vào cùng một giá trị.,cùng;khoá|khóa,"Bảng băm: 1,2"
+37,Phương pháp kết nối giải quyết va chạm trong bảng băm bằng cách nào?,Mỗi ô của bảng là con trỏ tới một danh sách liên kết chứa các cặp khoá - giá trị được băm tới cùng vị trí.,danh sách liên kết,"Bảng băm: 2,3"
+38,"Trong cây tìm kiếm nhị phân, khoá của mỗi nút có quan hệ thế nào với khoá ở cây con trái và cây con phải?",Lớn hơn mọi khoá ở cây con trái và nhỏ hơn mọi khoá ở cây con phải.,lớn hơn;nhỏ hơn,"Cây tìm kiếm nhị phân: 1,2"
+39,Khi xoá một nút có cả hai con khỏi cây tìm kiếm nhị phân thì nút nào thế chỗ?,Nút liền sau trung thứ tự (cũng có thể dùng nút liền trước).,liền sau|liền trước,"Cây tìm kiếm nhị phân: 4,5"
+40,ACID trong giao dịch cơ sở dữ liệu gồm những tính chất nào?,"Tính nguyên tử, tính nhất quán, sự cô lập và độ bền.",nguyên tử;nhất quán;cô lập;bền,Cơ sở dữ liệu: 13
+41,Mô hình quan hệ do ai đề xuất và vào năm nào?,"Edgar F. Codd, năm 1970.",codd;1970,"Cơ sở dữ liệu: 1,3 | SQL: 1 | Đại số quan hệ: 1"
+42,Mệnh đề HAVING trong SQL dùng để làm gì?,"Xác định những bản ghi nào, là kết quả của GROUP BY, sẽ được lấy ra.",group by,SQL: 3
+43,Lệnh ROLLBACK trong SQL dùng để làm gì?,Quay lại thời điểm sử dụng lệnh COMMIT cuối cùng.,commit,SQL: 4
+44,Phép chọn trong đại số quan hệ là gì?,Là thao tác chọn ra tập con các bộ (hàng) của quan hệ thoả mãn điều kiện chọn.,điều kiện,Đại số quan hệ: 3
+45,Bảng dữ liệu không ở dạng chuẩn 3 gây ra vấn đề gì?,"Gây dư thừa dữ liệu, ví dụ phải lưu lặp địa chỉ nhà sản xuất.",dư thừa|lặp,"Dạng chuẩn 3: 1,2"
+46,Cây đỏ đen phải thoả mãn những quy tắc tô màu nào?,Học liệu không có thông tin này.,,
+47,List comprehension trong Python được viết như thế nào?,Học liệu không có thông tin này.,,
+48,Thuật toán Dijkstra tìm đường đi ngắn nhất hoạt động ra sao?,Học liệu không có thông tin này.,,
+49,Cài đặt MySQL trên Ubuntu bằng lệnh nào?,Học liệu không có thông tin này.,,
+50,Dạng chuẩn 4 (4NF) yêu cầu điều gì?,Học liệu không có thông tin này.,,

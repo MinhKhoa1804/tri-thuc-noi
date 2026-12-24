@@ -1,0 +1,21 @@
+﻿stt,cau_hoi,dap_an,tu_khoa,trang_dung
+1,Dùng toán tử nào để truy cập một trường của struct?,Toán tử chấm (.).,chấm|(.),Hướng dẫn lập trình C (Beej): 60
+2,Khai báo void ở chỗ danh sách đối số của hàm có nghĩa là gì?,Hàm không nhận đối số nào.,không nhận|không có,Hướng dẫn lập trình C (Beej): 36
+3,Lập trình viên thường gọi nút đầu tiên và nút cuối cùng của danh sách liên kết là gì?,"Nút đầu là head, nút cuối là tail.",head;tail,Danh sách liên kết: 2
+4,Sắp xếp đếm phân phối có độ phức tạp thế nào?,"Tuyến tính, khi các khoá nhận hữu hạn giá trị trong khoảng cho trước.",tuyến tính|o(n),Thuật toán sắp xếp: 3
+5,Sắp xếp trộn và sắp xếp nhanh dựa trên tư tưởng nào?,Chia để trị.,chia để trị,Thuật toán sắp xếp: 2 | Sắp xếp nhanh: 1
+6,Cây AVL do ai đưa ra và vào năm nào?,"Georgy Adelson-Velsky và Evgenii Landis, năm 1962.",velsky;landis;1962,Cây tìm kiếm nhị phân: 1
+7,Nút mới được chèn vào vị trí nào trong cây tìm kiếm nhị phân?,Trở thành một nút lá.,lá,Cây tìm kiếm nhị phân: 4
+8,Ban đầu ngôn ngữ SQL có tên là gì?,SEQUEL (Structured English Query Language).,sequel,SQL: 1
+9,SQL được ANSI thừa nhận là tiêu chuẩn vào năm nào?,Năm 1986.,1986,SQL: 2
+10,Lệnh COMMIT dùng để làm gì?,Lưu lại những thay đổi trong giao dịch.,lưu,SQL: 4
+11,Điều kiện để hợp hai quan hệ R và S là gì?,R và S phải khả hợp.,khả hợp,"Đại số quan hệ: 2,1"
+12,Khi nào dùng được hàm băm hoàn hảo?,Khi mọi khoá đều được biết trước khi tạo bảng.,trước,Bảng băm: 2
+13,RAID trong máy chủ cơ sở dữ liệu dùng để làm gì?,"Lưu trữ ổn định, phục hồi dữ liệu khi có đĩa bị lỗi.",phục hồi|khôi phục|ổn định,Cơ sở dữ liệu: 1
+14,FIFO trong hàng đợi nghĩa là gì?,"First In First Out, vào trước ra trước.",trước,Hàng đợi: 1
+15,"Trường hợp xấu nhất, sắp xếp nhanh có độ phức tạp bao nhiêu?",O(n²).,n2|n²|n^2|bình phương,"Sắp xếp nhanh: 1,2,3"
+16,Thuật toán Euclid tìm ước số chung lớn nhất có độ phức tạp gì?,"Logarit, O(log n).",log,Độ phức tạp thuật toán: 6
+17,Thuật toán Kruskal dùng để làm gì?,Học liệu không có thông tin này.,,
+18,Docker dùng để làm gì?,Học liệu không có thông tin này.,,
+19,Khoá ngoại trong cơ sở dữ liệu là gì?,Học liệu không có thông tin này.,,
+20,Thẻ div trong HTML dùng để làm gì?,Học liệu không có thông tin này.,,

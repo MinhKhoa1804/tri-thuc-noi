@@ -37,7 +37,7 @@ class Settings:
     )
     chunk_size: int = int(os.getenv("CHUNK_SIZE", "800"))  # ký tự
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "150"))
-    rag_top_k: int = int(os.getenv("RAG_TOP_K", "5"))
+    rag_top_k: int = int(os.getenv("RAG_TOP_K", "4"))
     # Dưới ngưỡng này coi như học liệu không có thông tin. Chỉ là chốt chặn thô: với mô hình E5,
     # nhiều câu lạc đề vẫn đạt trên 0,8, nên việc từ chối chủ yếu do LLM (xem rag/pipeline.py)
     rag_min_score: float = float(os.getenv("RAG_MIN_SCORE", "0.76"))

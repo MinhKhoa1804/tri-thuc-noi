@@ -33,7 +33,7 @@ def generate(
         "keep_alive": "30m",  # giữ mô hình trong RAM để câu hỏi sau không phải nạp lại
         "options": {
             "temperature": 0,  # luôn chọn từ có xác suất cao nhất: bám ngữ cảnh, ít bịa hơn
-            "num_ctx": 4096,  # đủ cho 5 đoạn 800 ký tự cộng câu trả lời
+            "num_ctx": 4096,  # đủ cho 4 đoạn 800 ký tự cộng câu trả lời
             "num_predict": max_tokens,  # giới hạn độ dài trả lời, để câu hỏi không chiếm máy quá lâu
         },
     }

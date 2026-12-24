@@ -62,13 +62,13 @@ Mỗi bộ ôn tập mới có thêm bản tóm tắt theo mục, dẫn số tra
 
 ---
 
-## Việc của thành viên không cần môi trường lập trình
-Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi Khoa đưa vào repo.
+## Dữ liệu thử nghiệm và báo cáo — Khoa + Claude Code
+Ba thành viên còn lại góp ý sau; có góp ý thì bổ sung hoặc chỉnh sửa.
 
-### W-01 · Hải · Thu thập 10–20 học liệu công khai (PDF, DOCX, PPTX, có ít nhất 2 bản scan) kèm nguồn và giấy phép — `todo`
-### W-02 · Hưng · 30 truy vấn tìm kiếm mẫu (có dấu và không dấu) kèm tài liệu/trang mong đợi — `todo`
-### W-03 · Đức Anh · Bộ 50 câu hỏi có đáp án và trang nguồn (chức năng nâng cao N3), có 5 câu học liệu không trả lời được — `todo`
-### W-04 · Cả ba · Góp ý tính năng, kiểm thử giao diện khi có bản chạy thử, viết phần báo cáo về mô-đun mình trình bày — `todo`
+### W-01 · Thu thập 10–20 học liệu công khai (PDF, DOCX, PPTX, có ít nhất 2 bản scan) kèm nguồn và giấy phép — `review`
+### W-02 · 30 truy vấn tìm kiếm mẫu (có dấu và không dấu) kèm tài liệu/trang mong đợi — `review`
+### W-03 · Bộ 50 câu hỏi có đáp án và trang nguồn (chức năng nâng cao N3), có 5 câu học liệu không trả lời được — `review`
+### W-04 · Viết phần báo cáo về từng mô-đun — `review`
 
 ---
 

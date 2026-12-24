@@ -92,7 +92,15 @@ Thêm hoặc gỡ một phiên bản phải chép lại ma trận: O(N·d). Vi�
 | Vector | 11/22 | 19/22 | 19/22 |
 | Kết hợp (RRF) | 10/22 | 18/22 | 20/22 |
 
-Bộ thử quá nhỏ và không phải học liệu thật, **không dùng làm số liệu trong báo cáo**. Cần đo lại khi có W-01 và W-03.
+Bộ thử này quá nhỏ và không phải học liệu thật, **không dùng làm số liệu trong báo cáo**. Đo lại trên 18 học liệu công khai (456 trang), 45 câu hỏi có trang đúng soạn trước:
+
+| Cách tìm | Trang đúng đứng đầu | Trong 3 đoạn đầu | Trong 4 đoạn đầu | Trong 5 đoạn đầu |
+|---|---|---|---|---|
+| BM25 (theo trang) | 33/45 | 38/45 | 41/45 | 42/45 |
+| Vector | 36/45 | 40/45 | 43/45 | 43/45 |
+| Kết hợp (RRF) | 36/45 | 42/45 | 44/45 | 44/45 |
+
+Kết hợp tốt hơn từng cách riêng, và 4 đoạn đã đủ.
 
 ## 7. Hạn chế
 

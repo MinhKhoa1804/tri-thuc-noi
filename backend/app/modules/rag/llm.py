@@ -17,7 +17,9 @@ class LlmUnavailable(RuntimeError):
     """Không gọi được mô hình ngôn ngữ. Nội dung lỗi hiện được cho người dùng."""
 
 
-def generate(system: str, user: str, fields: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def generate(
+    system: str, user: str, fields: dict[str, dict[str, Any]], max_tokens: int = 400
+) -> dict[str, Any]:
     """Gửi prompt tới Ollama, chờ trả lời xong và trả về các trường mô hình đã điền.
 
     fields là tên và kiểu từng trường (JSON Schema). Ollama chỉ cho mô hình sinh chữ khớp khuôn này
@@ -32,7 +34,7 @@ def generate(system: str, user: str, fields: dict[str, dict[str, Any]]) -> dict[
         "options": {
             "temperature": 0,  # luôn chọn từ có xác suất cao nhất: bám ngữ cảnh, ít bịa hơn
             "num_ctx": 4096,  # đủ cho 5 đoạn 800 ký tự cộng câu trả lời
-            "num_predict": 400,  # giới hạn độ dài trả lời, để câu hỏi không chiếm máy quá lâu
+            "num_predict": max_tokens,  # giới hạn độ dài trả lời, để câu hỏi không chiếm máy quá lâu
         },
     }
     try:

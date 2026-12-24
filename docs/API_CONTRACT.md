@@ -41,6 +41,15 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 { "id": 5, "user_full_name": "Học viên 07", "course_id": 1, "question": "...", "answer": "...",
   "found": true, "citations": [/* Citation */], "flagged_wrong": false, "flag_note": null,
   "corrected_answer": null, "latency_ms": 21500, "created_at": "2026-12-24T09:00:00Z" }
+
+// StudySet (status: pending | ready | failed)
+{ "id": 1, "title": "Chương 1", "document_id": 1, "document_title": "...", "course_id": 1, "version_id": 3,
+  "page_from": 5, "page_to": 80, "target": 12, "card_count": 12, "status": "ready", "error": null,
+  "published": true, "can_manage": false, "created_at": "2026-12-24T09:00:00Z" }
+
+// StudySetDetail = StudySet kèm:
+{ "cards": [{ "id": 1, "page_no": 45, "term": "Array", "description": "..." }],
+  "quiz": [{ "card_id": 1, "page_no": 45, "text": "...", "options": ["...4 lựa chọn"], "correct": 0 }] }
 ```
 
 ## Endpoint
@@ -69,6 +78,13 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | POST | `/ask` | mọi | `{question,course_id?}` → `Answer`; `question` từ 1 đến 500 ký tự. Có thể mất hàng chục giây. `[i]` trong `text` ứng với `citations[i-1]`; `text`, `quote` là văn bản thuần. `503` khi trợ lý bận hoặc chưa bật |
 | GET | `/qa-logs?course_id&flagged&page` | lecturer, admin | → `{items:QaLog[],total}`, 20 câu mỗi trang, mới nhất trước; giảng viên chỉ thấy câu mà mình xem được mọi nguồn đã dẫn |
 | PATCH | `/qa-logs/{id}` | lecturer, admin | `{flagged_wrong,note?,corrected_answer?}` → `QaLog`; trường không gửi thì giữ nguyên |
+| GET | `/study/documents/{id}/outline` | lecturer, admin (có quyền xem) | → `{total_pages,chapters:[{title,page_from,page_to}]}`; `409` nếu tài liệu chưa xử lý xong |
+| GET | `/study/sets` | mọi | → `StudySet[]`; học viên chỉ thấy bộ đã công bố của tài liệu được xem |
+| POST | `/study/sets` | lecturer, admin | `{document_id,title,page_from,page_to,target=12}` (`target` từ 4 đến 30) → `202 StudySetDetail`, thẻ sinh dần ở nền; `409` khi đang có 3 bộ chờ |
+| GET | `/study/sets/{id}` | mọi (có quyền) | → `StudySetDetail`; gọi lại để xem tiến độ khi `status` là `pending` |
+| PATCH | `/study/sets/{id}` | người tạo, admin | `{title?,published?}` → `StudySetDetail` |
+| DELETE | `/study/sets/{id}` | người tạo, admin | → `204` |
+| DELETE | `/study/sets/{id}/cards/{card_id}` | người tạo, admin | → `204`; câu trắc nghiệm tự ghép lại |
 | GET | `/stats/overview?days=30` | lecturer, admin | → `{visits_by_day:[{date,count}],documents,questions,unanswered_rate}`. `days` từ 1 đến 365, tính cả hôm nay, theo ngày Việt Nam; ngày trống có `count` 0. Tính trên toàn thư viện. `unanswered_rate` từ 0 đến 1, `null` khi chưa có câu hỏi |
 | GET | `/stats/top-documents?days&limit` | lecturer, admin | → `[{document_id,title,views,downloads}]`, chỉ tài liệu người gọi được xem; `limit` từ 1 đến 50 |
 | GET | `/stats/top-topics?days&limit&course_id` | lecturer, admin | → `[{topic,count,sample_questions:[]}]`, gom từ những câu người gọi được xem (như `/qa-logs`), chủ đề có từ 2 câu hỏi, tối đa 3 câu mẫu khác nhau |

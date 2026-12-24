@@ -48,6 +48,9 @@ Giải thích: `docs/giai_thich/rag_truy_hoi.md`. Máy mới phải chạy `scri
 ### M-11 · Trang đọc giống bản gốc — `review` · trình bày: Hải
 Trang đọc hiện ảnh trang gốc, có nút chuyển sang văn bản. DOCX, PPTX đổi sang PDF bằng Office trên máy chủ (`ingest/office.py`), nhờ đó DOCX có số trang thật. Máy không có Office thì hiện văn bản như trước.
 
+### M-12 · Ôn tập: thẻ ghi nhớ và câu trắc nghiệm (N2) — `review` · trình bày: Đức Anh
+Mô-đun `study`, trang Ôn tập. Giảng viên sinh bộ theo chương, duyệt rồi công bố. Tóm tắt theo chương chưa làm. Giải thích và hạn chế: `docs/giai_thich/on_tap.md`.
+
 ---
 
 ## Việc của thành viên không cần môi trường lập trình

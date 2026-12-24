@@ -10,6 +10,8 @@ import LoginPage from "./pages/LoginPage.jsx";
 import ReaderPage from "./pages/ReaderPage.jsx";
 import ReviewPage from "./pages/ReviewPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
+import StudyPage from "./pages/StudyPage.jsx";
+import StudySetPage from "./pages/StudySetPage.jsx";
 
 // Thư viện biểu đồ nặng hơn phần còn lại của ứng dụng, nên chỉ tải khi mở trang Thống kê.
 const StatsPage = lazy(() => import("./pages/StatsPage.jsx"));
@@ -32,6 +34,8 @@ export default function App() {
           <Route path="/read/:versionId/:pageNo" element={<ReaderPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/ask" element={<AskPage />} />
+          <Route path="/study" element={<StudyPage />} />
+          <Route path="/study/:id" element={<StudySetPage />} />
           <Route
             path="/review"
             element={

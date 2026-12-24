@@ -1,0 +1,192 @@
+"""Tạo, sinh, duyệt và xem bộ ôn tập. Người trình bày: Nguyễn Đức Anh.
+
+Quyền: xem được tài liệu thì xem được bộ ôn tập đã công bố của tài liệu đó. Bộ chưa công bố chỉ
+người tạo và admin thấy, vì nội dung do mô hình sinh ra cần giảng viên duyệt trước.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+
+from fastapi import HTTPException, status
+from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.contracts import Page, Role
+from app.core.config import settings
+from app.modules.auth.models import User
+from app.modules.library.models import Document, DocumentVersion, PageText
+from app.modules.library.permissions import allowed_version_ids, can_view_clause
+from app.modules.library.service import get_visible
+from app.modules.rag.chunking import chunk_pages
+from app.modules.rag.llm import LlmUnavailable
+from app.modules.study import cards as algorithm
+from app.modules.study.models import StudyCard, StudySet
+
+logger = logging.getLogger(__name__)
+
+MAX_WAITING = 3  # số bộ mỗi người được chờ cùng lúc
+
+
+def _not_found() -> HTTPException:
+    return HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy bộ ôn tập")
+
+
+def can_manage(user: User, study_set: StudySet) -> bool:
+    return user.role == Role.ADMIN.value or study_set.created_by == user.id
+
+
+# ---------- Xem ----------
+
+
+def _visible(user: User):
+    """(bộ ôn tập, tài liệu, số thẻ) mà người dùng được xem."""
+    count = select(func.count()).where(StudyCard.set_id == StudySet.id).scalar_subquery()
+    query = (
+        select(StudySet, Document, count)
+        .join(DocumentVersion, DocumentVersion.id == StudySet.version_id)
+        .join(Document, Document.id == DocumentVersion.document_id)
+        .where(can_view_clause(user))
+    )
+    if user.role != Role.ADMIN.value:
+        shared = StudySet.published & (StudySet.status == "ready")
+        query = query.where(or_(shared, StudySet.created_by == user.id))
+    return query
+
+
+def list_sets(db: Session, user: User) -> list[tuple[StudySet, Document, int]]:
+    return [tuple(row) for row in db.execute(_visible(user).order_by(StudySet.id.desc()))]
+
+
+def get_set(db: Session, user: User, set_id: int) -> tuple[StudySet, Document, int]:
+    row = db.execute(_visible(user).where(StudySet.id == set_id)).one_or_none()
+    if row is None:
+        raise _not_found()
+    return tuple(row)
+
+
+def get_managed(db: Session, user: User, set_id: int) -> StudySet:
+    study_set = get_set(db, user, set_id)[0]
+    if not can_manage(user, study_set):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ người tạo hoặc quản trị viên được thực hiện")
+    return study_set
+
+
+# ---------- Tạo và duyệt ----------
+
+
+def _pages(db: Session, version_id: int, first: int = 1, last: int | None = None) -> list[Page]:
+    query = select(PageText).where(PageText.version_id == version_id, PageText.page_no >= first)
+    if last is not None:
+        query = query.where(PageText.page_no <= last)
+    return [Page(p.version_id, p.page_no, p.text) for p in db.scalars(query.order_by(PageText.page_no))]
+
+
+def readable_pages(db: Session, user: User, document_id: int) -> list[Page]:
+    """Các trang của phiên bản mới nhất đã xử lý xong."""
+    get_visible(db, user, document_id)
+    version_id = db.scalar(
+        select(DocumentVersion.id).where(
+            DocumentVersion.document_id == document_id, DocumentVersion.id.in_(allowed_version_ids(db, user))
+        )
+    )
+    pages = _pages(db, version_id) if version_id is not None else []
+    if not pages:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Tài liệu chưa xử lý xong, hãy thử lại sau")
+    return pages
+
+
+def create(db: Session, user: User, document_id: int, title: str, first: int, last: int, target: int) -> StudySet:
+    pages = readable_pages(db, user, document_id)
+    if not 1 <= first <= last <= len(pages):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, f"Khoảng trang phải nằm trong 1 đến {len(pages)}"
+        )
+    waiting = select(func.count()).where(StudySet.created_by == user.id, StudySet.status == "pending")
+    if db.scalar(waiting) >= MAX_WAITING:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"Bạn đang có {MAX_WAITING} bộ chờ sinh, hãy đợi xong đã")
+    study_set = StudySet(
+        version_id=pages[0].version_id, title=title, page_from=first, page_to=last, target=target,
+        created_by=user.id,
+    )  # fmt: skip
+    db.add(study_set)
+    db.commit()
+    return study_set
+
+
+def update_set(db: Session, study_set: StudySet, changes: dict) -> None:
+    if changes.get("published") and study_set.status != "ready":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Bộ ôn tập chưa sinh xong nên chưa công bố được")
+    for name, value in changes.items():
+        setattr(study_set, name, value)
+    db.commit()
+
+
+def delete_set(db: Session, study_set: StudySet) -> None:
+    db.execute(delete(StudySet).where(StudySet.id == study_set.id))
+    db.commit()
+
+
+def delete_card(db: Session, study_set: StudySet, card_id: int) -> None:
+    removed = db.execute(delete(StudyCard).where(StudyCard.id == card_id, StudyCard.set_id == study_set.id))
+    db.commit()
+    if not removed.rowcount:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy thẻ")
+
+
+# ---------- Sinh ở luồng nền ----------
+
+
+def unfinished_sets(db: Session) -> list[int]:
+    return list(db.scalars(select(StudySet.id).where(StudySet.status == "pending").order_by(StudySet.id)))
+
+
+def generate(
+    set_id: int, sessions: sessionmaker[Session], should_stop: Callable[[], bool] = lambda: False
+) -> None:
+    """Sinh trọn một bộ. Không ném lỗi ra ngoài: mọi lỗi đều ghi vào trạng thái cho giảng viên thấy."""
+    found: list[algorithm.Card] = []
+    error = None
+    try:
+        with sessions() as db:
+            study_set = db.get(StudySet, set_id)
+            if study_set is None or study_set.status != "pending":
+                return
+            target = study_set.target
+            pages = _pages(db, study_set.version_id, study_set.page_from, study_set.page_to)
+            db.execute(delete(StudyCard).where(StudyCard.set_id == set_id))  # phần dở dang của lần chạy trước
+            db.commit()
+        chunks = chunk_pages(pages, settings.chunk_size, 0)
+        for chunk in algorithm.reading_plan(chunks, target):
+            if should_stop():
+                return  # vẫn "pending": lần khởi động sau làm lại
+            new = []
+            for card in algorithm.read_cards(chunk):
+                if len(found) < target and not algorithm.is_repeated(card, found):
+                    found.append(card)
+                    new.append(card)
+            # Ghi ngay từng đoạn để giảng viên thấy tiến độ. Bộ bị xoá giữa chừng thì khoá ngoại báo lỗi
+            with sessions() as db:
+                if db.get(StudySet, set_id) is None:
+                    return
+                db.add_all(StudyCard(set_id=set_id, **vars(card)) for card in new)
+                db.commit()
+            if len(found) >= target:
+                break
+    except IntegrityError:
+        return
+    except LlmUnavailable as exc:
+        error = str(exc)
+    except Exception:
+        logger.exception("Lỗi không lường trước khi sinh bộ ôn tập %s", set_id)
+        error = "Lỗi hệ thống khi sinh bộ ôn tập"
+    if not found and error is None:
+        error = "Không tìm thấy khái niệm nào được giải thích trong khoảng trang này, hãy chọn khoảng trang khác"
+    # Mô hình lỗi giữa chừng nhưng đã có thẻ thì vẫn dùng được phần đã sinh
+    with sessions() as db:
+        db.execute(
+            update(StudySet).where(StudySet.id == set_id).values(status="ready" if found else "failed", error=error)
+        )
+        db.commit()

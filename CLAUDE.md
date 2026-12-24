@@ -10,7 +10,7 @@ Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code viết toàn
 | Nguyễn Lê Minh Khoa (nhóm trưởng) | auth, library, analytics, triển khai | `backend/app/modules/{auth,library,analytics}` |
 | Ngô Đức Hải | ingest: trích xuất, OCR, xử lý tiếng Việt | `backend/app/modules/ingest` |
 | Trần Vũ Hưng | search: chỉ mục ngược, BM25 | `backend/app/modules/search` |
-| Nguyễn Đức Anh | rag: chunking, embedding, vector, LLM | `backend/app/modules/rag` |
+| Nguyễn Đức Anh | rag: chunking, embedding, vector, LLM; study: ôn tập | `backend/app/modules/{rag,study}` |
 
 ## Vai trò AI
 - **Claude Code (trưởng đội kỹ thuật):** kiến trúc, `contracts.py`, viết phần cốt lõi cùng Khoa, review.

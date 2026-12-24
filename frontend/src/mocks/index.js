@@ -18,3 +18,4 @@ export {
   MOCK_SPECIAL_PAGES,
   buildMockPageText,
 } from "./pages.js";
+export { MOCK_STUDY_SETS } from "./study.js";

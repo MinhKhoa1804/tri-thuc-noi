@@ -20,3 +20,4 @@
 | 2026-12-24 | Claude Code | Khoa | Nối giao diện với máy chủ thật (công tắc dữ liệu thật/giả, thông báo khi máy chủ tắt), thử trọn luồng trên trình duyệt | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết lệnh sao lưu, phục hồi dữ liệu và khoá máy chủ, test, diễn tập phục hồi, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Làm lại trang đọc để hiện trang giống bản gốc, đổi DOCX và PPTX sang PDF bằng Office, test | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Claude Code | Khoa | Viết mô-đun ôn tập (sinh thẻ ghi nhớ, câu trắc nghiệm), trang Ôn tập, test, tài liệu giải thích; đo thử với `qwen2.5:3b` | (Khoa điền sau khi đọc lại mã) |

@@ -9,6 +9,7 @@ import {
   MOCK_SEARCH_HITS,
   MOCK_SPECIAL_PAGES,
   MOCK_STATS_OVERVIEW,
+  MOCK_STUDY_SETS,
   MOCK_TOP_DOCUMENTS,
   MOCK_TOP_TOPICS,
   MOCK_USERS,
@@ -969,4 +970,73 @@ export async function statsTopTopics({ days = 30, limit = 10, course_id } = {}) 
       }));
   }
   return request(`/stats/top-topics${buildQuery({ days, limit, course_id })}`);
+}
+
+// ---------- Ôn tập ----------
+
+// Bản dữ liệu giả chỉ để xem: có sẵn một bộ, không sinh hay sửa được vì không có mô hình AI.
+function mockStudySets() {
+  const user = requireMockUser();
+  return MOCK_STUDY_SETS.flatMap((set) => {
+    const { doc } = findMockDocAndVersion(set.version_id) || {};
+    if (!doc || !getMockPermissions(doc, user).can_view) return [];
+    return {
+      ...set,
+      document_id: doc.id,
+      document_title: doc.title,
+      course_id: doc.course_id,
+      card_count: set.cards.length,
+      can_manage: false,
+    };
+  });
+}
+
+function rejectInMock() {
+  throw createError("Bản dùng thử không có mô hình AI nên chưa sinh được bộ mới. Bạn xem bộ có sẵn nhé.", 503);
+}
+
+export async function listStudySets() {
+  if (USE_MOCK) {
+    await delay();
+    return mockStudySets();
+  }
+  return request("/study/sets");
+}
+
+export async function getStudySet(id) {
+  if (USE_MOCK) {
+    await delay();
+    const found = mockStudySets().find((set) => Number(set.id) === Number(id));
+    if (!found) throw createError("Không tìm thấy bộ ôn tập", 404);
+    return found;
+  }
+  return request(`/study/sets/${id}`);
+}
+
+export async function getStudyOutline(documentId) {
+  if (USE_MOCK) {
+    await delay();
+    return rejectInMock();
+  }
+  return request(`/study/documents/${documentId}/outline`);
+}
+
+export async function createStudySet(body) {
+  if (USE_MOCK) return rejectInMock();
+  return request("/study/sets", { method: "POST", body: JSON.stringify(body) });
+}
+
+export async function updateStudySet(id, changes) {
+  if (USE_MOCK) return rejectInMock();
+  return request(`/study/sets/${id}`, { method: "PATCH", body: JSON.stringify(changes) });
+}
+
+export async function deleteStudySet(id) {
+  if (USE_MOCK) return rejectInMock();
+  return request(`/study/sets/${id}`, { method: "DELETE" });
+}
+
+export async function deleteStudyCard(setId, cardId) {
+  if (USE_MOCK) return rejectInMock();
+  return request(`/study/sets/${setId}/cards/${cardId}`, { method: "DELETE" });
 }

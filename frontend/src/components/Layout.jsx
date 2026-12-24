@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Thư viện", end: true },
   { to: "/search", label: "Tìm kiếm" },
   { to: "/ask", label: "Hỏi trợ lý" },
+  { to: "/study", label: "Ôn tập" },
   { to: "/review", label: "Xem lại câu hỏi", roles: ["lecturer", "admin"] },
   { to: "/stats", label: "Thống kê", roles: ["lecturer", "admin"] },
 ];

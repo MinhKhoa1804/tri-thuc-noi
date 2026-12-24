@@ -20,6 +20,8 @@ from app.modules.ingest.router import router as ingest_router
 from app.modules.library.router import router as library_router
 from app.modules.rag.router import router as rag_router
 from app.modules.search.router import router as search_router
+from app.modules.study import jobs as study_jobs
+from app.modules.study.router import router as study_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -29,7 +31,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     with instance_lock(settings.index_dir):  # không cho phục hồi dữ liệu trong lúc máy chủ chạy
         create_tables(engine)
         jobs.start()
+        study_jobs.start()
         yield
+        study_jobs.stop()
         jobs.stop()
 
 
@@ -49,7 +53,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth_router, library_router, ingest_router, search_router, rag_router, analytics_router):
+for r in (auth_router, library_router, ingest_router, search_router, rag_router, study_router, analytics_router):
     app.include_router(r, prefix="/api")
 
 

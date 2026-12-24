@@ -1413,6 +1413,215 @@ mark {
   color: var(--text);
 }
 
+/* ---------- Trang Xem lại câu hỏi & Thống kê (AG-06) ---------- */
+.review-page,
+.stats-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qa-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+}
+
+.qa-item-flagged {
+  border-left: 4px solid var(--error-text);
+  background: var(--error-bg);
+}
+
+.qa-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qa-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.qa-time {
+  font-size: 0.82rem;
+}
+
+.qa-question {
+  font-size: 1rem;
+  color: var(--brand-navy);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.qa-answer-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qa-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.qa-review-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.preserve-lines {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.qa-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.qa-flag-form {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.pagination {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stats-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stats-controls select {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.review-layout > *,
+.stats-grid-2 > *,
+.kpi-card {
+  min-width: 0;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+}
+
+.kpi-label {
+  font-size: 0.84rem;
+}
+
+.kpi-value {
+  font-size: 1.7rem;
+  color: var(--brand-navy);
+  line-height: 1.2;
+}
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chart-box {
+  width: 100%;
+  min-width: 0;
+}
+
+.stats-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.topic-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.topic-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.topic-samples {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+}
+
 /* ---------- Đáp ứng điện thoại ---------- */
 @media (max-width: 768px) {
   .topbar-inner {
@@ -1519,6 +1728,28 @@ mark {
   }
 
   .ask-send-btn {
+    width: 100%;
+  }
+
+  .review-layout,
+  .stats-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-controls,
+  .stats-controls select {
+    width: 100%;
+  }
+
+  .qa-item-actions {
+    justify-content: stretch;
+  }
+
+  .qa-item-actions .btn {
     width: 100%;
   }
 }

@@ -134,7 +134,7 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
 - **Kết quả review** (Claude Code, 2026-12-24, chạy với CSDL tạm và API thật): đạt, đã gộp. Chạy lặp không nhân đôi, đăng nhập và phân quyền theo lớp đúng. Claude Code sửa 1 lỗi, Antigravity lưu ý cho các script sau:
   1. Chuyển kết quả ra tệp thì `print` báo `UnicodeEncodeError` với chữ Việt: gọi `sys.stdout.reconfigure(encoding="utf-8")` trước khi in.
 
-### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `todo`
+### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `review`
 - **Được sửa:** `frontend/src/pages/Review*.jsx`, `frontend/src/pages/Stats*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-06), `frontend/package.json`, `frontend/package-lock.json`
 - **Làm:** bảng QaLog lọc theo học phần/đã đánh dấu, nút đánh dấu sai + ghi chú + câu trả lời đúng; trang thống kê với biểu đồ lượt truy cập theo ngày, top tài liệu, top chủ đề (được thêm thư viện `recharts`).
 - **Theo contract v0.4:**
@@ -142,6 +142,10 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - Câu trả lời dùng lại `AnswerText` và `CitationPanel`. `course_id` có thể là `null` (hỏi trên mọi học phần, hoặc học phần đã xoá).
   - Khi đang nhập ghi chú hoặc câu trả lời đúng thì không để dữ liệu tải lại ghi đè lên form.
   - Chỉ giảng viên và admin vào được hai trang này; học viên không thấy mục trong menu.
+- **Ghi chú bàn giao:**
+  - Đã thêm duy nhất thư viện `recharts` (`package.json`, `package-lock.json`); dựng `ReviewPage.jsx` + `QaFlagForm.jsx` (lọc học phần/đánh dấu, đổi lọc về trang 1, phân trang 20 câu/trang, tái sử dụng `AnswerText` + `CitationPanel` kèm `panelRef` cuộn tới nguồn trên mobile, xử lý `course_id = null` và `latency_ms`, giữ nguyên bản nháp form khi danh sách tải lại, `alert-sticky`, `readOnly` khi đang lưu, `latestFetch` chống đè phản hồi cũ) và `StatsPage.jsx` (KPI + 3 biểu đồ Recharts đọc màu từ biến `:root` CSS, không viết cứng mã màu trong JSX, `min-width: 0` chống tràn ở 375px).
+  - Đã thay Placeholder AG-06 trong `App.jsx` (giữ `ProtectedRoute roles={["lecturer", "admin"]}`), không sửa `api.js` (`USE_MOCK = true`) hay `mocks/**`.
+  - Kiểm tra: `npm.cmd run build` xanh (763ms), `npm.cmd audit` báo **0 lỗ hổng**, quét JSX không có mã màu cứng hay `dangerouslySetInnerHTML`, kiểm thử Node ESM cho `hv01` (chặn 403 toàn bộ 5 API), `gv01` và `admin` đều đạt; lưu ý chưa chụp kiểm tra trực quan 375px trên trình duyệt thật (CSS đã có `@media (max-width: 768px)` 1 cột, `min-width: 0` và `max-width: 100%`). Nhánh `ag/AG-06`, chưa merge vào `main`.
 
 ### AG-07 · Xem nội dung trang và trạng thái xử lý — `todo` (sau AG-02)
 - **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/pages/Reader*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thêm route đọc trang), `frontend/src/api.js` (chỉ thêm `versionStatus`, `getPage`, `reprocess` theo contract v0.3)

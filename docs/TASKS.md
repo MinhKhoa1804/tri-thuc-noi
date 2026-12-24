@@ -48,7 +48,7 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
 
 ## Việc của Antigravity
 
-### AG-01 · Khung giao diện, lớp gọi API, dữ liệu giả, trang đăng nhập — `review`
+### AG-01 · Khung giao diện, lớp gọi API, dữ liệu giả, trang đăng nhập — `done`
 - **Được sửa:** `frontend/**`
 - **Làm:**
   - `frontend/src/api.js`: hàm `login, me, listCourses, listDocuments, uploadDocument, search, ask, listQaLogs, flagQaLog, stats*`, đúng `docs/API_CONTRACT.md`; cờ `USE_MOCK = true` lấy dữ liệu từ `src/mocks/`; lưu token vào `localStorage`, gắn header `Authorization`.
@@ -71,16 +71,21 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - (3) `ProtectedRoute` lưu đầy đủ `location.pathname + location.search + location.hash` vào `state.from`.
   - (4) Đã nâng `react-router-dom@^7.18.8`, `vite@^8.4.5`, `@vitejs/plugin-react@^6.4.0` (giữ React `^18.3.1`); `npm.cmd run build` xanh (484ms), `npm.cmd audit` báo **0 lỗ hổng**, đã kiểm tra nhánh mock và nhánh fetch thật cho các ca 401/500/mạng và route `/search?q=quicksort`.
 
-### AG-02 · Trang Thư viện học liệu — `todo` (sau AG-01)
-- **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-02 và thêm route chi tiết), `frontend/src/api.js` (chỉ thêm `getDocument`, `uploadVersion`, `downloadDocument`, `setAccess` theo contract)
+### AG-02 · Trang Thư viện học liệu — `todo`
+- **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-02 và thêm route chi tiết), `frontend/src/api.js` (chỉ thêm hàm theo contract v0.2: `getDocument`, `updateDocument`, `deleteDocument`, `uploadVersion`, `downloadDocument`, `setAccess`, `listClasses`; cập nhật nhánh mock tương ứng)
 - **Làm:** cây học phần → chương bên trái; danh sách tài liệu (tiêu đề, tác giả, loại, phiên bản, trạng thái xử lý); lọc; trang chi tiết có lịch sử phiên bản, nút tải; form tải lên (giảng viên) gồm tệp PDF/DOCX/PPTX, học phần, chương, tác giả, loại, căn cứ được phép sử dụng.
-- **Kiểm tra:** `npm run build`; thao tác được với mock.
+  - **Đọc lại `docs/API_CONTRACT.md` (đã lên v0.2)**, đặc biệt `DocumentDetail`, `AccessRule`, `Class` và danh sách mã lỗi.
+  - **Form cấp quyền** ở trang chi tiết: chọn vai trò hoặc lớp, đánh dấu được xem / được tải; bỏ "xem" thì tự bỏ "tải"; lưu bằng `setAccess`. Tài liệu mới mặc định riêng tư, nên sau khi tải lên phải nhắc giảng viên cấp quyền.
+  - **Sửa thông tin, xoá, tải phiên bản mới:** các nút này và form cấp quyền chỉ hiện khi `can_manage = true`. Xoá phải hỏi lại, nêu tên tài liệu.
+  - **Nút tải** chỉ hiện khi `can_download = true`. API cần header `Authorization` nên không dùng được thẻ `<a href>` thường: gọi fetch, lấy blob rồi tạo liên kết tạm; tên tệp lấy từ `Content-Disposition` (dạng `filename*=utf-8''...`).
+  - Hiện nguyên văn thông báo `detail` khi API báo lỗi (409, 413, 415, 422). Giờ hiển thị theo giờ máy người dùng.
+- **Kiểm tra:** `npm.cmd run build`; thao tác được với mock ở cả ba vai trò; `npm.cmd audit` 0 lỗ hổng.
 
-### AG-03 · Trang Tìm kiếm — `todo` (sau AG-01)
+### AG-03 · Trang Tìm kiếm — `todo`
 - **Được sửa:** `frontend/src/pages/Search*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-03)
 - **Làm:** ô tìm kiếm, lọc theo học phần; kết quả hiện tiêu đề, số trang, điểm, snippet (render `<mark>` an toàn — chỉ cho phép thẻ `mark`).
 
-### AG-04 · Trang Hỏi trợ lý — `todo` (sau AG-01)
+### AG-04 · Trang Hỏi trợ lý — `todo`
 - **Được sửa:** `frontend/src/pages/Ask*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-04)
 - **Làm:** giao diện chat; câu trả lời hiện số nguồn `[1]` bấm được → khung trích dẫn (tài liệu, trang, đoạn gốc); khi `found=false` hiện kiểu thông báo khác; trạng thái đang trả lời.
 
@@ -89,6 +94,6 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
 - **Làm:** tạo bảng (`Base.metadata.create_all`) và chèn người dùng giả (1 admin, 3 giảng viên, 20 học viên, mật khẩu ghi trong `backend/data/seed/README.md`), 3 lớp, 3 học phần kèm chương. Chạy lại không bị nhân đôi.
 - **Kiểm tra:** `python scripts/seed.py` chạy 2 lần liên tiếp không lỗi.
 
-### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `todo` (sau AG-01)
+### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `todo`
 - **Được sửa:** `frontend/src/pages/Review*.jsx`, `frontend/src/pages/Stats*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-06), `frontend/package.json`, `frontend/package-lock.json`
 - **Làm:** bảng QaLog lọc theo học phần/đã đánh dấu, nút đánh dấu sai + ghi chú + câu trả lời đúng; trang thống kê với biểu đồ lượt truy cập theo ngày, top tài liệu, top chủ đề (được thêm thư viện `recharts`).

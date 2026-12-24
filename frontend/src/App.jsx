@@ -1,6 +1,7 @@
 // Định tuyến chính của ứng dụng. Các trang AG-02..AG-06 sẽ thay thế Placeholder tương ứng.
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, ProtectedRoute } from "./AuthContext.jsx";
+import AskPage from "./pages/AskPage.jsx";
 import Layout from "./components/Layout.jsx";
 import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
 import LibraryPage from "./pages/LibraryPage.jsx";
@@ -35,16 +36,7 @@ export default function App() {
           <Route path="/" element={<LibraryPage />} />
           <Route path="/documents/:id" element={<LibraryDetailPage />} />
           <Route path="/search" element={<SearchPage />} />
-          <Route
-            path="/ask"
-            element={
-              <Placeholder
-                title="Trợ lý hỏi đáp"
-                taskCode="AG-04"
-                description="Giao diện chat kèm trích dẫn nguồn bấm được sẽ được xây dựng ở AG-04."
-              />
-            }
-          />
+          <Route path="/ask" element={<AskPage />} />
           <Route
             path="/review"
             element={

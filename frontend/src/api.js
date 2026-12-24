@@ -2,6 +2,7 @@
 // Đổi USE_MOCK = false khi backend FastAPI đã sẵn sàng chạy trên cổng 8000 (qua proxy /api).
 import {
   MOCK_ANSWERS,
+  MOCK_CLASSES,
   MOCK_COURSES,
   MOCK_DOCUMENTS,
   MOCK_NOT_FOUND_ANSWER,
@@ -18,11 +19,14 @@ export const USE_MOCK = true;
 
 const API_BASE = "/api";
 const TOKEN_KEY = "ttn_access_token";
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = new Set(["pdf", "docx", "pptx"]);
 
-// Bộ nhớ tạm trong phiên cho dữ liệu giả để thao tác thêm/sửa phản ánh ngay.
+// Bộ nhớ tạm trong phiên cho dữ liệu giả để thao tác thêm/sửa/cấp quyền phản ánh ngay.
 let mockDocuments = MOCK_DOCUMENTS.map((doc) => ({
   ...doc,
-  current_version: { ...doc.current_version },
+  versions: doc.versions.map((v) => ({ ...v })),
+  access: doc.access.map((r) => ({ ...r })),
 }));
 let mockQaLogs = MOCK_QA_LOGS.map((log) => ({ ...log }));
 
@@ -203,7 +207,109 @@ export async function me() {
   return request("/auth/me");
 }
 
-// ---------- Học phần & Tài liệu ----------
+// ---------- Học phần, Lớp & Tài liệu (contract v0.2) ----------
+
+function getMockPermissions(doc, user) {
+  if (user.role === "admin" || doc.owner_id === user.id) {
+    return { can_view: true, can_download: true, can_manage: true };
+  }
+  const matched = (doc.access || []).filter((rule) => {
+    if (rule.role && rule.role === user.role) return true;
+    if (rule.class_id != null && (user.class_ids || []).includes(Number(rule.class_id))) {
+      return true;
+    }
+    return false;
+  });
+  return {
+    can_view: matched.some((r) => r.can_view),
+    can_download: matched.some((r) => r.can_view && r.can_download),
+    can_manage: false,
+  };
+}
+
+function toMockDocumentSummary(doc, user) {
+  const perms = getMockPermissions(doc, user);
+  const sortedVersions = [...doc.versions].sort((a, b) => b.version_no - a.version_no);
+  return {
+    id: doc.id,
+    course_id: doc.course_id,
+    chapter_id: doc.chapter_id,
+    title: doc.title,
+    author: doc.author,
+    kind: doc.kind,
+    license_note: doc.license_note,
+    current_version: { ...sortedVersions[0] },
+    can_download: perms.can_download,
+    can_manage: perms.can_manage,
+  };
+}
+
+function toMockDocumentDetail(doc, user) {
+  const perms = getMockPermissions(doc, user);
+  const sortedVersions = [...doc.versions]
+    .sort((a, b) => b.version_no - a.version_no)
+    .map((v) => ({ ...v }));
+  return {
+    ...toMockDocumentSummary(doc, user),
+    versions: sortedVersions,
+    access: perms.can_manage ? doc.access.map((r) => ({ ...r })) : null,
+  };
+}
+
+function validateMockUploadFile(file) {
+  if (!file) {
+    throw createError("Vui lòng chọn tệp tài liệu để tải lên.", 422);
+  }
+  const fileName = String(file.name || "");
+  const ext = fileName.includes(".") ? fileName.split(".").pop().toLowerCase() : "";
+  if (!ALLOWED_EXTENSIONS.has(ext)) {
+    throw createError("Chỉ hỗ trợ tệp định dạng PDF, DOCX hoặc PPTX.", 415);
+  }
+  if (typeof file.size === "number" && file.size > MAX_UPLOAD_BYTES) {
+    throw createError("Tệp vượt quá dung lượng tối đa 50 MB.", 413);
+  }
+  return ext;
+}
+
+/** Tách tên tệp từ header Content-Disposition (ưu tiên filename*=utf-8''...). */
+export function parseFilenameFromContentDisposition(header, fallback = "tai-lieu") {
+  if (!header) return fallback;
+  const utf8Match = header.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (utf8Match && utf8Match[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim().replace(/^["']|["']$/g, ""));
+    } catch {
+      return utf8Match[1].trim();
+    }
+  }
+  const plainMatch = header.match(/filename\s*=\s*"?([^";]+)"?/i);
+  if (plainMatch && plainMatch[1]) {
+    return plainMatch[1].trim();
+  }
+  return fallback;
+}
+
+function triggerBrowserDownload(blob, filename) {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function getMockDocumentOrThrow(id) {
+  const doc = mockDocuments.find((item) => Number(item.id) === Number(id));
+  if (!doc) {
+    throw createError("Không tìm thấy tài liệu hoặc bạn không có quyền xem.", 404);
+  }
+  return doc;
+}
 
 export async function listCourses() {
   if (USE_MOCK) {
@@ -217,61 +323,340 @@ export async function listCourses() {
   return request("/courses");
 }
 
+export async function listClasses() {
+  if (USE_MOCK) {
+    await delay(120);
+    requireMockRole(["lecturer", "admin"]);
+    return MOCK_CLASSES.map((c) => ({ ...c }));
+  }
+  return request("/classes");
+}
+
 export async function listDocuments({ course_id, chapter_id, q } = {}) {
   if (USE_MOCK) {
     await delay();
-    requireMockUser();
+    const user = requireMockUser();
     const keyword = normalizeForMatch(q);
-    return mockDocuments.filter((doc) => {
-      if (course_id && Number(doc.course_id) !== Number(course_id)) return false;
-      if (chapter_id && Number(doc.chapter_id) !== Number(chapter_id)) return false;
-      if (keyword) {
-        const haystack = normalizeForMatch(`${doc.title} ${doc.author} ${doc.license_note}`);
-        if (!haystack.includes(keyword)) return false;
-      }
-      return true;
-    });
+    return mockDocuments
+      .filter((doc) => {
+        if (!getMockPermissions(doc, user).can_view) return false;
+        if (course_id && Number(doc.course_id) !== Number(course_id)) return false;
+        if (chapter_id && Number(doc.chapter_id) !== Number(chapter_id)) return false;
+        if (keyword) {
+          const haystack = normalizeForMatch(`${doc.title} ${doc.author} ${doc.license_note}`);
+          if (!haystack.includes(keyword)) return false;
+        }
+        return true;
+      })
+      .map((doc) => toMockDocumentSummary(doc, user));
   }
   return request(`/documents${buildQuery({ course_id, chapter_id, q })}`);
 }
 
+export async function getDocument(id) {
+  if (USE_MOCK) {
+    await delay(160);
+    const user = requireMockUser();
+    const doc = getMockDocumentOrThrow(id);
+    if (!getMockPermissions(doc, user).can_view) {
+      throw createError("Không tìm thấy tài liệu hoặc bạn không có quyền xem.", 404);
+    }
+    return toMockDocumentDetail(doc, user);
+  }
+  return request(`/documents/${id}`);
+}
+
 export async function uploadDocument(formData) {
   if (USE_MOCK) {
-    await delay(300);
-    requireMockRole(["lecturer", "admin"]);
+    await delay(280);
+    const user = requireMockRole(["lecturer", "admin"]);
+    const ext = validateMockUploadFile(formData.get("file"));
 
-    const file = formData.get("file");
-    const fileName = file?.name || "tai-lieu.pdf";
-    const ext = fileName.includes(".")
-      ? fileName.split(".").pop().toLowerCase()
-      : "pdf";
+    const title = String(formData.get("title") || "").trim();
+    const author = String(formData.get("author") || "").trim();
+    const licenseNote = String(formData.get("license_note") || "").trim();
+    const courseId = Number(formData.get("course_id"));
+    if (!title || !author || !licenseNote || !courseId) {
+      throw createError("Vui lòng điền đầy đủ thông tin bắt buộc của tài liệu.", 422);
+    }
+
+    const course = MOCK_COURSES.find((c) => c.id === courseId);
+    if (!course) {
+      throw createError("Học phần không tồn tại.", 422);
+    }
+
+    const chapterRaw = formData.get("chapter_id");
+    const chapterId = chapterRaw ? Number(chapterRaw) : null;
+    if (chapterId && !course.chapters.some((ch) => ch.id === chapterId)) {
+      throw createError("Chương được chọn không thuộc học phần này.", 422);
+    }
 
     const nextId = mockDocuments.reduce((max, d) => Math.max(max, d.id), 0) + 1;
-    const chapterRaw = formData.get("chapter_id");
+    const nextVersionId =
+      mockDocuments.reduce(
+        (max, d) => Math.max(max, ...d.versions.map((v) => v.id)),
+        100
+      ) + 1;
+
     const newDoc = {
       id: nextId,
-      course_id: Number(formData.get("course_id")),
-      chapter_id: chapterRaw ? Number(chapterRaw) : null,
-      title: String(formData.get("title") || "Tài liệu mới"),
-      author: String(formData.get("author") || "Chưa rõ"),
+      owner_id: user.id,
+      course_id: courseId,
+      chapter_id: chapterId,
+      title,
+      author,
       kind: String(formData.get("kind") || "bai_giang"),
-      license_note: String(formData.get("license_note") || ""),
-      current_version: {
-        id: 100 + nextId,
-        version_no: 1,
-        file_type: ext,
-        status: "processing",
-        uploaded_at: new Date().toISOString().slice(0, 19),
-      },
-      can_download: true,
+      license_note: licenseNote,
+      versions: [
+        {
+          id: nextVersionId,
+          version_no: 1,
+          file_type: ext,
+          status: "pending",
+          uploaded_at: new Date().toISOString(),
+        },
+      ],
+      // Tài liệu mới mặc định riêng tư: chỉ người tải lên và admin nhìn thấy.
+      access: [],
     };
     mockDocuments = [newDoc, ...mockDocuments];
-    return newDoc;
+    return toMockDocumentDetail(newDoc, user);
   }
 
   return request("/documents", {
     method: "POST",
     body: formData,
+  });
+}
+
+export async function updateDocument(id, payload = {}) {
+  if (USE_MOCK) {
+    await delay(200);
+    const user = requireMockUser();
+    const doc = getMockDocumentOrThrow(id);
+    if (!getMockPermissions(doc, user).can_manage) {
+      throw createError("Bạn không có quyền chỉnh sửa tài liệu này.", 403);
+    }
+
+    const nextCourseId =
+      payload.course_id !== undefined ? Number(payload.course_id) : doc.course_id;
+    const course = MOCK_COURSES.find((c) => c.id === nextCourseId);
+    if (!course) {
+      throw createError("Học phần không tồn tại.", 422);
+    }
+
+    const nextChapterId =
+      payload.chapter_id !== undefined
+        ? payload.chapter_id
+          ? Number(payload.chapter_id)
+          : null
+        : doc.chapter_id;
+    if (nextChapterId && !course.chapters.some((ch) => ch.id === nextChapterId)) {
+      throw createError("Chương được chọn không thuộc học phần này.", 422);
+    }
+
+    const nextTitle = payload.title !== undefined ? String(payload.title).trim() : doc.title;
+    if (!nextTitle) {
+      throw createError("Tiêu đề tài liệu không được để trống.", 422);
+    }
+
+    const updated = {
+      ...doc,
+      title: nextTitle,
+      author:
+        payload.author !== undefined ? String(payload.author).trim() : doc.author,
+      kind: payload.kind !== undefined ? String(payload.kind) : doc.kind,
+      license_note:
+        payload.license_note !== undefined
+          ? String(payload.license_note).trim()
+          : doc.license_note,
+      course_id: nextCourseId,
+      chapter_id: nextChapterId,
+    };
+    mockDocuments = mockDocuments.map((item) => (item.id === doc.id ? updated : item));
+    return toMockDocumentDetail(updated, user);
+  }
+
+  return request(`/documents/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteDocument(id) {
+  if (USE_MOCK) {
+    await delay(200);
+    const user = requireMockUser();
+    const doc = getMockDocumentOrThrow(id);
+    if (!getMockPermissions(doc, user).can_manage) {
+      throw createError("Bạn không có quyền xoá tài liệu này.", 403);
+    }
+    mockDocuments = mockDocuments.filter((item) => item.id !== doc.id);
+    return null;
+  }
+
+  return request(`/documents/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function uploadVersion(id, fileOrFormData) {
+  if (USE_MOCK) {
+    await delay(260);
+    const user = requireMockUser();
+    const doc = getMockDocumentOrThrow(id);
+    if (!getMockPermissions(doc, user).can_manage) {
+      throw createError("Bạn không có quyền tải lên phiên bản mới cho tài liệu này.", 403);
+    }
+
+    const file =
+      fileOrFormData instanceof FormData ? fileOrFormData.get("file") : fileOrFormData;
+    const ext = validateMockUploadFile(file);
+
+    const nextVersionNo = Math.max(...doc.versions.map((v) => v.version_no), 0) + 1;
+    const nextVersionId =
+      mockDocuments.reduce(
+        (max, d) => Math.max(max, ...d.versions.map((v) => v.id)),
+        100
+      ) + 1;
+
+    const newVersion = {
+      id: nextVersionId,
+      version_no: nextVersionNo,
+      file_type: ext,
+      status: "pending",
+      uploaded_at: new Date().toISOString(),
+    };
+    const updated = {
+      ...doc,
+      versions: [newVersion, ...doc.versions],
+    };
+    mockDocuments = mockDocuments.map((item) => (item.id === doc.id ? updated : item));
+    return toMockDocumentDetail(updated, user);
+  }
+
+  const body =
+    fileOrFormData instanceof FormData
+      ? fileOrFormData
+      : (() => {
+          const fd = new FormData();
+          fd.append("file", fileOrFormData);
+          return fd;
+        })();
+
+  return request(`/documents/${id}/versions`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function downloadDocument(id, versionNo) {
+  if (USE_MOCK) {
+    await delay(180);
+    const user = requireMockUser();
+    const doc = getMockDocumentOrThrow(id);
+    const perms = getMockPermissions(doc, user);
+    if (!perms.can_view) {
+      throw createError("Không tìm thấy tài liệu hoặc bạn không có quyền xem.", 404);
+    }
+    if (!perms.can_download) {
+      throw createError("Bạn chỉ có quyền xem, không được tải tài liệu này.", 403);
+    }
+    const version = versionNo
+      ? doc.versions.find((v) => Number(v.version_no) === Number(versionNo))
+      : doc.versions[0];
+    if (!version) {
+      throw createError("Không tìm thấy phiên bản tài liệu yêu cầu.", 404);
+    }
+    const safeTitle = doc.title.replace(/[\\/:*?"<>|]+/g, "_");
+    const filename = `${safeTitle}-v${version.version_no}.${version.file_type}`;
+    const content = `Nội dung giả lập của tài liệu "${doc.title}" (phiên bản ${version.version_no}).\nTác giả: ${doc.author}\nCăn cứ sử dụng: ${doc.license_note}\n`;
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    triggerBrowserDownload(blob, filename);
+    return { filename, size: blob.size };
+  }
+
+  const headers = {};
+  const token = getToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const qs = buildQuery({ version_no: versionNo });
+  const res = await fetch(`${API_BASE}/documents/${id}/download${qs}`, {
+    method: "GET",
+    headers,
+  });
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      handleUnauthorized();
+    }
+    let detail = `Không thể tải tệp (mã ${res.status}).`;
+    const contentType = res.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      const data = await res.json();
+      detail = data?.detail || detail;
+    }
+    throw createError(detail, res.status);
+  }
+
+  const blob = await res.blob();
+  const cd = res.headers.get("content-disposition");
+  const filename = parseFilenameFromContentDisposition(cd, `tai-lieu-${id}`);
+  triggerBrowserDownload(blob, filename);
+  return { filename, size: blob.size };
+}
+
+export async function setAccess(id, rules) {
+  if (USE_MOCK) {
+    await delay(200);
+    const user = requireMockUser();
+    const doc = getMockDocumentOrThrow(id);
+    if (!getMockPermissions(doc, user).can_manage) {
+      throw createError("Bạn không có quyền thay đổi phân quyền tài liệu này.", 403);
+    }
+    if (!Array.isArray(rules)) {
+      throw createError("Danh sách quyền không hợp lệ.", 422);
+    }
+
+    const seenKeys = new Set();
+    const normalized = rules.map((rule) => {
+      const hasRole = rule.role !== null && rule.role !== undefined && rule.role !== "";
+      const hasClass =
+        rule.class_id !== null && rule.class_id !== undefined && rule.class_id !== "";
+      if (hasRole === hasClass) {
+        throw createError("Mỗi quy tắc phải chọn đúng một vai trò hoặc một lớp.", 422);
+      }
+      if (hasRole && !["lecturer", "student"].includes(rule.role)) {
+        throw createError("Vai trò phân quyền không hợp lệ.", 422);
+      }
+      if (hasClass && !MOCK_CLASSES.some((c) => c.id === Number(rule.class_id))) {
+        throw createError("Lớp được chọn không tồn tại.", 422);
+      }
+      const key = hasRole ? `role:${rule.role}` : `class:${Number(rule.class_id)}`;
+      if (seenKeys.has(key)) {
+        throw createError("Có quy tắc phân quyền bị trùng vai trò hoặc lớp.", 422);
+      }
+      seenKeys.add(key);
+
+      const canView = Boolean(rule.can_view);
+      const canDownload = canView && Boolean(rule.can_download);
+      return {
+        role: hasRole ? rule.role : null,
+        class_id: hasClass ? Number(rule.class_id) : null,
+        can_view: canView,
+        can_download: canDownload,
+      };
+    });
+
+    const updated = { ...doc, access: normalized };
+    mockDocuments = mockDocuments.map((item) => (item.id === doc.id ? updated : item));
+    return null;
+  }
+
+  return request(`/documents/${id}/access`, {
+    method: "PUT",
+    body: JSON.stringify(rules),
   });
 }
 

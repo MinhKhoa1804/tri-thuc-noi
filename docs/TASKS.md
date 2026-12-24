@@ -48,13 +48,17 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
 
 ## Việc của Antigravity
 
-### AG-01 · Khung giao diện, lớp gọi API, dữ liệu giả, trang đăng nhập — `todo`
+### AG-01 · Khung giao diện, lớp gọi API, dữ liệu giả, trang đăng nhập — `review`
 - **Được sửa:** `frontend/**`
 - **Làm:**
   - `frontend/src/api.js`: hàm `login, me, listCourses, listDocuments, uploadDocument, search, ask, listQaLogs, flagQaLog, stats*`, đúng `docs/API_CONTRACT.md`; cờ `USE_MOCK = true` lấy dữ liệu từ `src/mocks/`; lưu token vào `localStorage`, gắn header `Authorization`.
   - `src/mocks/`: dữ liệu giả hợp lệ theo contract (3 học phần, 8 tài liệu, tên người giả).
   - Bố cục chung (thanh điều hướng, ẩn mục theo vai trò), trang `/login`, CSS gọn gàng, đáp ứng điện thoại.
 - **Kiểm tra:** `npm install && npm run build` không lỗi; `npm run dev` mở được mọi trang.
+- **Ghi chú bàn giao:**
+  - Đã dựng `frontend/src/api.js` (`USE_MOCK = true`, token `localStorage`, header `Authorization: Bearer`), bộ mock trong `frontend/src/mocks/` (3 học phần, 8 tài liệu, 3 tài khoản giả `admin`/`gv01`/`hv01` mật khẩu `123`), `AuthContext.jsx`, `components/Layout.jsx` (ẩn mục `Xem lại câu hỏi` và `Thống kê` với vai trò `student`, có menu thu gọn mobile), `pages/LoginPage.jsx` và `styles.css`.
+  - Đã chạy `npm.cmd install && npm.cmd run build` xanh (816ms), kiểm tra `npm.cmd run dev` trả HTTP 200 cho cả 6 route (`/`, `/login`, `/search`, `/ask`, `/review`, `/stats`) và smoke-test toàn bộ hàm mock trong `api.js` (kể cả chặn `student` gọi `listQaLogs` với lỗi 403).
+  - Không thêm thư viện ngoài `package.json`; nhánh `ag/AG-01`, chưa merge vào `main`.
 
 ### AG-02 · Trang Thư viện học liệu — `todo` (sau AG-01)
 - **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`

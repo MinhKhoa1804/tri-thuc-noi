@@ -33,6 +33,7 @@ def start() -> None:
     with SessionLocal() as db:
         waiting = unfinished_versions(db)
     refresh_index()
+    _executor.submit(rag.warm_up)
     for version_id in waiting:
         enqueue(version_id)
 

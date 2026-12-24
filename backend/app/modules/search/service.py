@@ -66,6 +66,11 @@ def refresh(sessions: sessionmaker[Session], should_stop: Callable[[], bool] = l
         logger.exception("Không cập nhật được chỉ mục tìm kiếm")
 
 
+def top_pages(query: str, k: int, allowed_versions: set[int]) -> list[tuple[int, int]]:
+    """Các trang (version_id, page_no) khớp từ khoá nhất, cho mô-đun rag trộn với kết quả vector."""
+    return [(hit.version_id, hit.page_no) for hit in _index.search(query, k, allowed_versions)]
+
+
 def search(
     db: Session, user: User, query: str, course_id: int | None = None, k: int = 10
 ) -> list[SearchHit]:

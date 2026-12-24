@@ -8,7 +8,7 @@ Bài tập lớn môn Kỹ thuật lập trình — Nhóm 3.
 - Python 3.12 (3.11–3.13 đều được; 3.14+ chưa cài được `underthesea`)
 - Node.js 20+
 - Tesseract OCR có gói ngôn ngữ `vie` (cài bằng `backend\scripts\setup_ocr.ps1`, xem bên dưới)
-- Ollama (để chạy LLM cục bộ)
+- Ollama (để chạy LLM cục bộ; cài bằng `winget install Ollama.Ollama`)
 
 ## Chạy khi phát triển
 ```powershell
@@ -19,6 +19,8 @@ pip install -r requirements.txt
 copy ..\.env.example .env
 powershell -ExecutionPolicy Bypass -File scripts\setup_ocr.ps1
 .venv\Scripts\python.exe scripts\setup_embedding.py   # tải mô hình nhúng, khoảng 490 MB
+ollama pull qwen2.5:3b                               # tải mô hình ngôn ngữ, khoảng 1,9 GB
+.venv\Scripts\python.exe scripts\seed.py              # tạo tài khoản giả, mật khẩu ở backend/data/seed/README.md
 uvicorn app.main:app --reload
 ```
 API ở http://localhost:8000/docs.

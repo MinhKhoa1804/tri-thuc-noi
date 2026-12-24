@@ -1,4 +1,4 @@
-"""Nhật ký hỏi đáp và đánh dấu của giảng viên. Phụ trách: Nguyễn Đức Anh."""
+"""Nhật ký hỏi đáp và đánh dấu của giảng viên. Người trình bày: Nguyễn Đức Anh."""
 
 from __future__ import annotations
 
@@ -15,7 +15,9 @@ class QaLog(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    course_id: Mapped[int | None] = mapped_column(ForeignKey("courses.id"), nullable=True)
+    course_id: Mapped[int | None] = mapped_column(
+        ForeignKey("courses.id", ondelete="SET NULL"), nullable=True  # xoá học phần vẫn giữ nhật ký
+    )
     question: Mapped[str] = mapped_column(Text)
     answer: Mapped[str] = mapped_column(Text)
     found: Mapped[bool] = mapped_column(Boolean)

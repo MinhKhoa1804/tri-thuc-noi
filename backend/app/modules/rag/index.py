@@ -30,6 +30,16 @@ _embedder = Embedder(settings.embedding_model)
 _store = VectorStore()
 
 
+def warm_up() -> None:
+    """Nạp sẵn mô hình khi máy chủ khởi động, để người hỏi đầu tiên không phải chờ."""
+    try:
+        _embedder.encode_query("khởi động")
+    except EmbeddingUnavailable as exc:
+        logger.warning("%s", exc)
+    except Exception:
+        logger.exception("Không nạp được mô hình nhúng")
+
+
 def _signature() -> str:
     return f"{settings.embedding_model}|{settings.chunk_size}|{settings.chunk_overlap}"
 

@@ -14,6 +14,7 @@ from app.core.errors import register_error_handlers
 from app.core.init_db import create_tables
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.router import router as auth_router
+from app.modules.ingest import jobs
 from app.modules.ingest.router import router as ingest_router
 from app.modules.library.router import router as library_router
 from app.modules.rag.router import router as rag_router
@@ -21,11 +22,13 @@ from app.modules.search.router import router as search_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Chạy một lần khi khởi động: tạo thư mục dữ liệu và các bảng còn thiếu."""
+    """Khi khởi động: tạo thư mục dữ liệu, các bảng còn thiếu, bật hàng đợi xử lý tệp. Khi tắt: dừng hàng đợi."""
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
     settings.index_dir.mkdir(parents=True, exist_ok=True)
     create_tables(engine)
+    jobs.start()
     yield
+    jobs.stop()
 
 
 app = FastAPI(

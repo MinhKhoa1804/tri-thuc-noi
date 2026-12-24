@@ -36,7 +36,13 @@ class Settings:
     # Dưới ngưỡng này coi như học liệu không có thông tin
     rag_min_score: float = float(os.getenv("RAG_MIN_SCORE", "0.35"))
 
+    # OCR
     tesseract_lang: str = os.getenv("TESSERACT_LANG", "vie")
+    tesseract_cmd: str = os.getenv("TESSERACT_CMD", "")  # để trống thì tự tìm
+    tessdata_dir: Path = Path(os.getenv("TESSDATA_DIR", str(BASE_DIR / "data" / "tessdata")))
+    ocr_dpi: int = int(os.getenv("OCR_DPI", "300"))
+    # Số trang nhận dạng cùng lúc; chừa một nhân CPU cho máy chủ web
+    ocr_workers: int = int(os.getenv("OCR_WORKERS", str(max(1, (os.cpu_count() or 2) - 1))))
 
 
 settings = Settings()

@@ -221,7 +221,7 @@ def add_version(
             file_path=stored.relative_path,
             file_type=stored.file_type,
             sha256=stored.sha256,
-            status="pending",  # mô-đun ingest sẽ xử lý (M-04)
+            status="pending",  # mô-đun ingest xử lý nền sau đó
             uploaded_by=user.id,
         )
         db.add(version)

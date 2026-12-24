@@ -7,7 +7,7 @@ Bài tập lớn môn Kỹ thuật lập trình — Nhóm 3.
 ## Yêu cầu
 - Python 3.12 (3.11–3.13 đều được; 3.14+ chưa cài được `underthesea`)
 - Node.js 20+
-- Tesseract OCR có gói ngôn ngữ `vie`
+- Tesseract OCR có gói ngôn ngữ `vie` (cài bằng `backend\scripts\setup_ocr.ps1`, xem bên dưới)
 - Ollama (để chạy LLM cục bộ)
 
 ## Chạy khi phát triển
@@ -17,6 +17,7 @@ py -V:3.12 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy ..\.env.example .env
+powershell -ExecutionPolicy Bypass -File scripts\setup_ocr.ps1
 uvicorn app.main:app --reload
 ```
 API ở http://localhost:8000/docs.

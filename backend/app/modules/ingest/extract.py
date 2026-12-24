@@ -1,29 +1,249 @@
-"""Trích xuất văn bản từ PDF / DOCX / PPTX, gọi OCR khi trang là ảnh scan.
+"""Trích xuất văn bản theo trang từ PDF / DOCX / PPTX; trang scan thì chạy OCR.
 
-Phụ trách: Ngô Đức Hải.
+Người trình bày: Ngô Đức Hải. Giải thích: docs/giai_thich/ingest.md
 
-Được dùng thư viện để ĐỌC tệp (PyMuPDF, python-docx, python-pptx, Tesseract).
-Phần nhóm tự viết: phát hiện trang scan, ghép/làm sạch văn bản, quy ước trang
-cho DOCX, hậu xử lý kết quả OCR tiếng Việt.
+Thư viện chỉ dùng để ĐỌC tệp (PyMuPDF, python-docx, python-pptx, Tesseract).
+Nhóm tự viết: phát hiện trang scan và phông cũ, làm sạch, nối dòng, chia trang DOCX.
 """
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import docx
+import pptx
+import pymupdf
+from docx.table import Table
+from PIL import Image
+from pptx.enum.shapes import MSO_SHAPE_TYPE, PP_PLACEHOLDER
+
 from app.contracts import Page
+from app.core.config import settings
+from app.modules.ingest import ocr
+from app.modules.ingest.cleaning import clean_lines, is_garbled, join_wrapped, strip_running_lines
 
-SUPPORTED = {".pdf", ".docx", ".pptx"}
+DOCX_PAGE_CHARS = 3000
+MIN_TEXT = 30  # ít chữ hơn mức này coi như trang không có lớp văn bản
+_MAX_PIXELS = 5000  # cạnh dài tối đa của ảnh OCR, tránh hết bộ nhớ với khổ giấy lớn
+
+_LEGACY_FONT = (
+    "Tài liệu dùng phông chữ cũ (TCVN3 hoặc VNI) nên không đọc được. "
+    "Hãy chuyển sang phông Unicode, hoặc xuất ra PDF rồi tải lên lại"
+)
 
 
-def extract(path: Path, version_id: int) -> list[Page]:
-    """Đọc tệp và trả về danh sách trang (page_no từ 1).
+class ExtractError(ValueError):
+    """Lỗi có thể giải thích cho người dùng bằng một câu."""
 
-    - PDF: mỗi trang PDF là một Page; trang gần như không có chữ
-      (< 30 ký tự) thì render ảnh và chạy OCR, đặt from_ocr=True.
-    - PPTX: mỗi slide là một Page (gồm cả ghi chú của slide).
-    - DOCX: cắt thành khối ~3000 ký tự, mỗi khối là một Page.
 
-    Ném ValueError nếu định dạng không hỗ trợ.
+class Cancelled(Exception):
+    """Máy chủ đang tắt, dừng giữa chừng."""
+
+
+def extract(
+    path: Path, version_id: int, should_stop: Callable[[], bool] = lambda: False
+) -> list[Page]:
+    """Đọc tệp và trả về danh sách trang, page_no từ 1.
+
+    - PDF: mỗi trang PDF là một Page.
+    - PPTX: mỗi slide là một Page, gồm cả ghi chú.
+    - DOCX: Word không lưu số trang, nên cắt thành khối khoảng 3000 ký tự, mỗi khối một Page.
+
+    Trang trống vẫn được giữ lại để số trang khớp với tệp gốc.
     """
-    raise NotImplementedError("Hải: tự cài đặt")
+    readers = {".pdf": _read_pdf, ".docx": _read_docx, ".pptx": _read_pptx}
+    reader = readers.get(path.suffix.lower())
+    if reader is None:
+        raise ExtractError("Định dạng tệp không được hỗ trợ")
+    try:
+        pages = reader(path, should_stop)
+    except (ExtractError, Cancelled, ocr.OcrUnavailable):
+        raise
+    except Exception as exc:  # các thư viện đọc tệp ném đủ loại lỗi khi tệp hỏng
+        raise ExtractError("Tệp bị hỏng hoặc không đọc được") from exc
+    return [Page(version_id, no, text, from_ocr) for no, (text, from_ocr) in enumerate(pages, 1)]
+
+
+# ---------- PDF ----------
+
+
+def _needs_ocr(page: pymupdf.Page, text: str) -> bool:
+    """Trang có phải nhận dạng bằng ảnh không.
+
+    1. Lớp văn bản hỏng hoặc dùng phông cũ: hình vẫn đúng, nên đọc từ hình.
+    2. Gần như không có chữ mà lại có ảnh hoặc nét vẽ: trang scan. (Trang trắng thì bỏ qua.)
+    3. Có ít chữ (số trang, dấu bản quyền) đè lên một ảnh lớn: cũng là trang scan.
+    """
+    if is_garbled(text):
+        return True
+    length = len(text.strip())
+    if length >= 200:
+        return False
+    image_area = sum(abs(pymupdf.Rect(i["bbox"]) & page.rect) for i in page.get_image_info())
+    if length < MIN_TEXT:
+        return image_area > 0 or bool(page.get_drawings())
+    return image_area >= 0.5 * abs(page.rect)
+
+
+def _render(page: pymupdf.Page) -> Image.Image:
+    longest = max(page.rect.width, page.rect.height) / 72  # inch
+    dpi = int(min(settings.ocr_dpi, _MAX_PIXELS / longest))
+    pixmap = page.get_pixmap(dpi=dpi, colorspace="gray", alpha=False)
+    return Image.frombytes("L", (pixmap.width, pixmap.height), pixmap.samples)
+
+
+def _read_pdf(path: Path, should_stop: Callable[[], bool]) -> list[tuple[str, bool]]:
+    with pymupdf.open(path) as document:
+        if document.needs_pass:
+            raise ExtractError("PDF có mật khẩu, hãy gỡ mật khẩu rồi tải lên lại")
+        lines: list[list[str]] = []
+        scanned: list[int] = []
+        for index, page in enumerate(document):
+            if should_stop():
+                raise Cancelled
+            text = page.get_text()
+            lines.append(clean_lines(text))
+            if _needs_ocr(page, text):
+                scanned.append(index)
+
+        # PyMuPDF không an toàn khi dùng nhiều luồng, nên vẽ trang ở luồng này và chỉ đưa phần
+        # OCR (tốn thời gian nhất) sang luồng khác. Làm theo lô để không giữ mọi ảnh trong RAM.
+        with ThreadPoolExecutor(settings.ocr_workers) as pool:
+            for start in range(0, len(scanned), settings.ocr_workers):
+                if should_stop():
+                    raise Cancelled
+                batch = scanned[start : start + settings.ocr_workers]
+                images = [_render(document[i]) for i in batch]
+                for index, found in zip(batch, pool.map(ocr.read_image, images), strict=True):
+                    lines[index] = found
+
+    # Hai lượt, vì chân trang thường có hai dòng (tên giáo trình và số trang)
+    lines = strip_running_lines(strip_running_lines(lines))
+    ocr_pages = set(scanned)
+    return [
+        (join_wrapped(page_lines), index in ocr_pages)
+        for index, page_lines in enumerate(lines)
+    ]
+
+
+# ---------- DOCX ----------
+
+
+def _table_rows(table: Table) -> Iterator[str]:
+    for row in table.rows:
+        # Ô gộp xuất hiện nhiều lần trong row.cells, chỉ lấy một lần
+        cells = {id(cell._tc): " ".join(clean_lines(cell.text)) for cell in row.cells}
+        yield " | ".join(text for text in cells.values() if text)
+
+
+def split_blocks(paragraphs: list[str], size: int) -> list[str]:
+    """Gom các đoạn văn liên tiếp thành khối không quá `size` ký tự, theo kiểu tham lam. O(n).
+
+    Không cắt giữa đoạn văn, trừ khi riêng một đoạn đã dài hơn `size`: khi đó cắt ở cuối câu
+    gần nhất, không có thì cắt ở khoảng trắng.
+    """
+    pieces: list[str] = []
+    for text in paragraphs:
+        while len(text) > size:
+            window = text[:size]
+            ends = [m.end() for m in re.finditer(r"[.!?;]\s", window)]
+            cut = ends[-1] if ends and ends[-1] > size // 2 else window.rfind(" ") + 1 or size
+            pieces.append(text[:cut].strip())
+            text = text[cut:]
+        if text.strip():
+            pieces.append(text.strip())
+
+    blocks: list[str] = []
+    for piece in pieces:
+        if blocks and len(blocks[-1]) + 1 + len(piece) <= size:
+            blocks[-1] += "\n" + piece
+        else:
+            blocks.append(piece)
+    return blocks
+
+
+def _read_docx(path: Path, should_stop: Callable[[], bool]) -> list[tuple[str, bool]]:
+    document = docx.Document(str(path))
+    paragraphs: list[str] = []
+    for item in document.iter_inner_content():  # đoạn văn và bảng, đúng thứ tự trong tài liệu
+        if isinstance(item, Table):
+            paragraphs += [row for row in _table_rows(item) if row]
+        else:
+            paragraphs += clean_lines(item.text)
+    text = "\n".join(paragraphs)
+    if is_garbled(text):
+        raise ExtractError(_LEGACY_FONT)
+    if len(text) >= MIN_TEXT:
+        return [(block, False) for block in split_blocks(paragraphs, DOCX_PAGE_CHARS)]
+
+    # Tệp Word chỉ chứa ảnh chụp trang giấy: mỗi ảnh là một trang
+    pages = []
+    for blip in document.element.body.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}blip"):
+        if should_stop():
+            raise Cancelled
+        part = document.part.related_parts.get(blip.embed)
+        if part is not None:
+            pages.append((join_wrapped(ocr.read_image_bytes(part.blob)), True))
+    return pages or [(text, False)]
+
+
+# ---------- PPTX ----------
+
+_SLIDE_FURNITURE = {
+    PP_PLACEHOLDER.SLIDE_NUMBER,
+    PP_PLACEHOLDER.DATE,
+    PP_PLACEHOLDER.FOOTER,
+    PP_PLACEHOLDER.HEADER,
+}
+
+
+def _flatten(shapes) -> list:
+    """Mở các nhóm hình lồng nhau, sắp theo thứ tự đọc: trên xuống dưới, trái sang phải."""
+    result = []
+    for shape in sorted(shapes, key=lambda s: (s.top or 0, s.left or 0)):
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            result += _flatten(shape.shapes)
+        elif not (shape.is_placeholder and shape.placeholder_format.type in _SLIDE_FURNITURE):
+            result.append(shape)
+    return result
+
+
+def _picture_data(shape) -> list[bytes]:
+    try:
+        return [shape.image.blob]
+    except (AttributeError, ValueError):  # không phải ảnh, hoặc ảnh chỉ là liên kết ra ngoài
+        return []
+
+
+def _read_pptx(path: Path, should_stop: Callable[[], bool]) -> list[tuple[str, bool]]:
+    pages = []
+    for slide in pptx.Presentation(str(path)).slides:
+        if should_stop():
+            raise Cancelled
+        lines: list[str] = []
+        pictures: list[bytes] = []
+        for shape in _flatten(slide.shapes):
+            if shape.has_text_frame:
+                lines += clean_lines(shape.text_frame.text)
+            elif getattr(shape, "has_table", False) and shape.has_table:
+                for row in shape.table.rows:
+                    cells = (" ".join(clean_lines(cell.text)) for cell in row.cells)
+                    lines.append(" | ".join(text for text in cells if text))
+            else:
+                pictures += _picture_data(shape)
+
+        used_ocr = len("".join(lines)) < MIN_TEXT and bool(pictures)
+        if used_ocr:  # slide là ảnh chụp
+            for data in pictures:
+                lines += ocr.read_image_bytes(data)
+        if slide.has_notes_slide and slide.notes_slide.notes_text_frame:
+            notes = clean_lines(slide.notes_slide.notes_text_frame.text)
+            if notes:
+                lines += ["Ghi chú:", *notes]
+        pages.append(("\n".join(line for line in lines if line), used_ocr))
+    if is_garbled("\n".join(text for text, _ in pages)):
+        raise ExtractError(_LEGACY_FONT)
+    return pages

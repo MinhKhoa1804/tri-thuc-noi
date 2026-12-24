@@ -1,4 +1,4 @@
-# Hợp đồng API (v0.2)
+# Hợp đồng API (v0.3)
 
 Mọi đường dẫn có tiền tố `/api`. Xác thực bằng header `Authorization: Bearer <token>` (trừ `/auth/login`, `/health`).
 Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng ISO 8601, giờ UTC có đuôi `Z`.
@@ -60,7 +60,9 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | POST | `/documents/{id}/versions` (multipart) | người tải lên, admin | `file` → `DocumentDetail` |
 | GET | `/documents/{id}/download?version_no` | có `can_download` | → tệp |
 | PUT | `/documents/{id}/access` | người tải lên, admin | `AccessRule[]` (thay toàn bộ) → `204` |
-| GET | `/ingest/versions/{id}/status` | lecturer, admin | → `{status,pages,ocr_pages,error}` |
+| GET | `/ingest/versions/{id}/status` | người tải lên, admin | → `{status,pages,ocr_pages,error}`; `error` là lý do khi `failed` |
+| GET | `/ingest/versions/{id}/pages/{page_no}` | mọi (có quyền xem) | → `{version_id,document_id,page_no,total_pages,text,from_ocr}`; `404` nếu chưa xử lý xong |
+| POST | `/ingest/versions/{id}/reprocess` | người tải lên, admin | → `202 {status:"pending"}`; đang xử lý thì `409` |
 | GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]` |
 | POST | `/ask` | mọi | `{question,course_id?}` → `Answer` |
 | GET | `/qa-logs?course_id&flagged&page` | lecturer, admin | → `{items:QaLog[],total}` |

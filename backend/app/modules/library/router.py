@@ -15,6 +15,7 @@ from app.core.db import get_db
 from app.modules.analytics.service import log_access
 from app.modules.auth.deps import CurrentUser, require_role
 from app.modules.auth.models import ClassGroup
+from app.modules.ingest import jobs
 from app.modules.library import service, storage
 from app.modules.library.models import Document
 from app.modules.library.schemas import (
@@ -106,6 +107,7 @@ def create_document(
         created_by=user.id,
     )
     service.add_version(db, user, document, file.file, file.filename)
+    jobs.enqueue(document.current_version_id)
     return service.detail(db, user, document)
 
 
@@ -134,6 +136,7 @@ def upload_new_version(
 ):
     document = service.get_managed(db, user, document_id)
     service.add_version(db, user, document, file.file, file.filename)
+    jobs.enqueue(document.current_version_id)
     return service.detail(db, user, document)
 
 

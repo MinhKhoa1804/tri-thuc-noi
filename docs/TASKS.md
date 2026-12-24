@@ -25,7 +25,7 @@ Kèm hàm `library.permissions.allowed_version_ids(db, user) -> set[int]` cho se
 ### M-03 · `vn_text.py` (normalize, remove_accents, tokenize) — `review` · trình bày: Hải
 Xong khi `pytest tests/test_vn_text.py` xanh. **Làm đầu tiên — search và rag phụ thuộc.**
 
-### M-04 · `extract.py` PDF/DOCX/PPTX + OCR tiếng Việt, tác vụ nền cập nhật `status` — `todo` · trình bày: Hải
+### M-04 · `extract.py` PDF/DOCX/PPTX + OCR tiếng Việt, tác vụ nền cập nhật `status` — `review` · trình bày: Hải
 
 ### M-05 · `bm25.py`: chỉ mục ngược, BM25, không dấu, snippet, lưu/đọc đĩa — `todo` · trình bày: Hưng
 Xong khi `pytest tests/test_bm25.py` xanh và `/api/search` trả kết quả thật.
@@ -97,3 +97,11 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
 ### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `todo`
 - **Được sửa:** `frontend/src/pages/Review*.jsx`, `frontend/src/pages/Stats*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-06), `frontend/package.json`, `frontend/package-lock.json`
 - **Làm:** bảng QaLog lọc theo học phần/đã đánh dấu, nút đánh dấu sai + ghi chú + câu trả lời đúng; trang thống kê với biểu đồ lượt truy cập theo ngày, top tài liệu, top chủ đề (được thêm thư viện `recharts`).
+
+### AG-07 · Xem nội dung trang và trạng thái xử lý — `todo` (sau AG-02)
+- **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/pages/Reader*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thêm route đọc trang), `frontend/src/api.js` (chỉ thêm `versionStatus`, `getPage`, `reprocess` theo contract v0.3)
+- **Làm:**
+  - Trang đọc `/read/:versionId/:pageNo`: hiện văn bản một trang, nút trang trước/sau, ô nhảy tới trang, nhãn "Nhận dạng từ ảnh (OCR)" khi `from_ocr`. Giữ nguyên xuống dòng, không render HTML từ nội dung.
+  - Trang chi tiết: khi `pending` hoặc `processing` thì hỏi lại trạng thái mỗi 3 giây và dừng khi xong hoặc rời trang; khi `failed` hiện `error` và nút "Xử lý lại" (chỉ người quản lý).
+  - Nút "Đọc" cho mọi người có quyền xem khi phiên bản `ready`.
+- **Kiểm tra:** `npm.cmd run build`; thao tác được với mock ở đủ bốn trạng thái.

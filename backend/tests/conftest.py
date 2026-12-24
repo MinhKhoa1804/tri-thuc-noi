@@ -18,6 +18,7 @@ from app.core.init_db import create_tables
 from app.core.security import hash_password
 from app.main import app
 from app.modules.auth.models import ClassGroup, User
+from app.modules.ingest import jobs
 from app.modules.library import storage
 
 PASSWORD = "mat-khau-test"
@@ -56,6 +57,8 @@ def client(db, tmp_path, monkeypatch):
     monkeypatch.setattr(
         storage, "settings", replace(storage.settings, storage_dir=tmp_path, max_upload_mb=1)
     )
+    # Không xử lý nền trong test API: hàng đợi dùng CSDL thật. Test riêng ở test_ingest.py
+    monkeypatch.setattr(jobs, "enqueue", lambda version_id: None)
     app.dependency_overrides[get_db] = lambda: db
     yield TestClient(app)
     app.dependency_overrides.clear()

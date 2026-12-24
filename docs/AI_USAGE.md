@@ -6,3 +6,4 @@
 | 2026-12-24 | Claude Code | Khoa | Viết `vn_text.py`, đăng nhập JWT và phân quyền, test, tài liệu `docs/giai_thich/` | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết mô-đun `library` (học phần, tài liệu, phiên bản, phân quyền), ghi nhật ký truy cập, test, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Antigravity | Khoa | AG-01: khung giao diện, `api.js`, dữ liệu giả, trang đăng nhập (Claude Code review hai lượt) | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Claude Code | Khoa | Viết mô-đun `ingest` (đọc PDF/DOCX/PPTX, OCR, xử lý nền), test, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |

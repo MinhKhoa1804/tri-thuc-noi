@@ -1007,6 +1007,124 @@ mark {
   gap: 12px;
 }
 
+/* ---------- Trang Tìm kiếm (AG-03) ---------- */
+.search-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-box-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.search-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1 1 280px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.96rem;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.search-input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.search-course-select {
+  flex: 0 1 230px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.search-suggestions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.suggestion-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--brand-navy);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.suggestion-chip:hover {
+  border-color: var(--brand-cyan);
+  background: var(--accent-soft);
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-hit {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-hit:first-child {
+  border-top: none;
+  padding-top: 4px;
+}
+
+.search-hit-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-hit-title {
+  font-size: 1.02rem;
+  color: var(--brand-navy);
+}
+
+.search-hit-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.search-snippet {
+  font-size: 0.94rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
 /* ---------- Đáp ứng điện thoại ---------- */
 @media (max-width: 768px) {
   .topbar-inner {
@@ -1084,5 +1202,14 @@ mark {
 
   .filter-bar select {
     flex: 1 1 140px;
+  }
+
+  .search-course-select {
+    flex: 1 1 100%;
+  }
+
+  .search-hit-header {
+    flex-direction: column;
+    gap: 6px;
   }
 }

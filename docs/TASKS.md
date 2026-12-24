@@ -93,9 +93,13 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   4. Thông báo kết quả nằm đầu trang trong khi nút ở cuối trang: dùng lớp `alert-sticky`.
   5. Tệp tải về ở chế độ mock có đuôi `.pdf` nhưng là văn bản nên không mở được: đổi sang `.txt`.
 
-### AG-03 · Trang Tìm kiếm — `todo`
+### AG-03 · Trang Tìm kiếm — `review`
 - **Được sửa:** `frontend/src/pages/Search*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-03)
 - **Làm:** ô tìm kiếm, lọc theo học phần; kết quả hiện tiêu đề, số trang, điểm, snippet (render `<mark>` an toàn — chỉ cho phép thẻ `mark`).
+- **Ghi chú bàn giao:**
+  - Đã dựng `SearchPage.jsx` (ô tìm kiếm, lọc theo học phần, gợi ý nhanh, đồng bộ `q`/`course_id` qua URL search params, dùng bộ đếm `latestFetch` bỏ qua phản hồi cũ theo lưu ý review AG-02, hiện tiêu đề, số trang, điểm và snippet) và `SafeSnippet.jsx` (render `<mark>` an toàn bằng React node thuần, không dùng `dangerouslySetInnerHTML`, chặn cả `<mark onclick=...>`).
+  - Đã thay Placeholder AG-03 trong `App.jsx` và bổ sung CSS responsive theo biến `:root` Tri Thức Nội; không sửa `api.js`/`mocks/**`, không có mã màu cứng trong JSX.
+  - Kiểm tra: `npm.cmd run build` xanh (198ms), quét JSX không có `dangerouslySetInnerHTML` hay mã màu cứng, unit-test `parseMarkSegments` (nested/unclosed/stray/XSS) và mock `api.search` đều xanh; nhánh `ag/AG-03`, chưa merge vào `main`.
 
 ### AG-04 · Trang Hỏi trợ lý — `todo`
 - **Được sửa:** `frontend/src/pages/Ask*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-04)

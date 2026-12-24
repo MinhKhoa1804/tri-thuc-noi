@@ -1,0 +1,24 @@
+# Web & CSDL
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+python-multipart>=0.0.9
+pyjwt>=2.8
+python-dotenv>=1.0
+passlib[bcrypt]>=1.7
+
+# Đọc tệp & OCR (thư viện phụ trợ; phần xử lý văn bản do nhóm tự viết)
+pymupdf>=1.24
+python-docx>=1.1
+python-pptx>=1.0
+pytesseract>=0.3
+pillow>=10
+
+# Tiếng Việt & AI
+underthesea>=6.8
+numpy>=1.26
+sentence-transformers>=3.0
+httpx>=0.27
+
+# Kiểm thử
+pytest>=8

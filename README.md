@@ -1,0 +1,34 @@
+# Thư viện học liệu số & Trợ lý hỏi đáp học tập
+
+Bài tập lớn môn Kỹ thuật lập trình — Nhóm 3.
+
+## Yêu cầu
+- Python 3.11+
+- Node.js 20+
+- Tesseract OCR có gói ngôn ngữ `vie`
+- Ollama (để chạy LLM cục bộ)
+
+## Chạy khi phát triển
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy ..\.env.example .env
+uvicorn app.main:app --reload
+```
+API ở http://localhost:8000/docs.
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Giao diện ở http://localhost:5173.
+
+## Tài liệu
+- `docs/DAC_TA_TUAN2.md`: đặc tả và thiết kế
+- `docs/API_CONTRACT.md`: hợp đồng API
+- `docs/TASKS.md`: bảng việc
+- `docs/HUONG_DAN_ANTIGRAVITY.md`: phối hợp với Antigravity
+- `docs/AI_USAGE.md`: ghi nhận sử dụng AI

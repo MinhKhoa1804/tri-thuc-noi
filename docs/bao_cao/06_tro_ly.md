@@ -9,8 +9,9 @@ Trả lời câu hỏi của học viên chỉ dựa trên học liệu họ đ�
 Hỏi thẳng mô hình ngôn ngữ (LLM) thì không đạt được điều này: mô hình có thể bịa, và không chỉ ra được nguồn. Nhóm dùng kỹ thuật RAG: tìm các đoạn liên quan trước, rồi yêu cầu mô hình chỉ trả lời từ các đoạn đó.
 
 ```
-câu hỏi ─► vector ─┐
-        └► BM25 ───┴► trộn hạng ─► 4 đoạn ─► LLM ─► lọc câu không căn cứ ─► kiểm tra chủ đề ─► trả lời + nguồn
+câu hỏi ──► tìm theo vector ──┐
+        └─► tìm bằng BM25 ────┴──► trộn hạng ──► 4 đoạn ──► LLM viết trả lời
+        ──► lọc câu không căn cứ ──► kiểm tra chủ đề ──► trả lời + nguồn
 ```
 
 **Phần dùng sẵn:** mô hình nhúng `multilingual-e5-small`; mô hình ngôn ngữ `qwen2.5:3b` chạy bằng Ollama ngay trên máy chủ, nên câu hỏi và học liệu không gửi ra ngoài. **Phần nhóm tự viết:** chia đoạn, kho vector, trộn hạng, dựng prompt và các bước chống bịa.
@@ -30,9 +31,33 @@ câu hỏi ─► vector ─┐
 
 Tham lam: từ vị trí hiện tại, lấy điểm cuối câu xa nhất mà đoạn vẫn không quá 800 ký tự, tìm bằng tìm kiếm nhị phân. Hai đoạn liền nhau chồng lấn tối đa 150 ký tự để ý nằm ở chỗ cắt không bị đứt. Đoạn không vượt qua ranh giới trang nên số trang luôn đúng.
 
+```
+điểm_cuối = vị trí kết thúc của mọi câu trong trang
+đầu = 0
+lặp tới hết trang:
+    cuối = điểm_cuối xa nhất không vượt quá đầu + 800      # tìm nhị phân
+    nếu không có: cuối = khoảng trắng gần nhất trước giới hạn   # câu quá dài
+    ghi đoạn [đầu, cuối)
+    đầu = đầu câu đầu tiên trong 150 ký tự cuối của đoạn vừa ghi
+```
+
+Dấu chấm đứng sau chữ số không được coi là hết câu, để không cắt đôi "Chương 1. Tổng quan".
+
 ### 3.2. Tìm theo nghĩa
 
 Cosine của hai vector đã chuẩn hoá bằng tích vô hướng của chúng. Hệ thống nhân ma trận với vector câu hỏi, gán −∞ cho đoạn người hỏi không được xem, rồi lấy k đoạn lớn nhất bằng `argpartition`.
+
+Ví dụ hai chiều, câu hỏi q = (3; 4), chuẩn hoá thành (0,6; 0,8):
+
+| Đoạn | Vector | Sau chuẩn hoá | Cosine với q |
+|---|---|---|---|
+| A | (6; 8) | (0,6; 0,8) | 0,36 + 0,64 = **1,00** |
+| B | (4; 3) | (0,8; 0,6) | 0,48 + 0,48 = **0,96** |
+| C | (−4; 3) | (−0,8; 0,6) | −0,48 + 0,48 = **0,00** |
+
+Đoạn A cùng hướng với câu hỏi nên đạt điểm cao nhất, dù vector dài gấp đôi. `argpartition` chỉ đưa k phần tử lớn nhất về một phía, tốn O(N), rẻ hơn sắp xếp cả mảng O(N log N).
+
+Mỗi lần thêm hoặc gỡ tài liệu, hệ thống tạo một ma trận mới rồi gán đè. Người đang tìm vẫn dùng trọn ma trận cũ nên không cần khoá.
 
 ### 3.3. Trộn hạng (Reciprocal Rank Fusion)
 
@@ -42,16 +67,19 @@ Cosine của hai vector đã chuẩn hoá bằng tích vô hướng của chúng
 điểm(đoạn) = 1 / (60 + hạng theo vector) + 1 / (60 + hạng theo BM25)
 ```
 
+Ví dụ: đoạn X đứng thứ 1 theo vector và thứ 4 theo BM25 được 1/61 + 1/64 = 0,0320. Đoạn Y đứng thứ 2 ở cả hai được 1/62 + 1/62 = 0,0323, nên Y đứng trên X. Đoạn được cả hai cách tìm đánh giá cao sẽ thắng đoạn chỉ nổi bật ở một cách.
+
 ### 3.4. Bốn chốt chặn chống bịa
 
 1. **Ngưỡng liên quan:** đoạn gần nhất có cosine dưới 0,76 thì từ chối, không gọi LLM.
 2. **Nguồn có thật:** LLM phải điền số của các đoạn đã dùng vào khuôn JSON. Không nêu được đoạn có thật thì từ chối.
 3. **Lọc câu không căn cứ:** mỗi câu phải có ít nhất 75% số từ nằm trong các đoạn đã dẫn hoặc trong câu hỏi, và mọi số từ hai chữ số trở lên phải có trong đó. Câu đầu tiên không đạt thì từ chối luôn.
-4. **Đúng chủ đề:** tính độ phủ từ khoá của câu hỏi trong các đoạn đã dẫn, từ hiếm được tính nặng hơn:
+4. **Đúng chủ đề:** tính độ phủ từ khoá của câu hỏi trong các đoạn đã dẫn, từ hiếm được tính nặng hơn, từ để hỏi như "là gì" thì bỏ:
 
 ```
-độ phủ = Σ IDF(từ của câu hỏi có trong đoạn) / Σ IDF(mọi từ của câu hỏi)      # đã bỏ từ để hỏi
-độ phủ ≥ 0,6 → nhận;  ngược lại → LLM đọc lại các đoạn và quyết định
+độ phủ = Σ IDF(từ của câu hỏi có trong đoạn) / Σ IDF(mọi từ của câu hỏi)
+độ phủ ≥ 0,6:  nhận
+độ phủ < 0,6:  LLM đọc lại các đoạn và quyết định
 ```
 
 Bước 4 trước đây luôn hỏi LLM. Nhóm đổi sau khi đo trên 24 cặp câu hỏi – đoạn văn soạn riêng:
@@ -124,4 +152,3 @@ Nhận xét:
 - Các bước lọc so theo từ nên không phát hiện được câu dùng đúng từ mà sai nghĩa.
 - 39 giây mỗi câu vẫn chậm. Máy có card đồ hoạ sẽ nhanh hơn và dùng được mô hình lớn hơn; đổi mô hình chỉ cần đặt biến `LLM_MODEL`.
 - Tìm vector đang duyệt tuần tự cả kho. Khi có hàng trăm nghìn đoạn thì cần chỉ mục gần đúng như IVF hoặc HNSW.
-- Hướng phát triển: dùng các câu giảng viên đã sửa làm bộ đo lớn dần theo thời gian.

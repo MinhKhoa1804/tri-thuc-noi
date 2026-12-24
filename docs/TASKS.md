@@ -70,6 +70,9 @@ Ba thành viên còn lại góp ý sau; có góp ý thì bổ sung hoặc chỉn
 ### W-03 · Bộ 50 câu hỏi có đáp án và trang nguồn (chức năng nâng cao N3), có 5 câu học liệu không trả lời được — `review`
 ### W-04 · Viết phần báo cáo về từng mô-đun — `review`
 
+### W-05 · Viết các chương còn lại, ảnh giao diện, ghép tệp Word — `review`
+- Khoa điền các ô `[...]`: trang bìa và bảng đóng góp (chương 12).
+
 ---
 
 ## Việc của Antigravity

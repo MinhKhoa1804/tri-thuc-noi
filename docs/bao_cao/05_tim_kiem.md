@@ -11,12 +11,12 @@ Cách đơn giản nhất là đọc lại mọi trang ở mỗi lần tìm, t�
 ## 2. Cấu trúc dữ liệu
 
 ```
-_postings : từ         → { (phiên bản, trang) : số lần xuất hiện }     # chỉ mục ngược
+_postings : từ → { (phiên bản, trang) : số lần xuất hiện }
 _pages    : (phiên bản, trang) → nội dung, độ dài
-_versions : phiên bản  → danh sách trang                                # để gỡ nhanh một phiên bản
+_versions : phiên bản → danh sách trang
 ```
 
-Cả ba là bảng băm, nên tra một từ, một trang hay một phiên bản đều tốn O(1) trung bình.
+`_postings` là chỉ mục ngược; `_versions` giúp gỡ nhanh một phiên bản. Cả ba là bảng băm, nên tra một từ, một trang hay một phiên bản đều tốn O(1) trung bình.
 
 Mỗi trang được ghi theo bốn loại mục từ:
 
@@ -43,6 +43,21 @@ Trong đó f là số lần từ q có trong trang D, |D| là độ dài trang, 
 
 w(q) là trọng số nhóm thêm vào: người dùng gõ có dấu mà trang chỉ khớp dạng không dấu thì được 0,3 thay vì 1.
 
+**Ví dụ tính tay.** Có ba trang, tìm từ "stack":
+
+| Trang | Nội dung | Độ dài | f |
+|---|---|---|---|
+| 1 | stack stack queue | 3 | 2 |
+| 2 | stack heap heap heap tree | 5 | 1 |
+| 3 | queue tree | 2 | 0 |
+
+- N = 3, có 2 trang chứa từ này nên IDF = ln((3 − 2 + 0,5) / (2 + 0,5) + 1) = 0,470.
+- avgdl = (3 + 5 + 2) / 3 = 3,33.
+- Trang 1: 0,470 · 2 · 2,5 / (2 + 1,5 · (0,25 + 0,75 · 3 / 3,33)) = **0,694**.
+- Trang 2: 0,470 · 1 · 2,5 / (1 + 1,5 · (0,25 + 0,75 · 5 / 3,33)) = **0,384**.
+
+Trang 1 đứng trên vì chứa từ này nhiều hơn và ngắn hơn. Một kiểm thử tự động so kết quả của chương trình với đúng ví dụ này.
+
 ### 3.2. Tìm k trang tốt nhất
 
 ```
@@ -63,6 +78,23 @@ Bộ tách từ không hiểu chữ không dấu, nên truy vấn không đi qua
 ### 3.4. Đoạn trích
 
 Hai con trỏ trượt trên danh sách vị trí khớp để tìm đoạn 200 ký tự chứa nhiều từ khoá **khác nhau** nhất. Mỗi con trỏ chỉ tiến nên mỗi vị trí được xét tối đa hai lần.
+
+### 3.5. Giữ chỉ mục khớp với cơ sở dữ liệu
+
+CSDL là dữ liệu gốc, chỉ mục là bản sao để tìm nhanh. Mỗi khi có thay đổi, hệ thống so tập phiên bản của hai bên:
+
+```
+cần có  = các phiên bản đang dùng, đọc từ CSDL
+đang có = các phiên bản trong chỉ mục
+gỡ các phiên bản thuộc  đang có − cần có
+thêm các phiên bản thuộc cần có − đang có
+```
+
+Bản mới được thêm vào chỉ mục trước khi chuyển sang `ready`, bản cũ gỡ sau đó, nên tài liệu không biến mất trong lúc cập nhật. Tệp chỉ mục hỏng hoặc bị xoá thì dựng lại từ CSDL.
+
+### 3.6. Nhiều người dùng cùng lúc
+
+Luồng nền có thể thêm trang trong khi người khác đang tìm. Một khoá bảo vệ các bảng băm để không ai đọc phải trạng thái dở dang. Bước tách từ, tốn khoảng 34 ms mỗi trang, nằm ngoài khoá, nên người tìm không phải chờ.
 
 ## 4. Độ phức tạp
 

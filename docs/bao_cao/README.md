@@ -1,14 +1,27 @@
-# Báo cáo: phần viết về các mô-đun
+# Báo cáo bài tập lớn
 
-Bản nháp do Claude Code soạn từ mã nguồn và số liệu đo. Người trình bày cần đọc lại, sửa theo cách nói của mình.
+Mỗi chương là một tệp Markdown. Lệnh dưới đây ghép tất cả thành `Bao_cao_Nhom_3.docx`, chạy trong thư mục `backend`:
 
-| Tệp | Nội dung | Người trình bày |
+```powershell
+.venv\Scripts\python.exe scripts\build_report.py
+```
+
+Muốn sửa nội dung thì sửa tệp Markdown rồi ghép lại; sửa thẳng trong Word sẽ bị ghi đè ở lần ghép sau.
+
+| Chương | Tệp | Người trình bày |
 |---|---|---|
-| [01](01_doc_tep_va_tieng_viet.md) | Đọc tệp, OCR, xử lý tiếng Việt | Ngô Đức Hải |
-| [02](02_tim_kiem.md) | Chỉ mục ngược, BM25 | Trần Vũ Hưng |
-| [03](03_tro_ly.md) | Trợ lý hỏi đáp có dẫn nguồn | Nguyễn Đức Anh |
-| [04](04_on_tap.md) | Tóm tắt, thẻ ghi nhớ, trắc nghiệm | Nguyễn Đức Anh |
-| [05](05_thu_vien_tai_khoan_thong_ke.md) | Thư viện, tài khoản, thống kê, sao lưu | Nguyễn Lê Minh Khoa |
-| [06](06_ket_qua_kiem_thu.md) | Dữ liệu thử nghiệm và kết quả kiểm thử | Cả nhóm |
+| 1 | [Mở đầu](01_mo_dau.md) | Nguyễn Lê Minh Khoa |
+| 2 | [Nền tảng](02_nen_tang.md) | Nguyễn Lê Minh Khoa |
+| 3 | [Kiến trúc, thiết kế dữ liệu](03_kien_truc.md) | Nguyễn Lê Minh Khoa |
+| 4 | [Đọc tệp, OCR, tiếng Việt](04_doc_tep_va_tieng_viet.md) | Ngô Đức Hải |
+| 5 | [Tìm kiếm](05_tim_kiem.md) | Trần Vũ Hưng |
+| 6 | [Trợ lý hỏi đáp](06_tro_ly.md) | Nguyễn Đức Anh |
+| 7 | [Ôn tập](07_on_tap.md) | Nguyễn Đức Anh |
+| 8 | [Thư viện, tài khoản, thống kê, sao lưu](08_thu_vien_tai_khoan_thong_ke.md) | Nguyễn Lê Minh Khoa |
+| 9 | [Giao diện](09_giao_dien.md) | Nguyễn Lê Minh Khoa |
+| 10 | [Kết quả kiểm thử](10_ket_qua_kiem_thu.md) | Cả nhóm |
+| 11 | [Kết luận](11_ket_luan.md) | Nguyễn Lê Minh Khoa |
+| 12 | [Đóng góp, tài liệu tham khảo](12_dong_gop.md) | Cả nhóm |
+| | [Phụ lục](13_phu_luc.md) | |
 
-**Chưa viết:** mở đầu và ý nghĩa ứng dụng, lý do chọn nền tảng, kiến trúc chung (có thể lấy từ `docs/DAC_TA_TUAN2.md`), ảnh giao diện, kết luận, bảng tự đánh giá đóng góp, danh mục tài liệu và công cụ AI (lấy từ `docs/AI_USAGE.md`). Đề yêu cầu báo cáo 35–45 trang.
+Còn phải điền tay: bảng tự đánh giá đóng góp ở chương 12, và tên giảng viên, lớp, ngày ở trang bìa.

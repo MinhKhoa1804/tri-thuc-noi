@@ -27,3 +27,4 @@
 | 2026-12-24 | Claude Code | Khoa | Tìm và chuyển định dạng 18 học liệu công khai, viết tập lệnh nạp; sửa lỗi mất dấu cách và sai thứ tự đọc của PDF | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-25 | Claude Code | Khoa | Soạn 30 truy vấn, 50 câu hỏi và 20 câu kiểm tra (kèm đáp án), viết tập lệnh đo, chấm tay câu trả lời; sửa trợ lý theo kết quả đo | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-25 | Claude Code | Khoa | Viết phần báo cáo về các mô-đun (`docs/bao_cao/`) | (Khoa điền sau khi đọc lại) |
+| 2026-12-25 | Claude Code | Khoa | Viết các chương còn lại của báo cáo, chụp ảnh giao diện, viết tập lệnh ghép thành tệp Word (`scripts/build_report.py`) | (Khoa điền sau khi đọc lại) |

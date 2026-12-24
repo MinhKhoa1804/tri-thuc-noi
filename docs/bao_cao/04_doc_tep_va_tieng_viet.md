@@ -67,6 +67,40 @@ OCR chậm và kém chính xác hơn lấy chữ có sẵn, nên chỉ dùng khi
 
 Bỏ dấu cũng làm trên NFD: xoá mọi ký tự dấu, riêng `đ` thay bằng bảng vì Unicode coi đó là chữ cái độc lập.
 
+Ví dụ với chữ `hòa` gõ kiểu cũ:
+
+| Bước | Chuỗi ký tự |
+|---|---|
+| Đầu vào (NFC) | `h`, `ò`, `a` |
+| Tách tổ hợp (NFD) | `h`, `o`, dấu huyền, `a` |
+| Chuyển dấu ra sau nguyên âm thứ hai | `h`, `o`, `a`, dấu huyền |
+| Ghép lại (NFC) | `h`, `o`, `à` → `hoà` |
+| Nếu bỏ dấu | `h`, `o`, `a` → `hoa` |
+
+Quy tắc đổi chỗ chỉ áp dụng cho ba cặp `oa`, `oe`, `uy`. Chữ `quý` không bị đổi, vì dấu đã nằm trên `y`.
+
+### 3.6. Trang của từng loại tệp
+
+| Loại tệp | Một trang là |
+|---|---|
+| PDF | Một trang PDF |
+| PPTX | Một slide, gồm cả ghi chú |
+| DOCX, máy chủ có Word | Một trang thật, giống khi mở bằng Word |
+| DOCX, máy chủ không có Word | Một khối tối đa 3000 ký tự, vì tệp Word không lưu vị trí ngắt trang |
+
+Trang đọc hiện ảnh của trang gốc, vì văn bản trích xuất mất bảng, hình và định dạng. Máy chủ chỉ gửi ảnh từng trang, không gửi cả tệp, để người chỉ có quyền xem không lấy được tệp gốc.
+
+### 3.7. Xử lý ở luồng nền
+
+OCR một tài liệu dài mất vài phút, nên việc tải lên trả lời ngay rồi xử lý ở luồng khác. Luồng nền nhận việc bằng một câu lệnh duy nhất:
+
+```
+UPDATE document_versions SET status = 'processing'
+WHERE id = ? AND status = 'pending'
+```
+
+Nếu hai luồng cùng nhận một tệp, chỉ một luồng sửa được dòng này; luồng kia thấy số dòng bị sửa bằng 0 nên bỏ qua.
+
 ## 4. Độ phức tạp
 
 Gọi n là số ký tự, P là số trang, b là số khối chữ trên một trang, W là số trang OCR song song.

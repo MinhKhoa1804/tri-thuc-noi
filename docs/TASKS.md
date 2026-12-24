@@ -65,6 +65,11 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   3. **Mất tham số trên địa chỉ sau khi đăng nhập.** Mở `/search?q=quicksort` lúc chưa đăng nhập, đăng nhập xong chỉ về `/search`. `ProtectedRoute` cần lưu cả `location.search`.
   4. **Nâng thư viện có lỗ hổng bảo mật:** `react-router-dom@7`, `vite@8`, `@vitejs/plugin-react` bản mới nhất (đã thử: build được với mã hiện tại). Giữ React 18.
   - Kiểm tra lại: `npm.cmd install`, `npm.cmd run build` không lỗi, `npm.cmd audit` báo 0 lỗ hổng, thử tay mục 1–3.
+- **Kết quả sửa sau review:**
+  - (1) Thêm `onUnauthorized(handler)` trong `api.js`; gọi ở cả nhánh `request()` và `requireMockUser()` khi gặp `401` (bỏ qua `/auth/login`); `AuthContext` đăng ký handler để xoá `user` và đẩy về `/login`.
+  - (2) `hydrateSession` chỉ xoá token khi `err.status === 401`; lỗi mạng/5xx giữ token, hiện `"Không kết nối được máy chủ"` kèm nút `"Thử lại"` trong `ProtectedRoute`.
+  - (3) `ProtectedRoute` lưu đầy đủ `location.pathname + location.search + location.hash` vào `state.from`.
+  - (4) Đã nâng `react-router-dom@^7.18.8`, `vite@^8.4.5`, `@vitejs/plugin-react@^6.4.0` (giữ React `^18.3.1`); `npm.cmd run build` xanh (484ms), `npm.cmd audit` báo **0 lỗ hổng**, đã kiểm tra nhánh mock và nhánh fetch thật cho các ca 401/500/mạng và route `/search?q=quicksort`.
 
 ### AG-02 · Trang Thư viện học liệu — `todo` (sau AG-01)
 - **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-02 và thêm route chi tiết), `frontend/src/api.js` (chỉ thêm `getDocument`, `uploadVersion`, `downloadDocument`, `setAccess` theo contract)

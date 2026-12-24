@@ -26,6 +26,25 @@ let mockDocuments = MOCK_DOCUMENTS.map((doc) => ({
 }));
 let mockQaLogs = MOCK_QA_LOGS.map((log) => ({ ...log }));
 
+let unauthorizedHandler = null;
+
+/** Đăng ký hàm xử lý khi phiên hết hạn (401 ngoài /auth/login). Trả về hàm huỷ đăng ký. */
+export function onUnauthorized(handler) {
+  unauthorizedHandler = handler;
+  return () => {
+    if (unauthorizedHandler === handler) {
+      unauthorizedHandler = null;
+    }
+  };
+}
+
+function handleUnauthorized() {
+  clearToken();
+  if (typeof unauthorizedHandler === "function") {
+    unauthorizedHandler();
+  }
+}
+
 export function getToken() {
   try {
     return localStorage.getItem(TOKEN_KEY);
@@ -110,7 +129,7 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     if (res.status === 401 && path !== "/auth/login") {
-      clearToken();
+      handleUnauthorized();
     }
     const detail = data?.detail || `Lỗi máy chủ (mã ${res.status}).`;
     throw createError(detail, res.status);
@@ -122,13 +141,13 @@ async function request(path, options = {}) {
 function requireMockUser() {
   const token = getToken();
   if (!token || !token.startsWith("mock-token-")) {
-    clearToken();
+    handleUnauthorized();
     throw createError("Phiên đăng nhập không hợp lệ hoặc đã hết hạn.", 401);
   }
   const username = token.replace("mock-token-", "");
   const found = MOCK_USERS.find((u) => u.username === username);
   if (!found) {
-    clearToken();
+    handleUnauthorized();
     throw createError("Không tìm thấy tài khoản tương ứng.", 401);
   }
   return stripPassword(found);

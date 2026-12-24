@@ -14,46 +14,60 @@ export const ROLE_LABELS = {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState("");
+
+  const hydrateSession = useCallback(async () => {
+    if (!api.getToken()) {
+      setSessionError("");
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setSessionError("");
+    try {
+      const profile = await api.me();
+      setUser(profile);
+    } catch (err) {
+      if (err?.status === 401) {
+        api.clearToken();
+        setUser(null);
+        setSessionError("");
+      } else {
+        // Lỗi mạng hoặc 5xx: giữ nguyên token để người dùng thử lại.
+        setSessionError("Không kết nối được máy chủ");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-
-    async function hydrateSession() {
-      if (!api.getToken()) {
-        if (active) setLoading(false);
-        return;
-      }
-      try {
-        const profile = await api.me();
-        if (active) setUser(profile);
-      } catch {
-        api.clearToken();
-        if (active) setUser(null);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
+    const unsubscribe = api.onUnauthorized(() => {
+      setUser(null);
+      setSessionError("");
+    });
     hydrateSession();
-    return () => {
-      active = false;
-    };
-  }, []);
+    return unsubscribe;
+  }, [hydrateSession]);
 
   const login = useCallback(async (username, password) => {
     await api.login(username, password);
     const profile = await api.me();
+    setSessionError("");
     setUser(profile);
     return profile;
   }, []);
 
   const logout = useCallback(() => {
     api.logout();
+    setSessionError("");
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, sessionError, retrySession: hydrateSession, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -68,7 +82,7 @@ export function useAuth() {
 }
 
 export function ProtectedRoute({ roles, children }) {
-  const { user, loading } = useAuth();
+  const { user, loading, sessionError, retrySession } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -79,8 +93,24 @@ export function ProtectedRoute({ roles, children }) {
     );
   }
 
+  if (sessionError) {
+    return (
+      <div className="card state-card" role="alert">
+        <h2>{sessionError}</h2>
+        <p className="muted">
+          Không thể xác thực phiên đăng nhập lúc này. Phiên của bạn vẫn được giữ
+          lại, vui lòng thử lại khi máy chủ sẵn sàng.
+        </p>
+        <button type="button" className="btn btn-primary" onClick={retrySession}>
+          Thử lại
+        </button>
+      </div>
+    );
+  }
+
   if (!user) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    const from = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to="/login" state={{ from }} replace />;
   }
 
   if (roles && !roles.includes(user.role)) {

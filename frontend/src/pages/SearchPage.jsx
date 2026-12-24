@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import * as api from "../api.js";
 import SafeSnippet from "../components/SafeSnippet.jsx";
 
+const MAX_RESULTS = 20;
 const SUGGESTIONS = ["sắp xếp nhanh", "đệ quy", "ngăn xếp", "JOIN"];
 
 export default function SearchPage() {
@@ -64,6 +65,7 @@ export default function SearchPage() {
     try {
       const hits = await api.search(trimmed, {
         course_id: courseId || undefined,
+        k: MAX_RESULTS,
       });
       if (turn === latestFetch.current) {
         setResults(Array.isArray(hits) ? hits : []);
@@ -109,7 +111,7 @@ export default function SearchPage() {
   }
 
   function handleCourseChange(nextCourseId) {
-    updateParams(queryInput.trim() || urlQuery, nextCourseId);
+    updateParams(queryInput, nextCourseId);
   }
 
   function handleQuickQuery(keyword) {
@@ -140,6 +142,7 @@ export default function SearchPage() {
           <input
             type="search"
             className="search-input"
+            maxLength={200}
             aria-label="Từ khoá tìm kiếm"
             placeholder="Nhập từ khoá cần tìm (ví dụ: sắp xếp nhanh, quicksort, ngăn xếp)..."
             value={queryInput}
@@ -204,55 +207,61 @@ export default function SearchPage() {
         </div>
       )}
 
-      <section className="card list-card">
-        {!hasSearched ? (
-          <p className="muted list-empty">
-            Nhập từ khoá và nhấn <strong>Tìm kiếm</strong> để tra cứu trong học liệu.
-          </p>
-        ) : loading ? (
-          <p className="muted list-empty">Đang tìm kiếm học liệu...</p>
-        ) : results.length === 0 ? (
-          <div className="list-empty">
-            <p className="muted">
-              Không tìm thấy kết quả phù hợp cho{" "}
-              <strong>“{urlQuery}”</strong>
-              {selectedCourse ? ` trong học phần ${selectedCourse.name}` : ""}.
+      {!error && (
+        <section className="card list-card">
+          {!hasSearched ? (
+            <p className="muted list-empty">
+              Nhập từ khoá và nhấn <strong>Tìm kiếm</strong> để tra cứu trong học liệu.
             </p>
-          </div>
-        ) : (
-          <>
-            <div className="list-header">
-              <h2>
-                Kết quả cho “{urlQuery}”
-                {selectedCourse ? ` · ${selectedCourse.code}` : ""}
-              </h2>
-              <span className="muted">{results.length} kết quả</span>
+          ) : loading ? (
+            <p className="muted list-empty">Đang tìm kiếm học liệu...</p>
+          ) : results.length === 0 ? (
+            <div className="list-empty">
+              <p className="muted">
+                Không tìm thấy kết quả phù hợp cho{" "}
+                <strong>“{urlQuery}”</strong>
+                {selectedCourse ? ` trong học phần ${selectedCourse.name}` : ""}.
+              </p>
             </div>
+          ) : (
+            <>
+              <div className="list-header">
+                <h2>
+                  Kết quả cho “{urlQuery}”
+                  {selectedCourse ? ` · ${selectedCourse.code}` : ""}
+                </h2>
+                <span className="muted">
+                  {results.length < MAX_RESULTS
+                    ? `${results.length} kết quả`
+                    : `${MAX_RESULTS} kết quả khớp nhất`}
+                </span>
+              </div>
 
-            <div className="search-results">
-              {results.map((hit, index) => (
-                <article
-                  key={`${hit.version_id}-${hit.page_no}-${index}`}
-                  className="search-hit"
-                >
-                  <div className="search-hit-header">
-                    <h3 className="search-hit-title">{hit.document_title}</h3>
-                    <div className="search-hit-meta">
-                      <span className="badge badge-neutral">
-                        Trang {hit.page_no}
-                      </span>
-                      <span className="badge badge-accent">
-                        Điểm: {typeof hit.score === "number" ? hit.score.toFixed(2) : hit.score}
-                      </span>
+              <div className="search-results">
+                {results.map((hit, index) => (
+                  <article
+                    key={`${hit.version_id}-${hit.page_no}-${index}`}
+                    className="search-hit"
+                  >
+                    <div className="search-hit-header">
+                      <h3 className="search-hit-title">{hit.document_title}</h3>
+                      <div className="search-hit-meta">
+                        <span className="badge badge-neutral">
+                          Trang {hit.page_no}
+                        </span>
+                        <span className="badge badge-accent">
+                          Điểm: {typeof hit.score === "number" ? hit.score.toFixed(2) : hit.score}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <SafeSnippet text={hit.snippet} />
-                </article>
-              ))}
-            </div>
-          </>
-        )}
-      </section>
+                    <SafeSnippet text={hit.snippet} />
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

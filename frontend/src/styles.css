@@ -1009,6 +1009,7 @@ mark {
 
 /* ---------- Trang Tìm kiếm (AG-03) ---------- */
 .search-page {
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 16px;

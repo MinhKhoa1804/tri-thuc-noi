@@ -93,17 +93,27 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   4. Thông báo kết quả nằm đầu trang trong khi nút ở cuối trang: dùng lớp `alert-sticky`.
   5. Tệp tải về ở chế độ mock có đuôi `.pdf` nhưng là văn bản nên không mở được: đổi sang `.txt`.
 
-### AG-03 · Trang Tìm kiếm — `review`
+### AG-03 · Trang Tìm kiếm — `done`
 - **Được sửa:** `frontend/src/pages/Search*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-03)
 - **Làm:** ô tìm kiếm, lọc theo học phần; kết quả hiện tiêu đề, số trang, điểm, snippet (render `<mark>` an toàn — chỉ cho phép thẻ `mark`).
 - **Ghi chú bàn giao:**
   - Đã dựng `SearchPage.jsx` (ô tìm kiếm, lọc theo học phần, gợi ý nhanh, đồng bộ `q`/`course_id` qua URL search params, dùng bộ đếm `latestFetch` bỏ qua phản hồi cũ theo lưu ý review AG-02, hiện tiêu đề, số trang, điểm và snippet) và `SafeSnippet.jsx` (render `<mark>` an toàn bằng React node thuần, không dùng `dangerouslySetInnerHTML`, chặn cả `<mark onclick=...>`).
   - Đã thay Placeholder AG-03 trong `App.jsx` và bổ sung CSS responsive theo biến `:root` Tri Thức Nội; không sửa `api.js`/`mocks/**`, không có mã màu cứng trong JSX.
   - Kiểm tra: `npm.cmd run build` xanh (198ms), quét JSX không có `dangerouslySetInnerHTML` hay mã màu cứng, unit-test `parseMarkSegments` (nested/unclosed/stray/XSS) và mock `api.search` đều xanh; nhánh `ag/AG-03`, chưa merge vào `main`.
+- **Kết quả review** (Claude Code, 2026-12-24, chạy với mock và backend thật): đạt, đã gộp. Hiển thị snippet an toàn, đúng quyền, bỏ qua phản hồi cũ đúng cách. Claude Code sửa luôn 4 lỗi nhỏ, Antigravity lưu ý cho các trang sau:
+  1. Xoá ô tìm rồi đổi học phần thì vẫn hiện kết quả của từ khoá cũ trong khi ô trống. Kết quả trên màn hình phải luôn khớp với ô nhập và bộ lọc.
+  2. Khi có lỗi, trang hiện cùng lúc thông báo lỗi và "Không tìm thấy kết quả". Có lỗi thì không kết luận gì về kết quả.
+  3. Ô nhập không giới hạn độ dài theo contract (`q` tối đa 200 ký tự): dùng `maxLength`.
+  4. Ghi "10 kết quả" trong khi còn nhiều hơn, vì API chỉ trả `k` kết quả đầu. Đã tăng lên 20 và ghi rõ "20 kết quả khớp nhất".
 
 ### AG-04 · Trang Hỏi trợ lý — `todo`
 - **Được sửa:** `frontend/src/pages/Ask*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-04)
 - **Làm:** giao diện chat; câu trả lời hiện số nguồn `[1]` bấm được → khung trích dẫn (tài liệu, trang, đoạn gốc); khi `found=false` hiện kiểu thông báo khác; trạng thái đang trả lời.
+- **Theo contract v0.4:**
+  - Câu hỏi tối đa 500 ký tự (`maxLength`). Trợ lý chạy trên CPU nên một câu có thể mất hàng chục giây: phải hiện trạng thái đang trả lời và khoá nút gửi.
+  - `[i]` trong `text` ứng với `citations[i-1]`. Chỉ biến `[i]` thành nút khi có nguồn tương ứng; `a[1]` (dấu ngoặc dính liền sau chữ) là mã chương trình, giữ nguyên.
+  - `text` và `quote` là văn bản thuần: giữ xuống dòng, không render HTML.
+  - Lỗi `503` (trợ lý bận hoặc chưa bật): hiện nguyên `detail` và giữ câu hỏi trong ô để gửi lại.
 
 ### AG-05 · Script dữ liệu giả — `todo`
 - **Được sửa:** `backend/scripts/seed.py`, `backend/data/seed/**`
@@ -120,4 +130,5 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - Trang đọc `/read/:versionId/:pageNo`: hiện văn bản một trang, nút trang trước/sau, ô nhảy tới trang, nhãn "Nhận dạng từ ảnh (OCR)" khi `from_ocr`. Giữ nguyên xuống dòng, không render HTML từ nội dung.
   - Trang chi tiết: khi `pending` hoặc `processing` thì hỏi lại trạng thái mỗi 3 giây và dừng khi xong hoặc rời trang; khi `failed` hiện `error` và nút "Xử lý lại" (chỉ người quản lý).
   - Nút "Đọc" cho mọi người có quyền xem khi phiên bản `ready`.
+  - Bấm vào một kết quả ở trang Tìm kiếm thì mở `/read/:versionId/:pageNo` tương ứng (được sửa thêm `frontend/src/pages/SearchPage.jsx`).
 - **Kiểm tra:** `npm.cmd run build`; thao tác được với mock ở đủ bốn trạng thái.

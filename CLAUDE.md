@@ -1,4 +1,6 @@
-# Thư viện học liệu số & Trợ lý hỏi đáp — Nhóm 3, BTL Kỹ thuật lập trình
+# Tri Thức Nội — Thư viện học liệu số & Trợ lý hỏi đáp — Nhóm 3, BTL Kỹ thuật lập trình
+
+Nhận diện thương hiệu (logo, bảng màu): `docs/brand/README.md`.
 
 ## Nhóm
 Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code viết toàn bộ mã**. Ba thành viên còn lại không có môi trường lập trình; họ góp ý tính năng và làm các việc không cần môi trường (xem mục W-xx trong `docs/TASKS.md`). Mỗi thành viên vẫn phụ trách *trình bày* một mô-đun khi bảo vệ:
@@ -29,7 +31,8 @@ Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code viết toàn
 
 ## Lệnh
 ```
-cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
+cd backend; py -V:3.12 -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
+# Dùng Python 3.12: underthesea chưa có wheel cho 3.15 (máy Khoa có cả hai, mặc định là 3.15)
 uvicorn app.main:app --reload          # http://localhost:8000/docs
 pytest
 cd frontend; npm install; npm run dev  # http://localhost:5173

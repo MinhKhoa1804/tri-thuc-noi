@@ -13,7 +13,7 @@ from app.modules.library.router import router as library_router
 from app.modules.rag.router import router as rag_router
 from app.modules.search.router import router as search_router
 
-app = FastAPI(title="Thư viện học liệu số & Trợ lý hỏi đáp", version="0.1.0")
+app = FastAPI(title="Tri Thức Nội — Thư viện học liệu số & Trợ lý hỏi đáp", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,

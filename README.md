@@ -1,9 +1,11 @@
-# Thư viện học liệu số & Trợ lý hỏi đáp học tập
+<img src="docs/brand/logo.webp" alt="Tri Thức Nội" width="120" />
+
+# Tri Thức Nội — Thư viện học liệu số & Trợ lý hỏi đáp học tập
 
 Bài tập lớn môn Kỹ thuật lập trình — Nhóm 3.
 
 ## Yêu cầu
-- Python 3.11+
+- Python 3.12 (3.11–3.13 đều được; 3.14+ chưa cài được `underthesea`)
 - Node.js 20+
 - Tesseract OCR có gói ngôn ngữ `vie`
 - Ollama (để chạy LLM cục bộ)
@@ -11,7 +13,7 @@ Bài tập lớn môn Kỹ thuật lập trình — Nhóm 3.
 ## Chạy khi phát triển
 ```powershell
 cd backend
-python -m venv .venv
+py -V:3.12 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy ..\.env.example .env

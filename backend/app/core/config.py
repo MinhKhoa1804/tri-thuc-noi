@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,7 +18,8 @@ class Settings:
     database_url: str = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'app.db'}")
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BASE_DIR / "data" / "files")))
     index_dir: Path = Path(os.getenv("INDEX_DIR", str(BASE_DIR / "data" / "index")))
-    jwt_secret: str = os.getenv("JWT_SECRET", "dev-only-change-me")
+    # Không đặt JWT_SECRET thì sinh ngẫu nhiên: an toàn, nhưng khởi động lại server là phải đăng nhập lại
+    jwt_secret: str = os.getenv("JWT_SECRET") or secrets.token_hex(32)
     jwt_expire_minutes: int = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))
 
     # Trợ lý RAG

@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.db import engine
+from app.core.init_db import create_tables
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.router import router as auth_router
 from app.modules.ingest.router import router as ingest_router
@@ -13,7 +18,20 @@ from app.modules.library.router import router as library_router
 from app.modules.rag.router import router as rag_router
 from app.modules.search.router import router as search_router
 
-app = FastAPI(title="Tri Thức Nội — Thư viện học liệu số & Trợ lý hỏi đáp", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Chạy một lần khi khởi động: tạo thư mục dữ liệu và các bảng còn thiếu."""
+    settings.storage_dir.mkdir(parents=True, exist_ok=True)
+    settings.index_dir.mkdir(parents=True, exist_ok=True)
+    create_tables(engine)
+    yield
+
+
+app = FastAPI(
+    title="Tri Thức Nội — Thư viện học liệu số & Trợ lý hỏi đáp",
+    version="0.1.0",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,12 +43,6 @@ app.add_middleware(
 
 for r in (auth_router, library_router, ingest_router, search_router, rag_router, analytics_router):
     app.include_router(r, prefix="/api")
-
-
-@app.on_event("startup")
-def _prepare_dirs() -> None:
-    settings.storage_dir.mkdir(parents=True, exist_ok=True)
-    settings.index_dir.mkdir(parents=True, exist_ok=True)
 
 
 @app.get("/api/health")

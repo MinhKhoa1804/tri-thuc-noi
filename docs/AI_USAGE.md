@@ -3,3 +3,4 @@
 | Ngày | Công cụ | Người dùng | Việc đã làm | Phần do người viết lại / kiểm tra |
 |---|---|---|---|---|
 | 2026-12-24 | Claude Code | Khoa | Dựng khung repo, contracts, models, router rỗng, test đặc tả, tài liệu điều phối, bản nháp đặc tả tuần 2 | Nhóm đọc và thống nhất |
+| 2026-12-24 | Claude Code | Khoa | Viết `vn_text.py`, đăng nhập JWT và phân quyền, test, tài liệu `docs/giai_thich/` | (Khoa điền sau khi đọc lại mã) |

@@ -1,5 +1,56 @@
+"""Cấu hình chung cho test: CSDL SQLite trong bộ nhớ, không đụng tới dữ liệu thật."""
+
 import sys
 from pathlib import Path
 
 # Cho phép `import app...` khi chạy pytest từ thư mục backend/
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.core.db import get_db
+from app.core.init_db import create_tables
+from app.core.security import hash_password
+from app.main import app
+from app.modules.auth.models import ClassGroup, User
+
+PASSWORD = "mat-khau-test"
+
+
+@pytest.fixture
+def db():
+    """CSDL trống, tạo mới cho từng test."""
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    create_tables(engine)
+    with sessionmaker(bind=engine, expire_on_commit=False)() as session:
+        yield session
+    engine.dispose()
+
+
+@pytest.fixture
+def users(db):
+    """Mỗi vai trò một người dùng giả; học viên thuộc lớp KTLT-01."""
+    group = ClassGroup(code="KTLT-01", name="Lớp KTLT 01")
+    password_hash = hash_password(PASSWORD)
+    result = {
+        role: User(username=role, password_hash=password_hash, full_name=f"Test {role}", role=role)
+        for role in ("admin", "lecturer", "student")
+    }
+    result["student"].classes.append(group)
+    db.add_all(result.values())
+    db.commit()
+    return result
+
+
+@pytest.fixture
+def client(db):
+    """Client gọi API, dùng CSDL test. Không chạy lifespan nên không tạo CSDL thật."""
+    app.dependency_overrides[get_db] = lambda: db
+    yield TestClient(app)
+    app.dependency_overrides.clear()

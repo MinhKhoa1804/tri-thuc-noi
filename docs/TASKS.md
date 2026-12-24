@@ -16,13 +16,13 @@ Mã `M-xx`: thành viên tự làm (phần được chấm). Mã `AG-xx`: giao c
 ## Việc lập trình — Khoa + Claude Code (giai đoạn tuần 1–5)
 Cột cuối là người sẽ trình bày mô-đun khi bảo vệ.
 
-### M-01 · Đăng nhập JWT + phân quyền — `todo` · trình bày: Khoa
+### M-01 · Đăng nhập JWT + phân quyền — `review` · trình bày: Khoa
 `auth/`: băm mật khẩu, `/auth/login`, `/auth/me`, dependency `current_user`, `require_role()`.
 
 ### M-02 · CRUD học phần/chương/tài liệu, tải lên, phiên bản, quyền xem/tải — `todo` · trình bày: Khoa
 Kèm hàm `allowed_version_ids(user) -> set[int]` cho search và rag dùng.
 
-### M-03 · `vn_text.py` (normalize, remove_accents, tokenize) — `todo` · trình bày: Hải
+### M-03 · `vn_text.py` (normalize, remove_accents, tokenize) — `review` · trình bày: Hải
 Xong khi `pytest tests/test_vn_text.py` xanh. **Làm đầu tiên — search và rag phụ thuộc.**
 
 ### M-04 · `extract.py` PDF/DOCX/PPTX + OCR tiếng Việt, tác vụ nền cập nhật `status` — `todo` · trình bày: Hải

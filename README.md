@@ -30,7 +30,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Giao diện ở http://localhost:5173.
+Giao diện ở http://localhost:5173, dùng dữ liệu thật từ máy chủ nên phải bật backend trước. Muốn xem giao diện mà không cần máy chủ thì chạy `npm run dev:mock` (dữ liệu giả).
 
 ## Tài liệu
 - `docs/DAC_TA_TUAN2.md`: đặc tả và thiết kế
@@ -40,4 +40,4 @@ Giao diện ở http://localhost:5173.
 - `docs/AI_USAGE.md`: ghi nhận sử dụng AI
 
 ## Bản demo giao diện trên Render
-`render.yaml` khai báo một Static Site chỉ gồm giao diện với dữ liệu giả. Không có backend: tải lên, tìm kiếm và hỏi đáp trên đó chỉ là mô phỏng. Bản đầy đủ chạy trên máy theo hướng dẫn ở trên.
+`render.yaml` khai báo một Static Site chỉ gồm giao diện với dữ liệu giả. Không có backend: tải lên, tìm kiếm và hỏi đáp trên đó chỉ là mô phỏng. Bản đầy đủ chạy trên máy theo hướng dẫn ở trên; `npm run build:real` tạo bản giao diện dùng máy chủ thật.

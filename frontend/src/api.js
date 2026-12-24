@@ -1,5 +1,4 @@
 // Lớp gọi API duy nhất của frontend theo docs/API_CONTRACT.md.
-// Đổi USE_MOCK = false khi backend FastAPI đã sẵn sàng chạy trên cổng 8000 (qua proxy /api).
 import {
   MOCK_ANSWERS,
   MOCK_CLASSES,
@@ -18,7 +17,12 @@ import {
   stripPassword,
 } from "./mocks/index.js";
 
-export const USE_MOCK = true;
+// Dữ liệu thật hay giả tuỳ cách chạy, không sửa ở đây:
+//   npm run dev        -> máy chủ thật ở cổng 8000 (qua proxy /api)
+//   npm run dev:mock   -> dữ liệu giả, không cần máy chủ (.env.mock)
+//   npm run build      -> bản demo với dữ liệu giả cho Render (.env.production)
+//   npm run build:real -> bản dùng máy chủ thật, không kèm dữ liệu giả
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 
 const API_BASE = "/api";
 const TOKEN_KEY = "ttn_access_token";
@@ -110,6 +114,15 @@ function createError(message, status = 400) {
   return err;
 }
 
+/** Như fetch, nhưng báo lỗi mạng bằng tiếng Việt thay vì "Failed to fetch". */
+async function send(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch {
+    throw createError("Không kết nối được máy chủ. Vui lòng thử lại sau.", 0);
+  }
+}
+
 async function request(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   const token = getToken();
@@ -122,7 +135,7 @@ async function request(path, options = {}) {
     headers["Content-Type"] = "application/json";
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await send(`${API_BASE}${path}`, {
     ...options,
     headers,
   });
@@ -589,7 +602,7 @@ export async function downloadDocument(id, versionNo) {
     headers.Authorization = `Bearer ${token}`;
   }
   const qs = buildQuery({ version_no: versionNo });
-  const res = await fetch(`${API_BASE}/documents/${id}/download${qs}`, {
+  const res = await send(`${API_BASE}/documents/${id}/download${qs}`, {
     method: "GET",
     headers,
   });

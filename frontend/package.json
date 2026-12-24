@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock",
     "build": "vite build",
+    "build:real": "vite build --mode real",
     "preview": "vite preview"
   },
   "dependencies": {

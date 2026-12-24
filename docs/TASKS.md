@@ -39,6 +39,9 @@ Giải thích: `docs/giai_thich/rag_truy_hoi.md`. Máy mới phải chạy `scri
 ### M-08 · `analytics/`: ba API `/stats/*`, gom câu hỏi thành chủ đề — `review` · trình bày: Khoa
 Đã xong, chờ Khoa đọc lại mã. Đã thử với trang Thống kê thật (AG-06). Giải thích, số đo và hạn chế: `docs/giai_thich/analytics.md`.
 
+### M-09 · Nối giao diện với máy chủ thật — `review` · trình bày: Khoa
+`npm run dev` dùng máy chủ thật, `npm run dev:mock` dùng dữ liệu giả; demo trên Render vẫn dùng dữ liệu giả. Đã thử trọn luồng trên trình duyệt: tải lên, phân quyền, đọc, tìm, hỏi trợ lý, xem lại, thống kê.
+
 ---
 
 ## Việc của thành viên không cần môi trường lập trình

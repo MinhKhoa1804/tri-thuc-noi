@@ -1,5 +1,5 @@
 # Triển khai BẢN DEMO GIAO DIỆN lên Render (Static Site, gói miễn phí).
-# Chỉ có giao diện với dữ liệu giả (USE_MOCK = true trong frontend/src/api.js), không có backend.
+# Chỉ có giao diện với dữ liệu giả (VITE_USE_MOCK=true trong frontend/.env.production), không có backend.
 # Mỗi lần main có thay đổi trong frontend/, Render tự build lại.
 services:
   - type: web

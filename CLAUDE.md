@@ -35,7 +35,8 @@ cd backend; py -V:3.12 -m venv .venv; .venv\Scripts\activate; pip install -r req
 # Dùng Python 3.12: underthesea chưa có wheel cho 3.15 (máy Khoa có cả hai, mặc định là 3.15)
 uvicorn app.main:app --reload          # http://localhost:8000/docs
 pytest
-cd frontend; npm install; npm run dev  # http://localhost:5173
+cd frontend; npm install; npm run dev  # http://localhost:5173, cần backend đang chạy
+npm run dev:mock                       # giao diện với dữ liệu giả, không cần backend
 ```
 
 ## Quy ước

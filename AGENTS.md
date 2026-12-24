@@ -26,4 +26,5 @@ Bạn là trợ lý phụ. Trưởng đội kỹ thuật là Claude Code; ngư�
   gọi API qua `frontend/src/api.js` (đường dẫn `/api/...`). Giao diện tiếng Việt, đáp ứng trên điện thoại.
 - Backend: Python 3.11, FastAPI; docstring tiếng Việt.
 - Hình dạng dữ liệu API theo `docs/API_CONTRACT.md`. Backend chưa có → dùng dữ liệu giả trong
-  `frontend/src/mocks/` và để cờ `USE_MOCK` trong `api.js`.
+  `frontend/src/mocks/` và chạy `npm run dev:mock`. Không sửa cờ `USE_MOCK` trong `api.js`:
+  `npm run dev` dùng máy chủ thật, `npm run dev:mock` và `npm run build` dùng dữ liệu giả.

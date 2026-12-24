@@ -1703,6 +1703,71 @@ mark {
   text-align: center;
 }
 
+/* Màn hình rộng: thanh lật trang bám dưới thanh tiêu đề, đọc hết trang dài không phải cuộn lên */
+@media (min-width: 900px) {
+  .reader-toolbar {
+    position: sticky;
+    top: 72px;
+    z-index: 10;
+  }
+}
+
+.reader-mode {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.reader-mode button {
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reader-mode button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--brand-white);
+}
+
+.reader-mode button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Trang giấy: luôn nền trắng vì ảnh trang là nền trắng */
+.reader-sheet {
+  width: 100%;
+  max-width: 920px;
+  min-height: 60vh;
+  margin: 0 auto;
+  background: var(--brand-white);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: opacity 0.15s ease;
+}
+
+.reader-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.reader-sheet > p {
+  padding: 24px;
+}
+
+.reader-sheet.reader-loading {
+  opacity: 0.6;
+}
+
 .reader-content-card {
   padding: 24px;
   transition: opacity 0.15s ease;

@@ -17,6 +17,8 @@ load_dotenv(BASE_DIR / ".env")
 class Settings:
     database_url: str = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'app.db'}")
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BASE_DIR / "data" / "files")))
+    # Dùng Word, PowerPoint trên máy chủ để dựng trang giống bản gốc; đặt 0 để tắt
+    office_preview: bool = os.getenv("OFFICE_PREVIEW", "1") != "0"
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "50"))
     index_dir: Path = Path(os.getenv("INDEX_DIR", str(BASE_DIR / "data" / "index")))
     # Nên đặt sang ổ đĩa khác: hỏng ổ thì không mất cả dữ liệu lẫn bản sao lưu

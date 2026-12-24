@@ -128,6 +128,20 @@ def test_backups_in_the_same_second_do_not_collide(paths):
     assert len({create_backup(paths).path for _ in range(3)}) == 3
 
 
+def test_office_preview_is_backed_up_with_its_document(paths):
+    name = f"cc/{'c' * 32}.docx"
+    add_document(paths, "Bài Word", "c", b"noi dung")
+    (paths.files / file_name("c")).rename(paths.files / name)
+    (paths.files / f"{name}.pdf").write_bytes(b"ban xem truoc")
+    with session(paths) as db:
+        db.get(DocumentVersion, 2).file_path = name
+        db.commit()
+    backup = create_backup(paths)
+    (paths.files / f"{name}.pdf").unlink()
+    restore_backup(backup.path, paths)
+    assert (paths.files / f"{name}.pdf").read_bytes() == b"ban xem truoc"
+
+
 def test_restore_to_a_new_machine(paths, tmp_path):
     saved = create_backup(paths)
     new = tmp_path / "may-moi"

@@ -24,6 +24,7 @@ from app.contracts import Page
 from app.core.config import settings
 from app.modules.ingest import ocr
 from app.modules.ingest.cleaning import clean_lines, is_garbled, join_wrapped, strip_running_lines
+from app.modules.ingest.preview import PDF_LOCK
 
 DOCX_PAGE_CHARS = 3000
 MIN_TEXT = 30  # ít chữ hơn mức này coi như trang không có lớp văn bản
@@ -51,6 +52,7 @@ def extract(
     - PDF: mỗi trang PDF là một Page.
     - PPTX: mỗi slide là một Page, gồm cả ghi chú.
     - DOCX: Word không lưu số trang, nên cắt thành khối khoảng 3000 ký tự, mỗi khối một Page.
+      Cách này chỉ dùng khi máy chủ không có Word để đổi sang PDF (xem office.py).
 
     Trang trống vẫn được giữ lại để số trang khớp với tệp gốc.
     """
@@ -96,18 +98,25 @@ def _render(page: pymupdf.Page) -> Image.Image:
 
 
 def _read_pdf(path: Path, should_stop: Callable[[], bool]) -> list[tuple[str, bool]]:
-    with pymupdf.open(path) as document:
-        if document.needs_pass:
+    with PDF_LOCK:
+        document = pymupdf.open(path)
+        locked, total = document.needs_pass, document.page_count
+    try:
+        if locked:
             raise ExtractError("PDF có mật khẩu, hãy gỡ mật khẩu rồi tải lên lại")
         lines: list[list[str]] = []
         scanned: list[int] = []
-        for index, page in enumerate(document):
+        for index in range(total):
             if should_stop():
                 raise Cancelled
-            text = page.get_text()
+            # Chỉ giữ khoá trong một trang, để người đang đọc tài liệu khác không phải chờ
+            with PDF_LOCK:
+                page = document[index]
+                text = page.get_text()
+                if _needs_ocr(page, text):
+                    scanned.append(index)
+                page = None
             lines.append(clean_lines(text))
-            if _needs_ocr(page, text):
-                scanned.append(index)
 
         # PyMuPDF không an toàn khi dùng nhiều luồng, nên vẽ trang ở luồng này và chỉ đưa phần
         # OCR (tốn thời gian nhất) sang luồng khác. Làm theo lô để không giữ mọi ảnh trong RAM.
@@ -116,9 +125,15 @@ def _read_pdf(path: Path, should_stop: Callable[[], bool]) -> list[tuple[str, bo
                 if should_stop():
                     raise Cancelled
                 batch = scanned[start : start + settings.ocr_workers]
-                images = [_render(document[i]) for i in batch]
+                images = []
+                for i in batch:
+                    with PDF_LOCK:
+                        images.append(_render(document[i]))
                 for index, found in zip(batch, pool.map(ocr.read_image, images), strict=True):
                     lines[index] = found
+    finally:
+        with PDF_LOCK:
+            document.close()
 
     # Hai lượt, vì chân trang thường có hai dòng (tên giáo trình và số trang)
     lines = strip_running_lines(strip_running_lines(lines))

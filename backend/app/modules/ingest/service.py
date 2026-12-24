@@ -17,6 +17,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.modules.ingest import office
 from app.modules.ingest.extract import Cancelled, ExtractError, extract
 from app.modules.ingest.ocr import OcrUnavailable
 from app.modules.library import storage
@@ -68,7 +69,13 @@ def process_version(
     # Đọc tệp có thể mất nhiều phút, nên không giữ kết nối CSDL trong lúc này
     pages, error = [], None
     try:
-        pages = extract(storage.full_path(path), version_id, should_stop)
+        source = storage.full_path(path)
+        preview = office.make_preview(source, should_stop)
+        if should_stop():
+            return  # việc đổi sang PDF bị ngắt giữa chừng, lần khởi động sau sẽ làm lại
+        # DOCX đọc từ bản PDF để số trang là số trang thật. PPTX vẫn đọc từ tệp gốc vì cần cả ghi chú,
+        # và mỗi slide vốn đã là một trang.
+        pages = extract(preview if preview and source.suffix == ".docx" else source, version_id, should_stop)
         if not any(page.text for page in pages):
             error = "Không đọc được chữ nào trong tệp"
         else:
@@ -96,6 +103,7 @@ def process_version(
             db.commit()
         except IntegrityError:
             db.rollback()  # tài liệu đã bị xoá trong lúc đang xử lý
+            storage.remove(path)  # bản xem trước có thể được tạo sau khi tài liệu bị xoá
             logger.info("Phiên bản %s không còn, bỏ qua kết quả", version_id)
     _refresh_indexes(sessions, should_stop)  # gỡ bản cũ khỏi chỉ mục
 

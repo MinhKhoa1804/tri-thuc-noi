@@ -1,8 +1,62 @@
 // Trang đọc nội dung một trang tài liệu (/read/:versionId/:pageNo).
-// Hiển thị văn bản thuần (giữ xuống dòng, không render HTML) và hỗ trợ nhãn OCR.
+// Mặc định hiện ảnh trang giống bản gốc; có thể chuyển sang văn bản đã trích xuất để sao chép.
+// Tài liệu không có ảnh trang (máy chủ không có Word, hoặc dữ liệu giả) thì chỉ hiện văn bản.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import * as api from "../api.js";
+
+// Ảnh của một trang. Tải sẵn trang sau để bấm "Trang sau" là thấy ngay.
+function usePageImage(versionId, pageNo, totalPages, enabled) {
+  const [image, setImage] = useState({ key: "", url: "", failed: false });
+  const cache = useRef(new Map()); // "phiên bản/trang" -> Promise<địa chỉ blob>
+
+  const fetchImage = useCallback((key) => {
+    const urls = cache.current;
+    if (!urls.has(key)) {
+      const [verId, no] = key.split("/");
+      const pending = api.getPageImage(verId, no).then((blob) => URL.createObjectURL(blob));
+      pending.catch(() => urls.delete(key)); // lỗi thì lần sau được tải lại
+      urls.set(key, pending);
+    }
+    return urls.get(key);
+  }, []);
+
+  const key = `${versionId}/${pageNo}`;
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let active = true;
+    fetchImage(key)
+      .then((url) => {
+        if (!active) return;
+        setImage({ key, url, failed: false });
+        // Chỉ giữ vài trang gần nhất, tránh tốn bộ nhớ khi đọc giáo trình dài
+        for (const old of [...cache.current.keys()].slice(0, -4)) {
+          if (old === key) continue;
+          cache.current.get(old).then((u) => URL.revokeObjectURL(u)).catch(() => {});
+          cache.current.delete(old);
+        }
+        if (pageNo < totalPages) fetchImage(`${versionId}/${pageNo + 1}`).catch(() => {});
+      })
+      .catch(() => {
+        if (active) setImage({ key, url: "", failed: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [key, versionId, pageNo, totalPages, enabled, fetchImage]);
+
+  useEffect(() => {
+    const urls = cache.current;
+    return () => {
+      for (const pending of urls.values()) {
+        pending.then((url) => URL.revokeObjectURL(url)).catch(() => {});
+      }
+      urls.clear();
+    };
+  }, []);
+
+  return { url: image.url, failed: image.failed && image.key === key, current: image.key === key };
+}
 
 export default function ReaderPage() {
   const { versionId, pageNo } = useParams();
@@ -14,6 +68,7 @@ export default function ReaderPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [errorStatus, setErrorStatus] = useState(null);
+  const [showText, setShowText] = useState(false);
 
   // Đánh số lượt gọi để khi bấm chuyển trang nhanh chỉ hiển thị trang bấm sau cùng.
   const latestFetch = useRef(0);
@@ -113,6 +168,21 @@ export default function ReaderPage() {
   const currentPageNo = page?.page_no ?? Number(pageNo);
   const totalPages = page?.total_pages ?? 0;
 
+  // Ảnh lỗi thì tự chuyển sang văn bản, người đọc không bị kẹt
+  const image = usePageImage(
+    page?.version_id,
+    page?.page_no,
+    totalPages,
+    Boolean(page?.has_image) && !showText,
+  );
+  const imageMode = Boolean(page?.has_image) && !showText && !image.failed;
+
+  // Sang trang khác thì đọc từ đầu trang
+  const shownPage = page ? `${page.version_id}/${page.page_no}` : "";
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [shownPage]);
+
   return (
     <div className="reader-page">
       <div className="reader-topbar">
@@ -173,6 +243,17 @@ export default function ReaderPage() {
               )}
             </div>
 
+            {page.has_image && (
+              <div className="reader-mode" role="group" aria-label="Cách hiển thị trang">
+                <button type="button" aria-pressed={!showText} onClick={() => setShowText(false)}>
+                  Trang gốc
+                </button>
+                <button type="button" aria-pressed={showText} onClick={() => setShowText(true)}>
+                  Văn bản
+                </button>
+              </div>
+            )}
+
             <div className="reader-nav-controls">
               <button
                 type="button"
@@ -212,16 +293,38 @@ export default function ReaderPage() {
             </div>
           </section>
 
-          <article
-            className={`card reader-content-card ${loading ? "reader-loading" : ""}`}
-            aria-busy={loading}
-          >
-            {page.text.trim() ? (
-              <div className="reader-text">{page.text}</div>
-            ) : (
-              <p className="muted">Trang này không có chữ (trang trắng hoặc chỉ có hình).</p>
-            )}
-          </article>
+          {image.failed && !showText && page.has_image && (
+            <p className="muted" role="status">
+              Không tải được ảnh trang, đang hiện phần văn bản.
+            </p>
+          )}
+
+          {imageMode ? (
+            <article
+              className={`reader-sheet ${loading || !image.current ? "reader-loading" : ""}`}
+              aria-busy={loading || !image.current}
+            >
+              {image.url ? (
+                <img
+                  src={image.url}
+                  alt={`Trang ${currentPageNo}${docTitle ? ` của ${docTitle}` : ""}. Chọn "Văn bản" để đọc chữ.`}
+                />
+              ) : (
+                <p className="muted">Đang tải trang...</p>
+              )}
+            </article>
+          ) : (
+            <article
+              className={`card reader-content-card ${loading ? "reader-loading" : ""}`}
+              aria-busy={loading}
+            >
+              {page.text.trim() ? (
+                <div className="reader-text">{page.text}</div>
+              ) : (
+                <p className="muted">Trang này không có chữ (trang trắng hoặc chỉ có hình).</p>
+              )}
+            </article>
+          )}
         </>
       )}
     </div>

@@ -86,5 +86,12 @@ def full_path(relative_path: str) -> Path:
     return settings.storage_dir / relative_path
 
 
+def preview_path(path: Path) -> Path:
+    """Tệp PDF dùng để hiện trang: PDF thì là chính nó, DOCX và PPTX thì là bản đổi sang PDF nằm bên cạnh."""
+    return path if path.suffix == ".pdf" else path.with_name(path.name + ".pdf")
+
+
 def remove(relative_path: str) -> None:
-    full_path(relative_path).unlink(missing_ok=True)
+    path = full_path(relative_path)
+    path.unlink(missing_ok=True)
+    preview_path(path).unlink(missing_ok=True)

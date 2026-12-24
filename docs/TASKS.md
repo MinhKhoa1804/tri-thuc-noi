@@ -45,6 +45,9 @@ Giải thích: `docs/giai_thich/rag_truy_hoi.md`. Máy mới phải chạy `scri
 ### M-10 · Sao lưu và phục hồi dữ liệu — `review` · trình bày: Khoa
 `scripts/backup.py`, `scripts/restore.py`, lõi ở `core/backup.py`. Đã diễn tập phục hồi với máy chủ thật. Giải thích và hạn chế: `docs/giai_thich/sao_luu.md`.
 
+### M-11 · Trang đọc giống bản gốc — `review` · trình bày: Hải
+Trang đọc hiện ảnh trang gốc, có nút chuyển sang văn bản. DOCX, PPTX đổi sang PDF bằng Office trên máy chủ (`ingest/office.py`), nhờ đó DOCX có số trang thật. Máy không có Office thì hiện văn bản như trước.
+
 ---
 
 ## Việc của thành viên không cần môi trường lập trình

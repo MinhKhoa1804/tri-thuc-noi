@@ -4,7 +4,7 @@ Giải thích chi tiết: docs/giai_thich/sao_luu.md
 
 Một bản sao lưu là một tệp .zip gồm:
     app.db          bản chụp CSDL SQLite
-    files/ab/...    tệp học liệu mà CSDL đó nhắc tới
+    files/ab/...    tệp học liệu mà CSDL đó nhắc tới, kèm bản PDF để xem của DOCX và PPTX (nếu có)
     manifest.json   thời điểm sao lưu, mã băm SHA-256 của từng tệp ở trên
 Không gồm chỉ mục tìm kiếm và kho vector (dựng lại được), mô hình AI (tải lại được), tệp .env (bí mật).
 """
@@ -35,7 +35,7 @@ FORMAT = 1
 _DB, _MANIFEST = "app.db", "manifest.json"
 _BLOCK = 1024 * 1024
 # Đúng dạng tên mà library/storage.py sinh ra. Tên khác (ví dụ "files/../../x") thì từ chối cả bản sao lưu
-_FILE_NAME = re.compile(r"files/[0-9a-f]{2}/[0-9a-f]{32}\.(pdf|docx|pptx)")
+_FILE_NAME = re.compile(r"files/[0-9a-f]{2}/[0-9a-f]{32}\.(pdf|docx|pptx|docx\.pdf|pptx\.pdf)")
 _INDEX_FILES = ("bm25.json", "vectors.npz")
 
 
@@ -131,6 +131,9 @@ def create_backup(paths: DataPaths, prefix: str = "sao-luu") -> Backup:
                 _add(output, backup, f"files/{name}", paths.files / name, zipfile.ZIP_STORED)
                 if backup.hashes[f"files/{name}"] != uploaded_hash:
                     backup.warnings.append(f"Tệp học liệu {name} đã khác lúc tải lên, có thể bị hỏng")
+                # Kèm bản xem trước, để máy phục hồi không có Word vẫn hiện được trang gốc
+                if not name.endswith(".pdf") and (paths.files / f"{name}.pdf").is_file():
+                    _add(output, backup, f"files/{name}.pdf", paths.files / f"{name}.pdf", zipfile.ZIP_STORED)
             manifest = {"format": FORMAT} | {
                 name: getattr(backup, name) for name in ("created_at", "counts", "hashes", "warnings")
             }

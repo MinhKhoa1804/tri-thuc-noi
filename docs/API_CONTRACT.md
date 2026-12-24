@@ -62,7 +62,8 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | GET | `/documents/{id}/download?version_no` | có `can_download` | → tệp |
 | PUT | `/documents/{id}/access` | người tải lên, admin | `AccessRule[]` (thay toàn bộ) → `204` |
 | GET | `/ingest/versions/{id}/status` | người tải lên, admin | → `{status,pages,ocr_pages,error}`; `error` là lý do khi `failed` |
-| GET | `/ingest/versions/{id}/pages/{page_no}` | mọi (có quyền xem) | → `{version_id,document_id,page_no,total_pages,text,from_ocr}`; `404` nếu chưa xử lý xong |
+| GET | `/ingest/versions/{id}/pages/{page_no}` | mọi (có quyền xem) | → `{version_id,document_id,page_no,total_pages,text,from_ocr,has_image}`; `404` nếu chưa xử lý xong |
+| GET | `/ingest/versions/{id}/pages/{page_no}/image` | mọi (có quyền xem) | → ảnh PNG/JPEG của trang, giống bản gốc; `404` khi `has_image` là `false` |
 | POST | `/ingest/versions/{id}/reprocess` | người tải lên, admin | → `202 {status:"pending"}`; đang xử lý thì `409` |
 | GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]`, chỉ trong tài liệu được xem; `q` tối đa 200 ký tự, trống thì trả `[]`; `k` từ 1 đến 50 |
 | POST | `/ask` | mọi | `{question,course_id?}` → `Answer`; `question` từ 1 đến 500 ký tự. Có thể mất hàng chục giây. `[i]` trong `text` ứng với `citations[i-1]`; `text`, `quote` là văn bản thuần. `503` khi trợ lý bận hoặc chưa bật |

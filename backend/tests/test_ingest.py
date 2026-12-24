@@ -1,6 +1,8 @@
 """Test đọc tệp, OCR, xử lý nền và API ingest. Mọi tệp mẫu đều được tạo ngay trong test."""
 
 import io
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from difflib import SequenceMatcher
 
 import docx
@@ -12,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
 from app.modules.ingest import extract as extract_module
-from app.modules.ingest import jobs, ocr, service
+from app.modules.ingest import jobs, ocr, office, preview, service
 from app.modules.ingest.cleaning import (
     clean_lines,
     drop_ocr_noise,
@@ -382,3 +384,110 @@ def test_processed_file_is_searchable(db, version, client, users, tmp_path, monk
     run(db, version)
     assert student("GET", "/search?q=phan hoach mang").json() == []
     assert len(student("GET", "/search?q=do thi").json()) == 1
+
+
+# ---------- Trang giống bản gốc ----------
+
+
+def image_size(response):
+    return Image.open(io.BytesIO(response.content)).size
+
+
+def test_page_image_follows_view_permission(db, version, client, users):
+    run(db, version)
+    lecturer, student = Api(client, users["lecturer"]), Api(client, users["student"])
+    url = f"/ingest/versions/{version.id}/pages"
+    assert student("GET", f"{url}/1").json()["has_image"] is True
+    image = student("GET", f"{url}/1/image")  # chỉ được xem, không được tải, vẫn đọc được trang
+    assert image.headers["content-type"] == "image/png" and image.headers["cache-control"] == "no-store"
+    assert image_size(image)[0] == 1400
+    assert student("GET", f"{url}/2/image").content != image.content
+    assert student("GET", f"{url}/3/image").status_code == 404
+    for rule in db.scalars(select(DocumentAccess)):
+        db.delete(rule)
+    db.commit()
+    assert student("GET", f"{url}/1/image").status_code == 404
+    assert lecturer("GET", f"{url}/1/image").status_code == 200
+    assert client.get(f"/api{url}/1/image").status_code == 401
+
+
+@pytest.fixture
+def word_version(db, version, tmp_path):
+    """Đổi phiên bản mẫu thành tệp DOCX."""
+    document = docx.Document()
+    document.add_paragraph("Nội dung lấy từ tệp Word. " + SENTENCE)
+    document.save(tmp_path / "v.docx")
+    version.file_path, version.file_type = "v.docx", "docx"
+    db.commit()
+    return version
+
+
+def fake_word(monkeypatch, build):
+    """Thay Word bằng hàm tự tạo PDF, để test chạy được trên máy không có Office."""
+    calls = []
+
+    def convert(source, target, should_stop):
+        calls.append(source)
+        return bool(save_pdf(target, build))
+
+    monkeypatch.setattr(office, "settings", replace(office.settings, office_preview=True))
+    monkeypatch.setattr(office.sys, "platform", "win32")
+    monkeypatch.setattr(office, "_run_office", convert)
+    return calls
+
+
+def test_docx_uses_real_pages_of_the_converted_pdf(db, word_version, client, users, monkeypatch, tmp_path):
+    calls = fake_word(monkeypatch, lambda d: [pdf_page(d, f"Trang Word số {n}. {SENTENCE}") for n in (1, 2, 3)])
+    run(db, word_version)
+    lecturer, url = Api(client, users["lecturer"]), f"/ingest/versions/{word_version.id}"
+    page = lecturer("GET", f"{url}/pages/3").json()
+    assert page["text"].startswith("Trang Word số 3") and page["total_pages"] == 3 and page["has_image"]
+    assert lecturer("GET", f"{url}/pages/3/image").status_code == 200
+
+    lecturer("POST", f"{url}/reprocess")
+    run(db, word_version)
+    assert len(calls) == 1  # xử lý lại thì dùng lại bản PDF đã có
+
+    assert lecturer("DELETE", f"/documents/{word_version.document_id}").status_code == 204
+    assert not list(tmp_path.glob("v.docx*"))  # xoá tài liệu thì xoá cả bản xem trước
+
+
+def test_docx_without_office_falls_back_to_text(db, word_version, client, users, monkeypatch, tmp_path):
+    lecturer, url = Api(client, users["lecturer"]), f"/ingest/versions/{word_version.id}"
+    run(db, word_version)
+    page = lecturer("GET", f"{url}/pages/1").json()
+    assert page["text"].startswith("Nội dung lấy từ tệp Word") and page["has_image"] is False
+    assert lecturer("GET", f"{url}/pages/1/image").status_code == 404
+
+    # Bản xem trước lệch số trang với văn bản (đang chờ xử lý lại) thì không hiện, tránh ảnh một đằng chữ một nẻo
+    save_pdf(tmp_path / "v.docx.pdf", lambda d: [pdf_page(d, "a"), pdf_page(d, "b")])
+    assert lecturer("GET", f"{url}/pages/1").json()["has_image"] is False
+
+
+def test_failed_conversion_keeps_the_document_readable(db, word_version, monkeypatch):
+    fake_word(monkeypatch, None)
+
+    def broken(*_):
+        raise OSError("không chạy được PowerShell")
+
+    monkeypatch.setattr(office, "_run_office", broken)
+    run(db, word_version)
+    assert word_version.status == "ready" and page_count(db) == 1
+
+
+def test_stopping_during_conversion_resumes_later(db, word_version, monkeypatch):
+    fake_word(monkeypatch, None)
+    stopping = []
+    monkeypatch.setattr(office, "_run_office", lambda *_: stopping.append(1) or False)
+    run(db, word_version, should_stop=lambda: bool(stopping))
+    assert word_version.status == "processing" and page_count(db) == 0
+
+
+def test_reading_pages_while_another_file_is_processed(tmp_path):
+    """PyMuPDF dùng từ nhiều luồng cùng lúc sẽ sập nếu thiếu khoá."""
+    path = save_pdf(tmp_path / "a.pdf", lambda d: [pdf_page(d, f"{n} {SENTENCE}") for n in range(12)])
+    with ThreadPoolExecutor(4) as pool:
+        images = [pool.submit(preview.render_page, path, n % 12 + 1, False) for n in range(24)]
+        texts = [pool.submit(extract, path, 1) for _ in range(6)]
+        assert all(image.result()[0].startswith(b"\x89PNG") for image in images)
+        assert all(len(text.result()) == 12 for text in texts)

@@ -781,6 +781,21 @@ export async function getPage(versionId, pageNo) {
 }
 
 /** Xử lý lại phiên bản bị lỗi (chỉ người tải lên và admin). */
+// Ảnh trang giống bản gốc. Trả về Blob vì thẻ <img src> không gửi kèm được mã đăng nhập.
+// Dữ liệu giả không có ảnh trang (getPage không trả has_image) nên hàm này không có nhánh giả lập.
+export async function getPageImage(versionId, pageNo) {
+  const res = await send(`${API_BASE}/ingest/versions/${versionId}/pages/${pageNo}/image`, {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  });
+  if (!res.ok) {
+    if (res.status === 401) {
+      handleUnauthorized();
+    }
+    throw createError("Không tải được ảnh trang.", res.status);
+  }
+  return res.blob();
+}
+
 export async function reprocess(versionId) {
   if (USE_MOCK) {
     await delay(200);

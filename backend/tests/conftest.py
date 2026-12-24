@@ -1,5 +1,6 @@
 """Cấu hình chung cho test: CSDL SQLite trong bộ nhớ, không đụng tới dữ liệu thật."""
 
+import os
 import sys
 import zlib
 from dataclasses import replace
@@ -7,6 +8,8 @@ from pathlib import Path
 
 # Cho phép `import app...` khi chạy pytest từ thư mục backend/
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+os.environ["OFFICE_PREVIEW"] = "0"  # test không mở Word, PowerPoint của máy; đặt trước khi nạp app
 
 import numpy as np
 import pytest

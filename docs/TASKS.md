@@ -73,6 +73,10 @@ Ba thành viên còn lại góp ý sau; có góp ý thì bổ sung hoặc chỉn
 ### W-05 · Viết các chương còn lại, ảnh giao diện, ghép tệp Word — `review`
 - Khoa điền các ô `[...]`: trang bìa và bảng đóng góp (chương 12).
 
+### W-06 · Slide bảo vệ (`docs/slide/Slide_Nhom_3.pptx`) — `review`
+- 14 slide chính (khoảng 14 phút, gồm demo) và 3 slide dự phòng. Lời nói nằm trong phần ghi chú của từng slide.
+- Khoa điền lớp, giảng viên ở slide 1; nạp học liệu mẫu bằng `scripts/load_samples.py` trước khi demo.
+
 ---
 
 ## Việc của Antigravity

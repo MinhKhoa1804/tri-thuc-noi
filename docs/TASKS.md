@@ -124,17 +124,24 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   3. Ô nhập bị `disabled` trong lúc chờ nên mất con trỏ: dùng `readOnly`.
   4. `m[2][1]` bị hiểu thành nguồn `[1]`.
 
-### AG-05 · Script dữ liệu giả — `review`
+### AG-05 · Script dữ liệu giả — `done`
 - **Được sửa:** `backend/scripts/seed.py`, `backend/data/seed/**`
 - **Làm:** tạo bảng (`Base.metadata.create_all`) và chèn người dùng giả (1 admin, 3 giảng viên, 20 học viên, mật khẩu ghi trong `backend/data/seed/README.md`), 3 lớp, 3 học phần kèm chương. Chạy lại không bị nhân đôi.
 - **Kiểm tra:** `python scripts/seed.py` chạy 2 lần liên tiếp không lỗi.
 - **Ghi chú bàn giao:**
   - Đã viết `backend/scripts/seed.py` tái sử dụng trực tiếp `create_tables`, `SessionLocal`, `engine`, `hash_password` và `Role`; tạo idempotent 24 người dùng giả (`1 admin`, `3 lecturer`, `20 student`), 3 lớp (`KTLT-01`, `CTDL-01`, `CSDL-01`), 3 học phần (`KTLT`, `CTDL`, `CSDL`) kèm 10 chương và gắn thành viên lớp không trùng lặp. Mật khẩu dev ghi tại `backend/data/seed/README.md`.
   - Đã chạy `D:\Tri_thuc_noi\backend\.venv\Scripts\python.exe scripts\seed.py` 2 lần liên tiếp trong `D:\Tri_thuc_noi_ag\backend`: cả 2 lần đều báo `24 người dùng, 3 lớp học, 3 học phần, 10 chương`, kiểm tra lại `class_members = 26` và `verify_password` xanh cho cả 3 vai trò. Không cài thư viện mới, không commit `app.db`; nhánh `ag/AG-05`, chưa merge vào `main`.
+- **Kết quả review** (Claude Code, 2026-12-24, chạy với CSDL tạm và API thật): đạt, đã gộp. Chạy lặp không nhân đôi, đăng nhập và phân quyền theo lớp đúng. Claude Code sửa 1 lỗi, Antigravity lưu ý cho các script sau:
+  1. Chuyển kết quả ra tệp thì `print` báo `UnicodeEncodeError` với chữ Việt: gọi `sys.stdout.reconfigure(encoding="utf-8")` trước khi in.
 
 ### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `todo`
 - **Được sửa:** `frontend/src/pages/Review*.jsx`, `frontend/src/pages/Stats*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-06), `frontend/package.json`, `frontend/package-lock.json`
 - **Làm:** bảng QaLog lọc theo học phần/đã đánh dấu, nút đánh dấu sai + ghi chú + câu trả lời đúng; trang thống kê với biểu đồ lượt truy cập theo ngày, top tài liệu, top chủ đề (được thêm thư viện `recharts`).
+- **Theo contract v0.4:**
+  - `/qa-logs` trả 20 câu mỗi trang kèm `total`: phải có phân trang; đổi bộ lọc thì về trang 1.
+  - Câu trả lời dùng lại `AnswerText` và `CitationPanel`. `course_id` có thể là `null` (hỏi trên mọi học phần, hoặc học phần đã xoá).
+  - Khi đang nhập ghi chú hoặc câu trả lời đúng thì không để dữ liệu tải lại ghi đè lên form.
+  - Chỉ giảng viên và admin vào được hai trang này; học viên không thấy mục trong menu.
 
 ### AG-07 · Xem nội dung trang và trạng thái xử lý — `todo` (sau AG-02)
 - **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/pages/Reader*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thêm route đọc trang), `frontend/src/api.js` (chỉ thêm `versionStatus`, `getPage`, `reprocess` theo contract v0.3)

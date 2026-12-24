@@ -162,6 +162,7 @@ def seed() -> dict[str, int]:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows mặc định không ghi được chữ Việt ra tệp
     totals = seed()
     print(
         "Đã khởi tạo dữ liệu giả lập: "

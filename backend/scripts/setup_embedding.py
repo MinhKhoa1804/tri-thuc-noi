@@ -6,6 +6,7 @@ Tải sẵn bằng tập lệnh riêng để lúc chạy máy chủ không cần
 """
 
 import os
+import sys
 from pathlib import Path
 
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
@@ -17,6 +18,7 @@ REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"  # cố định phiên b�
 TARGET = Path(__file__).resolve().parents[1] / "data" / "models" / "multilingual-e5-small"
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows mặc định không ghi được chữ Việt ra tệp
     snapshot_download(
         MODEL,
         revision=REVISION,

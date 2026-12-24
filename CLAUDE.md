@@ -1,7 +1,9 @@
 # Thư viện học liệu số & Trợ lý hỏi đáp — Nhóm 3, BTL Kỹ thuật lập trình
 
 ## Nhóm
-| Thành viên | Mô-đun | Thư mục |
+Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code viết toàn bộ mã**. Ba thành viên còn lại không có môi trường lập trình; họ góp ý tính năng và làm các việc không cần môi trường (xem mục W-xx trong `docs/TASKS.md`). Mỗi thành viên vẫn phụ trách *trình bày* một mô-đun khi bảo vệ:
+
+| Thành viên | Mô-đun trình bày khi bảo vệ | Thư mục |
 |---|---|---|
 | Nguyễn Lê Minh Khoa (nhóm trưởng) | auth, library, analytics, triển khai | `backend/app/modules/{auth,library,analytics}` |
 | Ngô Đức Hải | ingest: trích xuất, OCR, xử lý tiếng Việt | `backend/app/modules/ingest` |
@@ -9,13 +11,14 @@
 | Nguyễn Đức Anh | rag: chunking, embedding, vector, LLM | `backend/app/modules/rag` |
 
 ## Vai trò AI
-- **Claude Code (trưởng đội kỹ thuật):** kiến trúc, `contracts.py`, review, hỗ trợ thành viên hiểu và viết phần cốt lõi.
+- **Claude Code (trưởng đội kỹ thuật):** kiến trúc, `contracts.py`, viết phần cốt lõi cùng Khoa, review.
 - **Antigravity (hỗ trợ):** giao diện React, CRUD đơn giản, dữ liệu mẫu, test theo mẫu. Quy tắc riêng ở `AGENTS.md`.
 - Điều phối qua `docs/TASKS.md`. Task của Antigravity có mã `AG-xx`, làm trên nhánh `ag/AG-xx`.
+- Git: tên `Group_3_B5D15` (cấu hình riêng cho repo này).
 
 ## Quy định đề bài ảnh hưởng tới cách làm
-- Phần cốt lõi do nhóm tự viết và giải thích được: `vn_text.py`, `bm25.py`, `chunking.py`, `vector_store.py`, `pipeline.py`. AI chỉ gợi ý, giải thích, review; **thành viên phụ trách tự viết và tự commit**. Không dùng thư viện BM25/vector DB có sẵn.
-- Commit Git là căn cứ chấm đóng góp: mỗi thành viên commit bằng tài khoản Git của mình.
+- Phần cốt lõi phải giải thích được khi vấn đáp: `vn_text.py`, `bm25.py`, `chunking.py`, `vector_store.py`, `pipeline.py`. Không dùng thư viện BM25/vector DB có sẵn. Viết mã dễ đọc, chú thích kỹ từng bước thuật toán, kèm độ phức tạp, để thành viên trình bày mô-đun đó học lại được.
+- Mỗi mô-đun cốt lõi có một tệp giải thích `docs/giai_thich/<mô-đun>.md` (ý tưởng, cấu trúc dữ liệu, độ phức tạp, câu hỏi vấn đáp có thể gặp) cho người trình bày.
 - Mọi công cụ AI đã dùng phải ghi vào `docs/AI_USAGE.md`.
 - Chỉ dùng học liệu được phép/công khai; dữ liệu người dùng là giả lập.
 

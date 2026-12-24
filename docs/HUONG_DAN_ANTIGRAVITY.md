@@ -19,9 +19,8 @@ Bạn là người chuyển lời giữa hai bên bằng các câu lệnh mẫu 
    - Nếu có tuỳ chọn duyệt lệnh terminal, để ở mức **hỏi trước khi chạy**.
 4. **Kiểm tra Git:** mở terminal trong Antigravity và chạy `git status`. Kết quả phải báo đang ở nhánh `main`.
 
-**Lưu ý về điểm đóng góp:** commit do Antigravity tạo sẽ mang tên Git của người đang dùng máy, tức là bạn. Đề bài chấm đóng góp theo commit, nên:
-- Antigravity chỉ làm phần giao diện và dữ liệu giả.
-- Phần cốt lõi của Hải, Hưng, Đức Anh phải do chính họ commit trên máy họ.
+**Lưu ý:** commit do Antigravity tạo mang tên Git của repo (`Group_3_B5D15`).
+- Antigravity chỉ làm phần giao diện và dữ liệu giả. Phần cốt lõi do nhóm trưởng và Claude Code viết.
 - Ghi việc dùng Antigravity và Claude vào `docs/AI_USAGE.md`.
 
 ## 2. Câu lệnh mẫu

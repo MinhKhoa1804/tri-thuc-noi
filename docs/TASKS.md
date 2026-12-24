@@ -13,25 +13,36 @@ Mã `M-xx`: thành viên tự làm (phần được chấm). Mã `AG-xx`: giao c
 
 ---
 
-## Việc của thành viên (giai đoạn tuần 1–5)
+## Việc lập trình — Khoa + Claude Code (giai đoạn tuần 1–5)
+Cột cuối là người sẽ trình bày mô-đun khi bảo vệ.
 
-### M-01 · Khoa · Đăng nhập JWT + phân quyền — `todo`
+### M-01 · Đăng nhập JWT + phân quyền — `todo` · trình bày: Khoa
 `auth/`: băm mật khẩu, `/auth/login`, `/auth/me`, dependency `current_user`, `require_role()`.
 
-### M-02 · Khoa · CRUD học phần/chương/tài liệu, tải lên, phiên bản, quyền xem/tải — `todo`
+### M-02 · CRUD học phần/chương/tài liệu, tải lên, phiên bản, quyền xem/tải — `todo` · trình bày: Khoa
 Kèm hàm `allowed_version_ids(user) -> set[int]` cho search và rag dùng.
 
-### M-03 · Hải · `vn_text.py` (normalize, remove_accents, tokenize) — `todo`
-Xong khi `pytest tests/test_vn_text.py` xanh. **Làm đầu tiên — Hưng và Đức Anh phụ thuộc.**
+### M-03 · `vn_text.py` (normalize, remove_accents, tokenize) — `todo` · trình bày: Hải
+Xong khi `pytest tests/test_vn_text.py` xanh. **Làm đầu tiên — search và rag phụ thuộc.**
 
-### M-04 · Hải · `extract.py` PDF/DOCX/PPTX + OCR tiếng Việt, tác vụ nền cập nhật `status` — `todo`
+### M-04 · `extract.py` PDF/DOCX/PPTX + OCR tiếng Việt, tác vụ nền cập nhật `status` — `todo` · trình bày: Hải
 
-### M-05 · Hưng · `bm25.py`: chỉ mục ngược, BM25, không dấu, snippet, lưu/đọc đĩa — `todo`
+### M-05 · `bm25.py`: chỉ mục ngược, BM25, không dấu, snippet, lưu/đọc đĩa — `todo` · trình bày: Hưng
 Xong khi `pytest tests/test_bm25.py` xanh và `/api/search` trả kết quả thật.
 
-### M-06 · Đức Anh · `chunking.py`, `embedding.py`, `vector_store.py` — `todo`
+### M-06 · `chunking.py`, `embedding.py`, `vector_store.py` — `todo` · trình bày: Đức Anh
 
-### M-07 · Đức Anh · `llm.py` (Ollama), `pipeline.py`, `/api/ask`, lưu QaLog — `todo`
+### M-07 · `llm.py` (Ollama), `pipeline.py`, `/api/ask`, lưu QaLog — `todo` · trình bày: Đức Anh
+
+---
+
+## Việc của thành viên không cần môi trường lập trình
+Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi Khoa đưa vào repo.
+
+### W-01 · Hải · Thu thập 10–20 học liệu công khai (PDF, DOCX, PPTX, có ít nhất 2 bản scan) kèm nguồn và giấy phép — `todo`
+### W-02 · Hưng · 30 truy vấn tìm kiếm mẫu (có dấu và không dấu) kèm tài liệu/trang mong đợi — `todo`
+### W-03 · Đức Anh · Bộ 50 câu hỏi có đáp án và trang nguồn (chức năng nâng cao N3), có 5 câu học liệu không trả lời được — `todo`
+### W-04 · Cả ba · Góp ý tính năng, kiểm thử giao diện khi có bản chạy thử, viết phần báo cáo về mô-đun mình trình bày — `todo`
 
 ---
 

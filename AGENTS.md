@@ -14,7 +14,7 @@ Bạn là trợ lý phụ. Trưởng đội kỹ thuật là Claude Code; ngư�
 - Chỉ sửa các tệp/thư mục liệt kê ở mục "Được sửa" của task. Cần sửa tệp khác → dừng lại, ghi câu hỏi vào task.
 - **Không sửa** `backend/app/contracts.py`, `CLAUDE.md`, `AGENTS.md`, `docs/API_CONTRACT.md`.
 - **Không viết** phần cốt lõi: `vn_text.py`, `extract.py`, `bm25.py`, `chunking.py`, `vector_store.py`,
-  `pipeline.py`, `embedding.py`, `llm.py`. Đây là phần thành viên nhóm phải tự viết để được chấm.
+  `pipeline.py`, `embedding.py`, `llm.py`. Phần này do nhóm trưởng và Claude Code viết.
 - Không thêm thư viện mới nếu task không cho phép.
 - Không đưa dữ liệu cá nhân thật hay tài liệu có bản quyền vào repo.
 

@@ -7,7 +7,8 @@ người tạo và admin thấy, vì nội dung do mô hình sinh ra cần giả
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from itertools import chain
 
 from fastapi import HTTPException, status
 from sqlalchemy import delete, func, or_, select, update
@@ -23,7 +24,8 @@ from app.modules.library.service import get_visible
 from app.modules.rag.chunking import chunk_pages
 from app.modules.rag.llm import LlmUnavailable
 from app.modules.study import cards as algorithm
-from app.modules.study.models import StudyCard, StudySet
+from app.modules.study import summary
+from app.modules.study.models import StudyCard, StudyPoint, StudySet
 
 logger = logging.getLogger(__name__)
 
@@ -129,11 +131,12 @@ def delete_set(db: Session, study_set: StudySet) -> None:
     db.commit()
 
 
-def delete_card(db: Session, study_set: StudySet, card_id: int) -> None:
-    removed = db.execute(delete(StudyCard).where(StudyCard.id == card_id, StudyCard.set_id == study_set.id))
+def delete_item(db: Session, study_set: StudySet, table: type[StudyCard | StudyPoint], item_id: int) -> None:
+    """Xoá một thẻ, hoặc một ý của bản tóm tắt, mà giảng viên thấy không đạt."""
+    removed = db.execute(delete(table).where(table.id == item_id, table.set_id == study_set.id))
     db.commit()
     if not removed.rowcount:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy thẻ")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy nội dung cần xoá")
 
 
 # ---------- Sinh ở luồng nền ----------
@@ -146,8 +149,10 @@ def unfinished_sets(db: Session) -> list[int]:
 def generate(
     set_id: int, sessions: sessionmaker[Session], should_stop: Callable[[], bool] = lambda: False
 ) -> None:
-    """Sinh trọn một bộ. Không ném lỗi ra ngoài: mọi lỗi đều ghi vào trạng thái cho giảng viên thấy."""
-    found: list[algorithm.Card] = []
+    """Sinh trọn một bộ: tóm tắt trước, thẻ ghi nhớ sau. Không ném lỗi ra ngoài: mọi lỗi đều ghi vào
+    trạng thái cho giảng viên thấy.
+    """
+    saved = False  # đã có gì dùng được chưa
     error = None
     try:
         with sessions() as db:
@@ -156,37 +161,51 @@ def generate(
                 return
             target = study_set.target
             pages = _pages(db, study_set.version_id, study_set.page_from, study_set.page_to)
-            db.execute(delete(StudyCard).where(StudyCard.set_id == set_id))  # phần dở dang của lần chạy trước
+            for table in (StudyPoint, StudyCard):  # phần dở dang của lần chạy trước
+                db.execute(delete(table).where(table.set_id == set_id))
             db.commit()
-        chunks = chunk_pages(pages, settings.chunk_size, 0)
-        for chunk in algorithm.reading_plan(chunks, target):
-            if should_stop():
-                return  # vẫn "pending": lần khởi động sau làm lại
-            new = []
-            for card in algorithm.read_cards(chunk):
-                if len(found) < target and not algorithm.is_repeated(card, found):
-                    found.append(card)
-                    new.append(card)
-            # Ghi ngay từng đoạn để giảng viên thấy tiến độ. Bộ bị xoá giữa chừng thì khoá ngoại báo lỗi
+        # Mỗi bước là một lần gọi LLM. Ghi ngay từng bước để giảng viên thấy tiến độ
+        for rows in chain(_summary_steps(set_id, pages), _card_steps(set_id, pages, target)):
             with sessions() as db:
                 if db.get(StudySet, set_id) is None:
                     return
-                db.add_all(StudyCard(set_id=set_id, **vars(card)) for card in new)
+                db.add_all(rows)
                 db.commit()
-            if len(found) >= target:
-                break
+            saved = saved or bool(rows)
+            if should_stop():
+                return  # vẫn "pending": lần khởi động sau làm lại
     except IntegrityError:
-        return
+        return  # bộ bị xoá giữa chừng nên khoá ngoại báo lỗi
     except LlmUnavailable as exc:
         error = str(exc)
     except Exception:
         logger.exception("Lỗi không lường trước khi sinh bộ ôn tập %s", set_id)
         error = "Lỗi hệ thống khi sinh bộ ôn tập"
-    if not found and error is None:
-        error = "Không tìm thấy khái niệm nào được giải thích trong khoảng trang này, hãy chọn khoảng trang khác"
-    # Mô hình lỗi giữa chừng nhưng đã có thẻ thì vẫn dùng được phần đã sinh
+    # Mô hình lỗi giữa chừng nhưng đã có tóm tắt hoặc thẻ thì vẫn dùng được phần đã sinh
     with sessions() as db:
+        has_cards = db.scalar(select(StudyCard.id).where(StudyCard.set_id == set_id).limit(1)) is not None
+        if not has_cards and error is None:
+            error = "Không tìm thấy khái niệm nào để làm thẻ trong khoảng trang này, hãy thử khoảng trang khác"
         db.execute(
-            update(StudySet).where(StudySet.id == set_id).values(status="ready" if found else "failed", error=error)
+            update(StudySet).where(StudySet.id == set_id).values(status="ready" if saved else "failed", error=error)
         )
         db.commit()
+
+
+def _summary_steps(set_id: int, pages: list[Page]) -> Iterator[list[StudyPoint]]:
+    """Ý chính của từng mục trong chương."""
+    for part in summary.split_parts(pages):
+        yield [StudyPoint(set_id=set_id, heading=part.title, **vars(point)) for point in summary.summarize(part)]
+
+
+def _card_steps(set_id: int, pages: list[Page], target: int) -> Iterator[list[StudyCard]]:
+    """Thẻ mới rút được từ từng đoạn, dừng khi đủ `target` thẻ."""
+    found: list[algorithm.Card] = []
+    for chunk in algorithm.reading_plan(chunk_pages(pages, settings.chunk_size, 0), target):
+        before = len(found)
+        for card in algorithm.read_cards(chunk):
+            if len(found) < target and not algorithm.is_repeated(card, found):
+                found.append(card)
+        yield [StudyCard(set_id=set_id, **vars(card)) for card in found[before:]]
+        if len(found) >= target:
+            return

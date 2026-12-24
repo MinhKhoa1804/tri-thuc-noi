@@ -2060,6 +2060,7 @@ mark {
 
 .study-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   align-self: flex-start;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -2173,6 +2174,25 @@ mark {
   border-color: var(--error-text);
   background: var(--error-bg);
   color: var(--error-text);
+}
+
+.study-summary {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+.study-summary h2,
+.study-manage h2 {
+  font-size: 1.1rem;
+}
+
+.study-summary ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.6;
 }
 
 .study-result .btn,

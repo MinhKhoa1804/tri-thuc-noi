@@ -1,4 +1,4 @@
-"""Test bộ ôn tập: nhận chương, chọn đoạn, kiểm tra thẻ, ghép câu trắc nghiệm, API (LLM giả)."""
+"""Test bộ ôn tập: nhận chương, chọn đoạn, kiểm tra thẻ, ghép câu trắc nghiệm, tóm tắt, API (LLM giả)."""
 
 import pytest
 from sqlalchemy import select
@@ -9,7 +9,7 @@ from app.modules.auth.models import User
 from app.modules.library.models import Course, Document, DocumentAccess, DocumentVersion, PageText
 from app.modules.rag import llm
 from app.modules.study import cards as algorithm
-from app.modules.study import jobs, service
+from app.modules.study import jobs, service, summary
 from app.modules.study.cards import (
     Card,
     Section,
@@ -20,7 +20,8 @@ from app.modules.study.cards import (
     is_repeated,
     reading_plan,
 )
-from app.modules.study.models import StudyCard, StudySet
+from app.modules.study.models import StudyCard, StudyPoint, StudySet
+from app.modules.study.summary import MAX_PARTS, Part, Point, Sentence, ground, key_sentences, split_parts, text_rank
 from tests.test_library import Api
 
 FACTS = [
@@ -31,6 +32,7 @@ FACTS = [
     ("Biên dịch", "quá trình chuyển mã nguồn thành mã máy"),
     ("Đồ thị", "tập hợp các đỉnh nối với nhau bởi các cạnh"),
 ]
+SUMMARY = {f"{term} là {description}" for term, description in FACTS}
 PADDING = " Phần này được trình bày kỹ hơn trong giáo trình, học viên nên đọc lại trước khi làm bài thực hành." * 3
 
 
@@ -134,6 +136,72 @@ def test_quiz_avoids_answers_that_could_also_be_right():
     assert build_quiz(cards[:3], seed=1) == []  # không đủ ba đáp án sai
 
 
+# ---------- Tóm tắt ----------
+
+LINES = [
+    "Mạng máy tính gồm nhiều thiết bị nối với nhau để trao đổi dữ liệu.",
+    "Thiết bị trong mạng máy tính trao đổi dữ liệu qua dây hoặc sóng vô tuyến.",
+    "Hôm nay trời đẹp nên cả lớp rủ nhau đi đá bóng ngoài sân.",
+    "Bộ định tuyến là thiết bị nối các mạng và chuyển dữ liệu giữa chúng.",
+]
+
+
+def sentences(*texts):
+    return [Sentence(n, text) for n, text in enumerate(texts, 1)]
+
+
+def test_split_parts_follows_numbered_headings():
+    body = "\n".join(LINES * 2)
+    pages = [
+        Page(1, 1, f"CHƯƠNG 6. MẠNG VÀ INTERNET\n1. Khái niệm mạng\na. Mở đầu\n{body}\n2. Mục ngắn\n{LINES[0]}"),
+        Page(1, 2, f"3. Thiết bị\nSwitch\nTăng số cổng mạng có dây để nối thêm\nmáy tính, tivi, camera\n{body}"),
+        Page(1, 3, f"Hình 1. Sơ đồ mạng của gia đình\nx = tinh(1) # mã nguồn không tóm tắt được\n{LINES[0]}"),
+        Page(1, 4, f"Câu hỏi ôn tập chương 6\n{body}"),
+    ]
+    parts = split_parts(pages)
+    assert [part.title for part in parts] == ["Khái niệm mạng", "Thiết bị"]  # mục ngắn gộp vào mục trước
+    assert len(parts[0].sentences) == 9
+    assert parts[1].sentences[0] == Sentence(2, "Switch: Tăng số cổng mạng có dây để nối thêm máy tính, tivi, camera")
+    assert parts[1].sentences[-1] == Sentence(3, LINES[0]) and len(parts[1].sentences) == 10
+    assert split_parts([]) == []
+
+
+def test_split_parts_limits_the_number_of_calls():
+    body = "\n".join(LINES * 2)
+    many = split_parts([Page(1, n, f"{n}. Mục số {n}\n{body}") for n in range(1, 41)])
+    assert len(many) == MAX_PARTS and sum(len(part.sentences) for part in many) == 40 * 8
+    plain = split_parts([Page(1, n, body) for n in range(1, 31)])  # không có mục con: chia đều theo độ dài
+    assert 2 <= len(plain) <= MAX_PARTS and sum(len(part.sentences) for part in plain) == 30 * 8
+
+
+def test_text_rank_prefers_sentences_that_share_the_topic():
+    scores = text_rank(sentences(*LINES))
+    assert min(scores) == scores[2]
+    assert text_rank([]) == [] and len(text_rank(sentences("Một câu duy nhất"))) == 1
+
+
+def test_key_sentences_keep_order_without_repeats(monkeypatch):
+    monkeypatch.setattr(summary, "SOURCE_SIZE", 220)
+    chosen = key_sentences(Part("", sentences(*LINES, LINES[0])))
+    assert len({s.text for s in chosen}) == len(chosen) and LINES[2] not in {s.text for s in chosen}
+    assert [s.page_no for s in chosen] == sorted(s.page_no for s in chosen)
+
+
+def test_ground_requires_words_numbers_and_negation_from_the_source():
+    source = sentences("Băng tần 2,4 GHz phủ xa hơn nhưng chậm hơn.", "Băng tần 5 GHz nhanh hơn nhưng phủ gần hơn.")
+    assert ground("băng tần 5 GHz nhanh hơn nhưng phủ gần", source) == Point(2, "Băng tần 5 GHz nhanh hơn nhưng phủ gần")
+    assert ground("Băng tần 6 GHz nhanh hơn nhưng phủ gần", source) is None
+    assert ground("Băng tần 5 GHz không nhanh hơn nhưng phủ gần", source) is None
+    assert ground("Bộ định tuyến chuyển dữ liệu giữa các mạng", source) is None
+
+
+def test_summarize_falls_back_to_the_original_sentences(monkeypatch):
+    monkeypatch.setattr(llm, "generate", lambda *args, **kwargs: {"y_chinh": ["Một điều hoàn toàn bịa đặt ra"]})
+    points = summary.summarize(Part("Mạng", sentences(*LINES)))
+    assert len(points) == 2 and all(point.text in LINES for point in points)
+    assert summary.summarize(Part("Trống")) == []
+
+
 # ---------- Sinh và API ----------
 
 
@@ -168,10 +236,15 @@ def api(client, users, monkeypatch):
 
 @pytest.fixture
 def fake_llm(monkeypatch):
-    """LLM giả: trả đúng khái niệm có trong đoạn, kèm một thẻ bịa để thử phần kiểm tra."""
+    """LLM giả: trả đúng nội dung có trong đoạn, kèm một thẻ và một ý bịa để thử phần kiểm tra.
+
+    `calls` chỉ đếm các lần rút thẻ, không đếm các lần viết tóm tắt.
+    """
     calls = []
 
     def generate(_, user, fields, max_tokens):
+        if "y_chinh" in fields:
+            return {"y_chinh": [*(f"{t} là {d}" for t, d in FACTS if f"{t} là" in user), "Điều không hề có ở đây"]}
         calls.append(user)
         found = [{"khai_niem": t, "mo_ta": d} for t, d in FACTS if f"{t} là" in user]
         return {"the": [*found, {"khai_niem": "Bịa", "mo_ta": "điều không hề có trong học liệu"}]}
@@ -202,12 +275,13 @@ def test_from_generation_to_publishing(db, api, document, fake_llm):
     assert (body["status"], body["card_count"], len(body["quiz"])) == ("ready", 6, 6)
     assert [card["page_no"] for card in body["cards"]] == [1, 2, 3, 4, 5, 6]
     assert "Bịa" not in {card["term"] for card in body["cards"]}
+    assert body["summary"] and all(point["text"] in SUMMARY for point in body["summary"])
 
     # Học viên chỉ thấy sau khi giảng viên công bố
     assert student("GET", url).status_code == 404 and student("GET", "/study/sets").json() == []
     assert lecturer("PATCH", url, json={"published": True}).json()["published"] is True
     seen = student("GET", url).json()
-    assert len(seen["cards"]) == 6 and seen["can_manage"] is False
+    assert len(seen["cards"]) == 6 and seen["can_manage"] is False and seen["summary"] == body["summary"]
     assert student("PATCH", url, json={"published": False}).status_code == 403
 
     # Xoá một thẻ sai thì thẻ đó biến khỏi mọi câu trắc nghiệm
@@ -218,6 +292,12 @@ def test_from_generation_to_publishing(db, api, document, fake_llm):
     assert len(quiz) == 5
     assert not {card["term"], card["description"]} & {option for q in quiz for option in q["options"]}
 
+    # Xoá một ý sai khỏi bản tóm tắt
+    point = f"{url}/points/{body['summary'][0]['id']}"
+    assert student("DELETE", point).status_code == 403
+    assert [lecturer("DELETE", point).status_code for _ in range(2)] == [204, 404]
+    assert student("GET", url).json()["summary"] == body["summary"][1:]
+
     # Mất quyền xem tài liệu thì mất luôn bộ ôn tập
     for rule in db.scalars(select(DocumentAccess)):
         db.delete(rule)
@@ -225,7 +305,7 @@ def test_from_generation_to_publishing(db, api, document, fake_llm):
     assert student("GET", url).status_code == 404
 
     assert lecturer("DELETE", url).status_code == 204
-    assert db.scalars(select(StudyCard)).all() == []
+    assert db.scalars(select(StudyCard)).all() == [] == db.scalars(select(StudyPoint)).all()
 
 
 def test_only_the_creator_or_admin_manages(db, api, client, document, fake_llm, users):
@@ -278,6 +358,7 @@ def test_llm_failure_keeps_what_was_generated(db, api, document, fake_llm, monke
 
 def test_range_without_concepts_is_explained(db, api, document, monkeypatch):
     monkeypatch.setattr(algorithm, "read_cards", lambda chunk: [])
+    monkeypatch.setattr(summary, "summarize", lambda part: [])
     set_id = new_set(api["lecturer"], document).json()["id"]
     run(db, set_id)
     body = api["lecturer"]("GET", f"/study/sets/{set_id}").json()
@@ -291,6 +372,8 @@ def test_interrupted_set_starts_over_without_duplicates(db, api, document, fake_
     run(db, set_id)
     assert db.get(StudySet, set_id).status == "ready"
     assert len(db.scalars(select(StudyCard)).all()) == 6
+    texts = [point.text for point in db.scalars(select(StudyPoint))]
+    assert texts and len(texts) == len(set(texts))
 
 
 def test_set_deleted_while_generating(db, api, document, fake_llm, monkeypatch):
@@ -304,4 +387,5 @@ def test_set_deleted_while_generating(db, api, document, fake_llm, monkeypatch):
 
     monkeypatch.setattr(llm, "generate", delete_first)
     run(db, set_id)
-    assert len(fake_llm) == 1 and db.scalars(select(StudyCard)).all() == []
+    # Dừng ngay sau lần gọi đầu, không viết tiếp cho một bộ đã xoá
+    assert fake_llm == [] and db.scalars(select(StudyPoint)).all() == []

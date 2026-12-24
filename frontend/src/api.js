@@ -1040,3 +1040,8 @@ export async function deleteStudyCard(setId, cardId) {
   if (USE_MOCK) return rejectInMock();
   return request(`/study/sets/${setId}/cards/${cardId}`, { method: "DELETE" });
 }
+
+export async function deleteStudyPoint(setId, pointId) {
+  if (USE_MOCK) return rejectInMock();
+  return request(`/study/sets/${setId}/points/${pointId}`, { method: "DELETE" });
+}

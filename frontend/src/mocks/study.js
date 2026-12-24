@@ -8,6 +8,14 @@ const CARDS = [
   { id: 6, page_no: 6, term: "Rò rỉ bộ nhớ", description: "Vùng nhớ đã xin nhưng không được trả lại sau khi dùng xong" },
 ];
 
+const SUMMARY = [
+  { page_no: 1, heading: "Danh sách liên kết", text: "Danh sách liên kết là dãy các nút, mỗi nút giữ dữ liệu và địa chỉ của nút kế tiếp." },
+  { page_no: 2, heading: "Ngăn xếp và hàng đợi", text: "Ngăn xếp lấy phần tử theo nguyên lý vào sau ra trước." },
+  { page_no: 3, heading: "Ngăn xếp và hàng đợi", text: "Hàng đợi phục vụ theo nguyên lý vào trước ra trước." },
+  { page_no: 4, heading: "Con trỏ và bộ nhớ động", text: "Con trỏ là biến lưu địa chỉ của một ô nhớ khác." },
+  { page_no: 6, heading: "Con trỏ và bộ nhớ động", text: "Vùng nhớ đã xin mà không trả lại sau khi dùng xong sẽ gây rò rỉ bộ nhớ." },
+].map((point, index) => ({ id: index + 1, ...point }));
+
 const QUIZ = CARDS.map((card, i) => {
   const correct = i % 4;
   const others = [1, 2, 3].map((step) => CARDS[(i + step) % CARDS.length]);
@@ -36,6 +44,7 @@ export const MOCK_STUDY_SETS = [
     error: null,
     published: true,
     created_at: "2026-12-20T02:00:00Z",
+    summary: SUMMARY,
     cards: CARDS,
     quiz: QUIZ,
   },

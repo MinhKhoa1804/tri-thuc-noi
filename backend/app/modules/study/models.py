@@ -1,4 +1,4 @@
-"""Bộ ôn tập và các thẻ ghi nhớ. Người trình bày: Nguyễn Đức Anh."""
+"""Bộ ôn tập: bản tóm tắt và các thẻ ghi nhớ. Người trình bày: Nguyễn Đức Anh."""
 
 from __future__ import annotations
 
@@ -27,6 +27,19 @@ class StudySet(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     cards: Mapped[list[StudyCard]] = relationship(order_by="StudyCard.page_no, StudyCard.id", viewonly=True)
+    points: Mapped[list[StudyPoint]] = relationship(order_by="StudyPoint.id", viewonly=True)
+
+
+class StudyPoint(Base):
+    """Một ý chính của bản tóm tắt; thứ tự ghi (id) cũng là thứ tự trong chương."""
+
+    __tablename__ = "study_points"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    set_id: Mapped[int] = mapped_column(ForeignKey("study_sets.id", ondelete="CASCADE"))
+    page_no: Mapped[int] = mapped_column(Integer)
+    heading: Mapped[str] = mapped_column(Text)  # tên mục trong chương, rỗng nếu chương không chia mục
+    text: Mapped[str] = mapped_column(Text)
 
 
 class StudyCard(Base):

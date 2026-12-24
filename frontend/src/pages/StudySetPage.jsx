@@ -1,4 +1,4 @@
-// Một bộ ôn tập: lật thẻ, làm trắc nghiệm; người tạo có thêm mục duyệt thẻ và công bố.
+// Một bộ ôn tập: đọc tóm tắt, lật thẻ, làm trắc nghiệm; người tạo có thêm mục duyệt nội dung và công bố.
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import * as api from "../api.js";
@@ -12,6 +12,45 @@ function SourceLink({ set, pageNo }) {
     <a className="study-source" href={`/read/${set.version_id}/${pageNo}`} target="_blank" rel="noreferrer">
       Xem trang {pageNo} trong tài liệu
     </a>
+  );
+}
+
+/** Gom các ý liền nhau có cùng tên mục, giữ thứ tự trong chương. */
+function groupByHeading(points) {
+  const groups = [];
+  for (const point of points) {
+    const last = groups[groups.length - 1];
+    if (last && last.heading === point.heading) last.points.push(point);
+    else groups.push({ heading: point.heading, points: [point] });
+  }
+  return groups;
+}
+
+function Summary({ set }) {
+  return (
+    <section className="card study-summary" aria-label="Tóm tắt">
+      {groupByHeading(set.summary).map((group) => (
+        <div key={group.points[0].id}>
+          {group.heading && <h2>{group.heading}</h2>}
+          <ul>
+            {group.points.map((point) => (
+              <li key={point.id}>
+                {point.text}{" "}
+                <a
+                  className="study-source"
+                  href={`/read/${set.version_id}/${point.page_no}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Xem trang ${point.page_no} trong tài liệu`}
+                >
+                  (trang {point.page_no})
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -174,13 +213,31 @@ function DeleteButton({ label, disabled, onDelete }) {
   );
 }
 
-function Manage({ set, busy, onDeleteCard, onDeleteSet }) {
+function Manage({ set, busy, onDeletePoint, onDeleteCard, onDeleteSet }) {
   return (
-    <section className="card study-manage" aria-label="Duyệt thẻ">
+    <section className="card study-manage" aria-label="Duyệt nội dung">
       <p className="muted">
-        Thẻ do mô hình AI rút ra nên có thể sai. Hãy đối chiếu với trang nguồn và xoá thẻ không đạt; câu trắc
-        nghiệm sẽ tự ghép lại từ các thẻ còn lại.
+        Nội dung do mô hình AI viết nên có thể sai. Hãy đối chiếu với trang nguồn và xoá phần không đạt; câu
+        trắc nghiệm sẽ tự ghép lại từ các thẻ còn lại.
       </p>
+      {set.summary.length > 0 && (
+        <>
+          <h2>Tóm tắt</h2>
+          <ul>
+            {set.summary.map((point) => (
+              <li key={point.id}>
+                <div>
+                  {point.heading && <span className="muted">{point.heading}</span>}
+                  <p>{point.text}</p>
+                  <SourceLink set={set} pageNo={point.page_no} />
+                </div>
+                <DeleteButton label="Xoá ý" disabled={busy} onDelete={() => onDeletePoint(point.id)} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {set.cards.length > 0 && <h2>Thẻ ghi nhớ</h2>}
       <ul>
         {set.cards.map((card) => (
           <li key={card.id}>
@@ -198,17 +255,21 @@ function Manage({ set, busy, onDeleteCard, onDeleteSet }) {
   );
 }
 
-const TABS = [
-  { id: "cards", label: "Thẻ ghi nhớ" },
-  { id: "quiz", label: "Trắc nghiệm" },
-  { id: "manage", label: "Duyệt thẻ", manage: true },
-];
+/** Chỉ hiện những mục có nội dung. Bộ sinh trước khi có phần tóm tắt thì không có mục Tóm tắt. */
+function tabsOf(set) {
+  return [
+    set.summary.length > 0 && { id: "summary", label: "Tóm tắt" },
+    set.cards.length > 0 && { id: "cards", label: "Thẻ ghi nhớ" },
+    set.cards.length > 0 && { id: "quiz", label: "Trắc nghiệm" },
+    set.can_manage && { id: "manage", label: "Duyệt nội dung" },
+  ].filter(Boolean);
+}
 
 export default function StudySetPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [set, setSet] = useState(null);
-  const [tab, setTab] = useState("cards");
+  const [picked, setPicked] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -223,7 +284,7 @@ export default function StudySetPage() {
 
   useEffect(() => {
     setSet(null);
-    setTab("cards");
+    setPicked("");
     load();
   }, [load]);
 
@@ -248,6 +309,8 @@ export default function StudySetPage() {
 
   // Thẻ đổi (xoá bớt, sinh thêm) thì lượt ôn đang dở không còn đúng, nên bắt đầu lại
   const cardsKey = set?.cards.map((card) => card.id).join("-");
+  const tabs = set ? tabsOf(set) : [];
+  const tab = tabs.some((item) => item.id === picked) ? picked : tabs[0]?.id;
 
   return (
     <div className="study-page">
@@ -280,7 +343,7 @@ export default function StudySetPage() {
                   <button
                     type="button"
                     className={set.published ? "btn btn-secondary" : "btn btn-primary"}
-                    disabled={busy || set.cards.length === 0}
+                    disabled={busy || (set.cards.length === 0 && set.summary.length === 0)}
                     onClick={() =>
                       act(async () => setSet(await api.updateStudySet(set.id, { published: !set.published })))
                     }
@@ -297,31 +360,40 @@ export default function StudySetPage() {
           {pending ? (
             <section className="card state-card" role="status">
               <h2>
-                Đang sinh thẻ: {set.card_count}/{set.target}
+                {set.card_count === 0
+                  ? `Đang viết tóm tắt: đã có ${set.summary.length} ý`
+                  : `Đang sinh thẻ: ${set.card_count}/${set.target}`}
               </h2>
-              <p className="muted">Mỗi đoạn mất khoảng nửa phút. Trang này tự cập nhật, bạn có thể quay lại sau.</p>
+              <p className="muted">Mỗi bước mất khoảng nửa phút. Trang này tự cập nhật, bạn có thể quay lại sau.</p>
             </section>
           ) : (
             <div className="study-tabs" role="group" aria-label="Cách ôn">
-              {TABS.filter((item) => !item.manage || set.can_manage).map((item) => (
-                <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>
+              {tabs.map((item) => (
+                <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => setPicked(item.id)}>
                   {item.label}
                 </button>
               ))}
             </div>
           )}
 
-          {!pending && tab !== "manage" && set.cards.length === 0 && (
+          {!pending && tabs.length === 0 && (
             <section className="card state-card">
-              <p className="muted">Bộ này không có thẻ nào.</p>
+              <p className="muted">Bộ này chưa có nội dung.</p>
             </section>
           )}
-          {!pending && tab === "cards" && set.cards.length > 0 && <Flashcards key={cardsKey} set={set} />}
-          {!pending && tab === "quiz" && set.cards.length > 0 && <Quiz key={cardsKey} set={set} />}
+          {!pending && tab === "summary" && <Summary set={set} />}
+          {!pending && tab === "cards" && <Flashcards key={cardsKey} set={set} />}
+          {!pending && tab === "quiz" && <Quiz key={cardsKey} set={set} />}
           {((!pending && tab === "manage") || (pending && set.can_manage)) && (
             <Manage
               set={set}
               busy={busy}
+              onDeletePoint={(pointId) =>
+                act(async () => {
+                  await api.deleteStudyPoint(set.id, pointId);
+                  await load();
+                })
+              }
               onDeleteCard={(cardId) =>
                 act(async () => {
                   await api.deleteStudyCard(set.id, cardId);

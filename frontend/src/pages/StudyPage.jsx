@@ -8,7 +8,8 @@ const POLL_MS = 4000;
 
 export function StudyStatus({ set }) {
   if (set.status === "pending") {
-    return <span className="badge badge-warn">Đang sinh {set.card_count}/{set.target} thẻ</span>;
+    const progress = set.card_count === 0 ? "Đang viết tóm tắt" : `Đang sinh ${set.card_count}/${set.target} thẻ`;
+    return <span className="badge badge-warn">{progress}</span>;
   }
   if (set.status === "failed") return <span className="badge badge-warn">Không sinh được</span>;
   if (!set.published) return <span className="badge badge-neutral">Chờ duyệt</span>;
@@ -180,8 +181,8 @@ function CreateForm({ onCreated }) {
             </div>
           </div>
           <p className="muted field-hint">
-            Mô hình chạy ngay trên máy chủ nên một bộ mất vài phút. Bạn có thể rời trang này, thẻ vẫn
-            được sinh tiếp.
+            Mỗi bộ gồm bản tóm tắt, thẻ ghi nhớ và câu trắc nghiệm. Mô hình chạy ngay trên máy chủ nên một bộ
+            mất vài phút. Bạn có thể rời trang này, nội dung vẫn được sinh tiếp.
           </p>
         </>
       )}
@@ -234,7 +235,7 @@ export default function StudyPage() {
       <div className="page-header">
         <div>
           <h1>Ôn tập</h1>
-          <p className="muted">Thẻ ghi nhớ và câu trắc nghiệm rút ra từ chính học liệu, kèm số trang để xem lại.</p>
+          <p className="muted">Tóm tắt chương, thẻ ghi nhớ và câu trắc nghiệm rút ra từ chính học liệu, kèm số trang để xem lại.</p>
         </div>
         {isStaff && (
           <button

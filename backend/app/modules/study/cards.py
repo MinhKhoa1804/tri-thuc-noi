@@ -69,7 +69,7 @@ class Section:
 # ---------- Nhận ra các chương ----------
 
 # "Chương 2. HÀM", "CHƯƠNG II: Hàm". Phải có dấu ngắt sau số, để không nhầm câu "Chương 2 tập trung vào..."
-_CHAPTER = re.compile(r"(?:chương|phần|chapter)\s+(?:\d{1,2}|[ivx]{1,5})\s*[.:–-]\s*\S.*", re.IGNORECASE)
+CHAPTER = re.compile(r"(?:chương|phần|chapter)\s+(?:\d{1,2}|[ivx]{1,5})\s*[.:–-]\s*\S.*", re.IGNORECASE)
 _DOT_LEADER = re.compile(r"\.{4,}\s*\d*$")  # dòng mục lục "Chương 1 ........ 5"
 
 
@@ -81,7 +81,7 @@ def find_chapters(pages: list[Page]) -> list[Section]:
     starts: list[tuple[str, int]] = []
     for page in pages:
         lines = [line.strip() for line in page.text.splitlines()]
-        titles = [line for line in lines if len(line) <= 120 and _CHAPTER.fullmatch(line)]
+        titles = [line for line in lines if len(line) <= 120 and CHAPTER.fullmatch(line)]
         titles = [line for line in titles if not _DOT_LEADER.search(line)]
         if len(titles) < 3:
             starts += [(title, page.page_no) for title in titles]

@@ -1,19 +1,31 @@
-# Giải thích phần ôn tập: thẻ ghi nhớ và câu trắc nghiệm (`study`)
+# Giải thích phần ôn tập: tóm tắt, thẻ ghi nhớ và câu trắc nghiệm (`study`)
 
-Người trình bày: Nguyễn Đức Anh. Mã nguồn: `backend/app/modules/study/`. Đây là chức năng nâng cao N2. Phần tóm tắt theo chương chưa làm.
+Người trình bày: Nguyễn Đức Anh. Mã nguồn: `backend/app/modules/study/`. Đây là chức năng nâng cao N2.
 
 ## 1. Mô-đun làm gì
-Giảng viên chọn một tài liệu và một chương. Hệ thống rút ra các thẻ *khái niệm – mô tả* kèm số trang, rồi ghép thành câu trắc nghiệm bốn lựa chọn. Giảng viên duyệt, xoá thẻ sai, bấm công bố thì học viên mới thấy.
+Giảng viên chọn một tài liệu và một chương. Hệ thống viết bản tóm tắt theo từng mục, rút ra các thẻ *khái niệm – mô tả*, rồi ghép thẻ thành câu trắc nghiệm bốn lựa chọn. Ý nào, thẻ nào cũng kèm số trang. Giảng viên duyệt, xoá phần sai, bấm công bố thì học viên mới thấy.
 
 | Tệp | Nhiệm vụ |
 |---|---|
-| `cards.py` | Thuật toán: nhận chương, chọn đoạn, kiểm tra thẻ, ghép trắc nghiệm |
-| `service.py` | Quyền, lưu CSDL, sinh từng bước |
+| `summary.py` | Thuật toán tóm tắt: chia mục, TextRank, kiểm tra từng ý |
+| `cards.py` | Thuật toán thẻ: nhận chương, chọn đoạn, kiểm tra thẻ, ghép trắc nghiệm |
+| `service.py` | Quyền, lưu CSDL, sinh từng bước (tóm tắt trước, thẻ sau) |
 | `jobs.py` | Luồng nền, vì sinh một bộ mất vài phút |
 
 **Phần dùng sẵn:** mô hình `qwen2.5:3b` chạy bằng Ollama trên máy chủ. **Phần nhóm tự viết:** mọi bước còn lại.
 
-## 2. Các bước
+## 2. Tóm tắt chương
+1. **Chia mục.** Dòng dạng "3. Wi-Fi" mở một mục mới. Mục quá ngắn gộp vào mục trước; quá 12 mục thì gộp dần hai mục liền nhau ngắn nhất. Chương không có mục thì chia đều theo độ dài.
+2. **Tách câu.** Nối lại dòng bị ngắt giữa câu. Bỏ mã nguồn, bài tập, chú thích hình, câu ví dụ.
+3. **TextRank chọn câu.** Mỗi câu là một đỉnh của đồ thị, hai câu càng nhiều từ chung thì cạnh nối càng nặng. Câu quan trọng là câu giống nhiều câu quan trọng khác, tính lặp 30 vòng như PageRank xếp hạng trang web:
+
+   `điểm(i) = 0,15 + 0,85 · Σ điểm(j) · nặng(i,j) / tổng_nặng(j)`
+
+   Từ có ở nhiều câu ("là", "của") được trọng số idf thấp. Câu mở đầu kiểu "Cách này giúp..." bị hạ điểm vì đọc riêng không hiểu.
+4. **LLM viết gọn.** Chỉ đưa cho mô hình các câu đã chọn (tối đa 900 ký tự), viết thành 2–3 ý.
+5. **Kiểm tra căn cứ.** Ít nhất 75% số từ của ý phải có trong các câu gốc; con số và từ phủ định thì phải có đủ. Không đạt thì bỏ; bỏ hết thì dùng nguyên văn hai câu gốc.
+
+## 3. Thẻ ghi nhớ và trắc nghiệm
 1. **Nhận chương.** Tìm dòng dạng "Chương 2. ..." có dấu ngắt sau số, nên câu "Chương 2 tập trung vào..." không bị nhầm. Trang có từ ba tiêu đề trở lên là mục lục, bỏ qua.
 2. **Chọn đoạn.** Chấm điểm từng đoạn: nhiều từ kiểu "là", "dùng để", "gồm" thì điểm cao; mục lục, bài tập, mã nguồn thì loại. Sau đó chia phạm vi thành nhiều phần bằng nhau và lần lượt lấy đoạn tốt nhất mỗi phần, để thẻ trải đều cả chương.
 3. **LLM rút thẻ.** Mỗi lần đọc một đoạn, trả về tối đa ba cặp khái niệm – mô tả.
@@ -21,9 +33,11 @@ Giảng viên chọn một tài liệu và một chương. Hệ thống rút ra 
 5. **Bỏ trùng.** Trùng tên (không phân biệt dấu), hoặc hai mô tả có độ giống Jaccard trên 0,6.
 6. **Ghép trắc nghiệm.** Ba đáp án sai lấy từ thẻ ở trang gần nhất. Hai thẻ quá giống nhau thì không dùng làm đáp án sai cho nhau.
 
-## 3. Độ phức tạp
+## 4. Độ phức tạp
 | Việc | Độ phức tạp |
 |---|---|
+| Chia mục, tách câu | O(n) theo số ký tự |
+| TextRank một mục | O(s² · w), với s là số câu, w là số từ mỗi câu |
 | Nhận chương, chấm điểm đoạn | O(n) theo số ký tự |
 | Chọn đoạn | O(c log c), với c là số đoạn |
 | Bỏ trùng | O(t²), với t là số thẻ (tối đa 30) |
@@ -32,24 +46,32 @@ Giảng viên chọn một tài liệu và một chương. Hệ thống rút ra 
 
 Đo thử với mô hình thật trên máy i7-7600U, không có card đồ hoạ:
 
-| Học liệu | Số thẻ | Thời gian |
+| Học liệu | Việc | Thời gian |
 |---|---|---|
-| Tài liệu tin học cơ bản, chương 6 | 10 | 2 phút |
-| Giáo trình lập trình, 36 trang | 10 | 4 phút |
+| Tin học cơ bản, chương 6 (5 trang) | 10 thẻ | 2 phút |
+| Giáo trình lập trình, 36 trang | 10 thẻ | 4 phút |
+| Giáo trình lập trình, chương 1 (76 trang) | tóm tắt 12 mục | 4 phút |
+
+Riêng TextRank chạy dưới 0,2 giây mỗi mục. Mỗi lần gọi LLM viết tóm tắt mất 15–23 giây.
 
 Đọc lại 10 thẻ của bộ thứ nhất: 9 thẻ dùng được, 1 thẻ vô nghĩa. Đây là lần xem nhanh trên một bộ, chưa phải đánh giá chính thức.
 
-## 4. Hạn chế
-- Vẫn có thẻ sai hoặc vụng lọt qua, nên bắt buộc có bước giảng viên duyệt. Chưa sửa được chữ trên thẻ, chỉ xoá được.
+## 5. Hạn chế
+- Bản tóm tắt đôi khi có ý phụ (một ví dụ, chữ trong hình vẽ), hoặc gộp hai khái niệm làm sai nghĩa. Kiểm tra theo từ không phát hiện được lỗi này.
+- Mỗi mục chỉ có 2–3 ý, nên mục dài sẽ bỏ qua nhiều chi tiết.
+- Vẫn có thẻ sai hoặc vụng lọt qua, nên bắt buộc có bước giảng viên duyệt. Chưa sửa được chữ, chỉ xoá được.
 - Chỉ hỏi về khái niệm; chưa sinh được bài tập tính toán hay viết mã.
 - Chương chỉ nhận ra khi tiêu đề ghi rõ "Chương", "Phần" kèm số. Không nhận ra thì giảng viên tự nhập khoảng trang.
-- Trong lúc sinh thẻ, người hỏi trợ lý phải chờ lâu hơn vì cùng dùng một mô hình.
+- Trong lúc sinh, người hỏi trợ lý phải chờ lâu hơn vì cùng dùng một mô hình.
 - Chưa lưu điểm và tiến độ của học viên.
 
-## 5. Câu hỏi vấn đáp có thể gặp
+## 6. Câu hỏi vấn đáp có thể gặp
 1. **Vì sao không để LLM tự viết đáp án sai?** Nhóm đã thử: mô hình nhỏ viết cả những câu cũng đúng. Ví dụ hỏi chức năng của CPU, "đáp án sai" chỉ đổi chữ "máy" thành "máy tính". Lấy mô tả của khái niệm khác thì tránh được, lại nhanh hơn.
-2. **Làm sao biết thẻ không bịa?** Bước 4 đối chiếu từng thẻ với đoạn gốc, và mỗi thẻ có đường dẫn tới đúng trang. Cách đối chiếu theo từ không hiểu nghĩa, nên vẫn cần giảng viên.
+2. **Làm sao biết thẻ không bịa?** Bước kiểm tra căn cứ đối chiếu từng thẻ với đoạn gốc, và mỗi thẻ có đường dẫn tới đúng trang. Cách đối chiếu theo từ không hiểu nghĩa, nên vẫn cần giảng viên.
 3. **Vì sao phải xét từ ở gần khái niệm?** Một đoạn có thể nói về nhiều khái niệm. Nếu xét cả đoạn, mô tả của RAM gán nhầm cho ổ cứng vẫn lọt.
 4. **Tài liệu có phiên bản mới thì bộ cũ ra sao?** Bộ ôn tập gắn với phiên bản, nên số trang vẫn đúng với bản cũ. Muốn theo bản mới thì sinh bộ mới.
-5. **Máy chủ tắt giữa chừng thì sao?** Trạng thái nằm trong CSDL, lần bật sau bộ đó được sinh lại từ đầu, không bị trùng thẻ.
+5. **Máy chủ tắt giữa chừng thì sao?** Trạng thái nằm trong CSDL, lần bật sau bộ đó được sinh lại từ đầu, không bị trùng nội dung.
 6. **Học viên có xem được đáp án bằng công cụ của trình duyệt không?** Có. Đây là bài tự ôn, không tính điểm, nên chấp nhận được.
+7. **Vì sao không đưa cả chương cho LLM tóm tắt?** Chương 76 trang có gần 90 nghìn ký tự, vượt cửa sổ ngữ cảnh 4096 token đang dùng, và trên CPU sẽ mất rất lâu. TextRank xem hết mọi câu trong tích tắc rồi chỉ đưa cho LLM phần quan trọng.
+8. **Vậy cần LLM làm gì, sao không lấy luôn câu TextRank chọn?** Lấy luôn cũng được, và đó là phương án dự phòng. Nhưng câu gốc thường dài, có từ nối với câu trước; LLM viết lại thành ý ngắn, đọc riêng vẫn hiểu.
+9. **TextRank có luôn dừng không?** Nhóm cho chạy cố định 30 vòng nên luôn dừng. Hệ số 0,85 làm sai số giảm dần sau mỗi vòng, thử trên giáo trình thì điểm sau 30 vòng và sau 300 vòng gần như bằng nhau.

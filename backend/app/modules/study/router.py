@@ -1,4 +1,4 @@
-"""API bộ ôn tập: thẻ ghi nhớ và câu trắc nghiệm. Người trình bày: Nguyễn Đức Anh."""
+"""API bộ ôn tập: bản tóm tắt, thẻ ghi nhớ và câu trắc nghiệm. Người trình bày: Nguyễn Đức Anh."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from app.modules.library.models import Document
 from app.modules.library.schemas import ShortText, UtcTime
 from app.modules.study import cards as algorithm
 from app.modules.study import jobs, service
-from app.modules.study.models import StudySet
+from app.modules.study.models import StudyCard, StudyPoint, StudySet
 
 router = APIRouter(prefix="/study", tags=["study"])
 
@@ -73,6 +73,13 @@ class CardOut(BaseModel):
     description: str
 
 
+class PointOut(BaseModel):
+    id: int
+    page_no: int
+    heading: str
+    text: str
+
+
 class QuestionOut(BaseModel):
     card_id: int
     page_no: int
@@ -82,6 +89,7 @@ class QuestionOut(BaseModel):
 
 
 class SetDetail(SetOut):
+    summary: list[PointOut]
     cards: list[CardOut]
     quiz: list[QuestionOut]
 
@@ -99,12 +107,13 @@ def _fields(user: User, study_set: StudySet, document: Document, count: int) -> 
 
 def _detail(db: Session, user: User, set_id: int) -> SetDetail:
     study_set, document, count = service.get_set(db, user, set_id)
-    db.refresh(study_set, ["cards"])
+    db.refresh(study_set, ["cards", "points"])
     cards = [CardOut(id=c.id, page_no=c.page_no, term=c.term, description=c.description) for c in study_set.cards]
     # Câu trắc nghiệm ghép lại mỗi lần đọc, nên giảng viên xoá một thẻ sai là nó biến khỏi mọi đáp án
     quiz = algorithm.build_quiz([algorithm.Card(c.page_no, c.term, c.description) for c in cards], set_id)
     return SetDetail(
         **_fields(user, study_set, document, count),
+        summary=[PointOut(id=p.id, page_no=p.page_no, heading=p.heading, text=p.text) for p in study_set.points],
         cards=cards,
         quiz=[
             QuestionOut(
@@ -131,7 +140,7 @@ def list_sets(db: Db, user: CurrentUser) -> list[SetOut]:
 
 @router.post("/sets", status_code=202, dependencies=staff_only)
 def create_set(body: SetIn, db: Db, user: CurrentUser) -> SetDetail:
-    """Nhận yêu cầu và trả lời ngay; thẻ được sinh dần ở luồng nền."""
+    """Nhận yêu cầu và trả lời ngay; tóm tắt rồi tới thẻ được sinh dần ở luồng nền."""
     created = service.create(db, user, body.document_id, body.title, body.page_from, body.page_to, body.target)
     jobs.enqueue(created.id)
     return _detail(db, user, created.id)
@@ -158,4 +167,9 @@ def delete_set(set_id: int, db: Db, user: CurrentUser) -> None:
 
 @router.delete("/sets/{set_id}/cards/{card_id}", status_code=204, dependencies=staff_only)
 def delete_card(set_id: int, card_id: int, db: Db, user: CurrentUser) -> None:
-    service.delete_card(db, service.get_managed(db, user, set_id), card_id)
+    service.delete_item(db, service.get_managed(db, user, set_id), StudyCard, card_id)
+
+
+@router.delete("/sets/{set_id}/points/{point_id}", status_code=204, dependencies=staff_only)
+def delete_point(set_id: int, point_id: int, db: Db, user: CurrentUser) -> None:
+    service.delete_item(db, service.get_managed(db, user, set_id), StudyPoint, point_id)

@@ -13,7 +13,7 @@ Tài liệu mới chưa được cấp quyền cho ai: chỉ người tạo và 
 
 from __future__ import annotations
 
-from sqlalchemy import ColumnElement, and_, exists, func, or_, select, true
+from sqlalchemy import ColumnElement, Select, and_, exists, func, or_, select, true
 from sqlalchemy.orm import Session
 
 from app.contracts import Role
@@ -57,28 +57,39 @@ def can_manage(user: User, document: Document) -> bool:
     return user.role == Role.LECTURER.value and document.created_by == user.id
 
 
-def allowed_version_ids(db: Session, user: User) -> set[int]:
-    """Các phiên bản người dùng được tìm kiếm và hỏi đáp (mô-đun search, rag gọi hàm này).
+def _newest_ready() -> Select[tuple[int]]:
+    """Mỗi tài liệu lấy phiên bản MỚI NHẤT ĐÃ XỬ LÝ XONG.
 
-    Mỗi tài liệu lấy phiên bản MỚI NHẤT ĐÃ XỬ LÝ XONG. Khi giảng viên vừa tải bản mới
-    đang xử lý (hoặc xử lý lỗi), bản cũ vẫn tìm được thay vì tài liệu biến mất.
+    Khi giảng viên vừa tải bản mới đang xử lý (hoặc xử lý lỗi), bản cũ vẫn tìm được thay vì
+    tài liệu biến mất.
     """
-    newest_ready = (
+    newest = (
         select(DocumentVersion.document_id, func.max(DocumentVersion.version_no).label("version_no"))
         .where(DocumentVersion.status == "ready")
         .group_by(DocumentVersion.document_id)
         .subquery()
     )
+    return select(DocumentVersion.id).join(
+        newest,
+        and_(
+            newest.c.document_id == DocumentVersion.document_id,
+            newest.c.version_no == DocumentVersion.version_no,
+        ),
+    )
+
+
+def searchable_version_ids(db: Session) -> set[int]:
+    """Mọi phiên bản cần có trong chỉ mục tìm kiếm, chưa xét quyền của ai."""
+    return set(db.scalars(_newest_ready()))
+
+
+def allowed_version_ids(db: Session, user: User, course_id: int | None = None) -> set[int]:
+    """Các phiên bản người dùng được tìm kiếm và hỏi đáp (mô-đun search, rag gọi hàm này)."""
     query = (
-        select(DocumentVersion.id)
-        .join(
-            newest_ready,
-            and_(
-                newest_ready.c.document_id == DocumentVersion.document_id,
-                newest_ready.c.version_no == DocumentVersion.version_no,
-            ),
-        )
+        _newest_ready()
         .join(Document, Document.id == DocumentVersion.document_id)
         .where(can_view_clause(user))
     )
+    if course_id is not None:
+        query = query.where(Document.course_id == course_id)
     return set(db.scalars(query))

@@ -20,8 +20,20 @@ from app.main import app
 from app.modules.auth.models import ClassGroup, User
 from app.modules.ingest import jobs
 from app.modules.library import storage
+from app.modules.search import service as search_service
+from app.modules.search.bm25 import BM25Index
 
 PASSWORD = "mat-khau-test"
+
+
+@pytest.fixture(autouse=True)
+def search_index(tmp_path, monkeypatch):
+    """Chỉ mục tìm kiếm rỗng, lưu vào thư mục tạm, để test không đụng chỉ mục thật."""
+    index = BM25Index()
+    settings = replace(search_service.settings, index_dir=tmp_path / "index")
+    monkeypatch.setattr(search_service, "settings", settings)
+    monkeypatch.setattr(search_service, "_index", index)
+    return index
 
 
 @pytest.fixture

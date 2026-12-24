@@ -368,3 +368,17 @@ def test_upload_enqueues_processing(client, db, users, monkeypatch, tmp_path):
     newer = lecturer.new_version(doc["id"], b"%PDF- ban hai").json()
     assert queued == [doc["current_version"]["id"], newer["current_version"]["id"]]
     assert storage.settings.storage_dir == tmp_path
+
+
+def test_processed_file_is_searchable(db, version, client, users, tmp_path, monkeypatch):
+    student = Api(client, users["student"])
+    run(db, version)
+    (first, second) = student("GET", "/search?q=phan hoach mang").json()
+    assert {first["page_no"], second["page_no"]} == {1, 2} and first["version_id"] == version.id
+
+    save_pdf(tmp_path / "v.pdf", lambda d: pdf_page(d, "Nội dung đã thay bằng đồ thị có hướng."))
+    Api(client, users["lecturer"])("POST", f"/ingest/versions/{version.id}/reprocess")
+    assert student("GET", "/search?q=phan hoach mang").json() == []
+    run(db, version)
+    assert student("GET", "/search?q=phan hoach mang").json() == []
+    assert len(student("GET", "/search?q=do thi").json()) == 1

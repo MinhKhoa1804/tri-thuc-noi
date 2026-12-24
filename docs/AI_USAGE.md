@@ -8,3 +8,4 @@
 | 2026-12-24 | Antigravity | Khoa | AG-01: khung giao diện, `api.js`, dữ liệu giả, trang đăng nhập (Claude Code review hai lượt) | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết mô-đun `ingest` (đọc PDF/DOCX/PPTX, OCR, xử lý nền), test, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-02: trang thư viện, chi tiết tài liệu, phân quyền (Antigravity viết; Claude Code review và sửa 5 lỗi nhỏ) | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Claude Code | Khoa | Viết mô-đun `search` (chỉ mục ngược, BM25, tìm không dấu, đoạn trích, đồng bộ chỉ mục), test, tài liệu giải thích | (Khoa điền sau khi đọc lại mã) |

@@ -27,7 +27,7 @@ Xong khi `pytest tests/test_vn_text.py` xanh. **Làm đầu tiên — search và
 
 ### M-04 · `extract.py` PDF/DOCX/PPTX + OCR tiếng Việt, tác vụ nền cập nhật `status` — `review` · trình bày: Hải
 
-### M-05 · `bm25.py`: chỉ mục ngược, BM25, không dấu, snippet, lưu/đọc đĩa — `todo` · trình bày: Hưng
+### M-05 · `bm25.py`: chỉ mục ngược, BM25, không dấu, snippet, lưu/đọc đĩa — `review` · trình bày: Hưng
 Xong khi `pytest tests/test_bm25.py` xanh và `/api/search` trả kết quả thật.
 
 ### M-06 · `chunking.py`, `embedding.py`, `vector_store.py` — `todo` · trình bày: Đức Anh

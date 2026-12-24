@@ -21,6 +21,7 @@ from app.modules.ingest.extract import Cancelled, ExtractError, extract
 from app.modules.ingest.ocr import OcrUnavailable
 from app.modules.library import storage
 from app.modules.library.models import DocumentVersion, PageText
+from app.modules.search import service as search
 
 logger = logging.getLogger(__name__)
 
@@ -60,12 +61,17 @@ def process_version(
     if path is None:
         return
 
+    # Xử lý lại bản mới nhất: đưa bản trước đó vào chỉ mục để tài liệu vẫn tìm được trong lúc chờ
+    search.refresh(sessions, should_stop)
+
     # Đọc tệp có thể mất nhiều phút, nên không giữ kết nối CSDL trong lúc này
     pages, error = [], None
     try:
         pages = extract(storage.full_path(path), version_id, should_stop)
         if not any(page.text for page in pages):
             error = "Không đọc được chữ nào trong tệp"
+        else:
+            search.add_version(version_id, pages)
     except Cancelled:
         return  # để nguyên 'processing', lần khởi động sau sẽ làm lại
     except (ExtractError, OcrUnavailable) as exc:
@@ -89,6 +95,7 @@ def process_version(
         except IntegrityError:
             db.rollback()  # tài liệu đã bị xoá trong lúc đang xử lý
             logger.info("Phiên bản %s không còn, bỏ qua kết quả", version_id)
+    search.refresh(sessions, should_stop)  # gỡ bản cũ khỏi chỉ mục
 
 
 def unfinished_versions(db: Session) -> list[int]:

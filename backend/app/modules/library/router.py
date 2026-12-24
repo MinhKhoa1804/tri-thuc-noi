@@ -128,6 +128,7 @@ def update_document(document_id: int, body: DocumentPatch, db: Db, user: Current
 @router.delete("/documents/{document_id}", status_code=204)
 def delete_document(document_id: int, db: Db, user: CurrentUser) -> None:
     service.delete_document(db, service.get_managed(db, user, document_id))
+    jobs.refresh_index()
 
 
 @router.post("/documents/{document_id}/versions", response_model=DocumentDetail, status_code=201)

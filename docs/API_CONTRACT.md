@@ -27,7 +27,8 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 { "role": "student", "class_id": null, "can_view": true, "can_download": false }
 // Class
 { "id": 1, "code": "KTLT-01", "name": "Lớp KTLT 01" }
-// SearchHit
+// SearchHit. snippet là văn bản thuần xen <mark>…</mark>, KHÔNG phải HTML an toàn (có thể chứa "<stdio.h>"):
+// giao diện tự tách theo <mark>, không dùng innerHTML
 { "version_id": 21, "document_title": "Giáo trình KTLT", "page_no": 37, "score": 7.82,
   "snippet": "... thuật toán <mark>sắp xếp nhanh</mark> chọn phần tử chốt ..." }
 // Answer
@@ -63,7 +64,7 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | GET | `/ingest/versions/{id}/status` | người tải lên, admin | → `{status,pages,ocr_pages,error}`; `error` là lý do khi `failed` |
 | GET | `/ingest/versions/{id}/pages/{page_no}` | mọi (có quyền xem) | → `{version_id,document_id,page_no,total_pages,text,from_ocr}`; `404` nếu chưa xử lý xong |
 | POST | `/ingest/versions/{id}/reprocess` | người tải lên, admin | → `202 {status:"pending"}`; đang xử lý thì `409` |
-| GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]` |
+| GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]`, chỉ trong tài liệu được xem; `q` tối đa 200 ký tự, trống thì trả `[]`; `k` từ 1 đến 50 |
 | POST | `/ask` | mọi | `{question,course_id?}` → `Answer` |
 | GET | `/qa-logs?course_id&flagged&page` | lecturer, admin | → `{items:QaLog[],total}` |
 | PATCH | `/qa-logs/{id}` | lecturer, admin | `{flagged_wrong,note?,corrected_answer?}` → `QaLog` |

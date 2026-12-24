@@ -1,4 +1,4 @@
-# Hợp đồng API (v0.3)
+# Hợp đồng API (v0.4)
 
 Mọi đường dẫn có tiền tố `/api`. Xác thực bằng header `Authorization: Bearer <token>` (trừ `/auth/login`, `/health`).
 Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng ISO 8601, giờ UTC có đuôi `Z`.
@@ -40,7 +40,7 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 // QaLog
 { "id": 5, "user_full_name": "Học viên 07", "course_id": 1, "question": "...", "answer": "...",
   "found": true, "citations": [/* Citation */], "flagged_wrong": false, "flag_note": null,
-  "corrected_answer": null, "created_at": "..." }
+  "corrected_answer": null, "latency_ms": 21500, "created_at": "2026-12-24T09:00:00Z" }
 ```
 
 ## Endpoint
@@ -65,9 +65,9 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | GET | `/ingest/versions/{id}/pages/{page_no}` | mọi (có quyền xem) | → `{version_id,document_id,page_no,total_pages,text,from_ocr}`; `404` nếu chưa xử lý xong |
 | POST | `/ingest/versions/{id}/reprocess` | người tải lên, admin | → `202 {status:"pending"}`; đang xử lý thì `409` |
 | GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]`, chỉ trong tài liệu được xem; `q` tối đa 200 ký tự, trống thì trả `[]`; `k` từ 1 đến 50 |
-| POST | `/ask` | mọi | `{question,course_id?}` → `Answer` |
-| GET | `/qa-logs?course_id&flagged&page` | lecturer, admin | → `{items:QaLog[],total}` |
-| PATCH | `/qa-logs/{id}` | lecturer, admin | `{flagged_wrong,note?,corrected_answer?}` → `QaLog` |
+| POST | `/ask` | mọi | `{question,course_id?}` → `Answer`; `question` từ 1 đến 500 ký tự. Có thể mất hàng chục giây. `[i]` trong `text` ứng với `citations[i-1]`; `text`, `quote` là văn bản thuần. `503` khi trợ lý bận hoặc chưa bật |
+| GET | `/qa-logs?course_id&flagged&page` | lecturer, admin | → `{items:QaLog[],total}`, 20 câu mỗi trang, mới nhất trước; giảng viên chỉ thấy câu mà mình xem được mọi nguồn đã dẫn |
+| PATCH | `/qa-logs/{id}` | lecturer, admin | `{flagged_wrong,note?,corrected_answer?}` → `QaLog`; trường không gửi thì giữ nguyên |
 | GET | `/stats/overview?days=30` | lecturer, admin | → `{visits_by_day:[{date,count}],documents,questions,unanswered_rate}` |
 | GET | `/stats/top-documents?days&limit` | lecturer, admin | → `[{document_id,title,views,downloads}]` |
 | GET | `/stats/top-topics?days&limit&course_id` | lecturer, admin | → `[{topic,count,sample_questions:[]}]` |

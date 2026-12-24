@@ -155,19 +155,6 @@ export default function StatsPage() {
               </option>
             ))}
           </select>
-
-          <select
-            aria-label="Lọc chủ đề theo học phần"
-            value={courseFilter}
-            onChange={(e) => setCourseFilter(e.target.value)}
-          >
-            <option value="">Tất cả học phần</option>
-            {courses.map((course) => (
-              <option key={course.id} value={course.id}>
-                {course.code} — {course.name}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -177,12 +164,12 @@ export default function StatsPage() {
         </div>
       )}
 
-      {loading ? (
+      {loading && !overview ? (
         <div className="card list-empty">
           <p className="muted">Đang tải số liệu thống kê...</p>
         </div>
       ) : error ? null : (
-        <>
+        <div className="stats-content" aria-busy={loading}>
           <section className="kpi-grid" aria-label="Tổng quan">
             <article className="card kpi-card">
               <span className="kpi-label muted">Tổng tài liệu</span>
@@ -302,19 +289,42 @@ export default function StatsPage() {
               <div className="section-header">
                 <h2>Top chủ đề được hỏi nhiều</h2>
               </div>
+              <div className="stats-controls">
+                <select
+                  aria-label="Lọc chủ đề theo học phần"
+                  value={courseFilter}
+                  onChange={(e) => setCourseFilter(e.target.value)}
+                >
+                  <option value="">Tất cả học phần</option>
+                  {courses.map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.code} — {course.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {topTopics.length === 0 ? (
                 <p className="muted list-empty">Chưa có dữ liệu chủ đề.</p>
               ) : (
                 <>
                   <div className="chart-box">
-                    <ResponsiveContainer width="100%" height={240}>
+                    <ResponsiveContainer width="100%" height={40 + topTopics.length * 34}>
                       <BarChart
                         data={topTopics}
-                        margin={{ top: 4, right: 16, left: -12, bottom: 4 }}
+                        layout="vertical"
+                        margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke={chartColors.border} />
                         <XAxis
+                          type="number"
+                          allowDecimals={false}
+                          stroke={chartColors.muted}
+                          fontSize={12}
+                        />
+                        <YAxis
+                          type="category"
                           dataKey="topic"
+                          width={120}
                           stroke={chartColors.navy}
                           fontSize={11}
                           interval={0}
@@ -324,17 +334,12 @@ export default function StatsPage() {
                               : value
                           }
                         />
-                        <YAxis
-                          allowDecimals={false}
-                          stroke={chartColors.muted}
-                          fontSize={12}
-                        />
                         <Tooltip />
                         <Bar
                           dataKey="count"
                           name="Số câu hỏi"
                           fill={chartColors.navy}
-                          radius={[4, 4, 0, 0]}
+                          radius={[0, 4, 4, 0]}
                         />
                       </BarChart>
                     </ResponsiveContainer>
@@ -364,7 +369,7 @@ export default function StatsPage() {
               )}
             </article>
           </section>
-        </>
+        </div>
       )}
     </div>
   );

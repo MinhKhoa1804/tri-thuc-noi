@@ -70,13 +70,17 @@ export default function ReviewPage() {
         page,
       });
       if (turn === latestFetch.current) {
-        setItems(Array.isArray(data?.items) ? data.items : []);
-        setTotal(typeof data?.total === "number" ? data.total : 0);
+        const nextItems = Array.isArray(data?.items) ? data.items : [];
+        const nextTotal = typeof data?.total === "number" ? data.total : 0;
+        setItems(nextItems);
+        setTotal(nextTotal);
+        // Trang cuối vừa hết câu (câu cuối bị lọc đi sau khi đánh dấu): lùi về trang còn dữ liệu.
+        const lastPage = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
+        if (nextItems.length === 0 && page > lastPage) setPage(lastPage);
       }
     } catch (err) {
       if (turn === latestFetch.current) {
-        setItems([]);
-        setTotal(0);
+        // Giữ danh sách đang hiện: gỡ đi sẽ làm mất bản nháp trong form đánh giá
         setError(err.message || "Không tải được nhật ký câu hỏi.");
       }
     } finally {
@@ -100,22 +104,30 @@ export default function ReviewPage() {
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  // Đổi bộ lọc hoặc trang: xoá danh sách cũ để màn hình không hiện kết quả của bộ lọc trước.
+  // Nút "Làm mới" thì giữ danh sách trong lúc tải, nhờ đó form đang nhập không bị gỡ.
+  function goToPage(nextPage) {
+    setItems([]);
+    setEditingId(null);
+    setPage(nextPage);
+  }
+
   function handleCourseChange(nextVal) {
     setCourseFilter(nextVal);
-    setPage(1);
+    goToPage(1);
     setNotice("");
   }
 
   function handleFlaggedChange(nextVal) {
     setFlaggedFilter(nextVal);
-    setPage(1);
+    goToPage(1);
     setNotice("");
   }
 
   function handleResetFilters() {
     setCourseFilter("");
     setFlaggedFilter("");
-    setPage(1);
+    goToPage(1);
     setNotice("");
   }
 
@@ -214,7 +226,7 @@ export default function ReviewPage() {
             onClick={loadLogs}
             disabled={loading}
           >
-            Làm mới
+            {loading ? "Đang tải..." : "Làm mới"}
           </button>
         </div>
       </section>
@@ -239,9 +251,9 @@ export default function ReviewPage() {
 
       <div className="review-layout">
         <section className="card list-card" aria-label="Danh sách nhật ký câu hỏi">
-          {loading ? (
+          {items.length === 0 && loading ? (
             <p className="muted list-empty">Đang tải nhật ký câu hỏi...</p>
-          ) : error ? null : items.length === 0 ? (
+          ) : items.length === 0 && error ? null : items.length === 0 ? (
             <p className="muted list-empty">
               Không có câu hỏi nào phù hợp với bộ lọc hiện tại.
             </p>
@@ -375,7 +387,7 @@ export default function ReviewPage() {
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    onClick={() => goToPage(Math.max(1, page - 1))}
                     disabled={page <= 1}
                   >
                     ← Trang trước
@@ -386,7 +398,7 @@ export default function ReviewPage() {
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    onClick={() => goToPage(Math.min(totalPages, page + 1))}
                     disabled={page >= totalPages}
                   >
                     Trang sau →

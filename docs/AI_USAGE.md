@@ -13,3 +13,4 @@
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-03: trang tìm kiếm (Antigravity viết; Claude Code review và sửa 4 lỗi nhỏ) | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-04: trang Hỏi trợ lý (Antigravity viết; Claude Code review và sửa 4 lỗi nhỏ) | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-05: script dữ liệu giả (Antigravity viết; Claude Code review và sửa 1 lỗi) | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Antigravity, Claude Code | Khoa | AG-06: trang Xem lại câu hỏi và Thống kê (Antigravity viết; Claude Code review và sửa 5 lỗi) | (Khoa điền sau khi đọc lại mã) |

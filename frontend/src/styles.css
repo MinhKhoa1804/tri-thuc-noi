@@ -1528,6 +1528,16 @@ mark {
   flex-wrap: wrap;
 }
 
+.stats-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stats-content[aria-busy="true"] {
+  opacity: 0.6;
+}
+
 .stats-controls {
   display: flex;
   gap: 10px;

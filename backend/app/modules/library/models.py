@@ -52,7 +52,10 @@ class Document(Base):
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    versions: Mapped[list["DocumentVersion"]] = relationship(back_populates="document")
+    versions: Mapped[list["DocumentVersion"]] = relationship(
+        back_populates="document", order_by="DocumentVersion.version_no.desc()"
+    )
+    access: Mapped[list["DocumentAccess"]] = relationship(order_by="DocumentAccess.id")
 
 
 class DocumentVersion(Base):

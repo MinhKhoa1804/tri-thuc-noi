@@ -1,58 +1,155 @@
-"""Quản lý học phần, chương, tài liệu, phiên bản, phân quyền. Phụ trách: Khoa."""
+"""API học phần, tài liệu, phiên bản và cấp quyền. Người trình bày: Khoa."""
 
-from fastapi import APIRouter, File, Form, UploadFile
+from __future__ import annotations
 
-from app.core.errors import not_implemented
+import re
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.contracts import Role
+from app.core.db import get_db
+from app.modules.analytics.service import log_access
+from app.modules.auth.deps import CurrentUser, require_role
+from app.modules.auth.models import ClassGroup
+from app.modules.library import service, storage
+from app.modules.library.models import Document
+from app.modules.library.schemas import (
+    AccessRule,
+    ClassOut,
+    CourseIn,
+    CourseOut,
+    DocumentDetail,
+    DocumentOut,
+    DocumentPatch,
+    Kind,
+    ShortText,
+)
 
 router = APIRouter(tags=["library"])
 
+Db = Annotated[Session, Depends(get_db)]
+admin_only = [Depends(require_role(Role.ADMIN))]
+staff_only = [Depends(require_role(Role.LECTURER))]
 
-@router.get("/courses")
-def list_courses():
+
+# ---------- Học phần, lớp ----------
+
+
+@router.get("/courses", response_model=list[CourseOut])
+def list_courses(db: Db, _: CurrentUser):
     """Danh sách học phần kèm chương."""
-    raise not_implemented("Khoa")
+    return service.list_courses(db)
 
 
-@router.post("/courses")
-def create_course():
-    raise not_implemented("Khoa")
+@router.post("/courses", response_model=CourseOut, status_code=201, dependencies=admin_only)
+def create_course(body: CourseIn, db: Db):
+    return service.save_course(db, body)
 
 
-@router.get("/documents")
-def list_documents(course_id: int | None = None, chapter_id: int | None = None, q: str | None = None):
-    """Chỉ trả tài liệu người dùng hiện tại được xem."""
-    raise not_implemented("Khoa")
+@router.put("/courses/{course_id}", response_model=CourseOut, dependencies=admin_only)
+def update_course(course_id: int, body: CourseIn, db: Db):
+    """Gửi đầy đủ danh sách chương; chương cũ không có trong danh sách sẽ bị xoá."""
+    return service.save_course(db, body, course_id)
 
 
-@router.post("/documents")
-def create_document(
-    course_id: int = Form(...),
-    title: str = Form(...),
-    author: str = Form(...),
-    kind: str = Form(...),
-    license_note: str = Form(...),
-    chapter_id: int | None = Form(None),
-    file: UploadFile = File(...),
+@router.delete("/courses/{course_id}", status_code=204, dependencies=admin_only)
+def delete_course(course_id: int, db: Db) -> None:
+    service.delete_course(db, course_id)
+
+
+@router.get("/classes", response_model=list[ClassOut], dependencies=staff_only)
+def list_classes(db: Db):
+    """Danh sách lớp, để giảng viên chọn khi cấp quyền."""
+    return db.scalars(select(ClassGroup).order_by(ClassGroup.code)).all()
+
+
+# ---------- Tài liệu ----------
+
+
+@router.get("/documents", response_model=list[DocumentOut])
+def list_documents(
+    db: Db,
+    user: CurrentUser,
+    course_id: int | None = None,
+    chapter_id: int | None = None,
+    q: str | None = None,
 ):
-    """Tạo tài liệu + phiên bản 1, lưu tệp rồi giao cho ingest xử lý nền."""
-    raise not_implemented("Khoa")
+    """Chỉ trả tài liệu người dùng hiện tại được xem."""
+    return service.list_documents(db, user, course_id, chapter_id, q)
 
 
-@router.get("/documents/{document_id}")
-def get_document(document_id: int):
-    raise not_implemented("Khoa")
+@router.post("/documents", response_model=DocumentDetail, status_code=201, dependencies=staff_only)
+def create_document(
+    db: Db,
+    user: CurrentUser,
+    course_id: Annotated[int, Form()],
+    title: Annotated[ShortText, Form()],
+    author: Annotated[ShortText, Form()],
+    kind: Annotated[Kind, Form()],
+    license_note: Annotated[ShortText, Form()],
+    file: Annotated[UploadFile, File()],
+    chapter_id: Annotated[int | None, Form()] = None,
+):
+    """Tạo tài liệu kèm phiên bản 1. Lúc mới tạo chỉ người tải lên và quản trị viên thấy."""
+    service.check_placement(db, course_id, chapter_id)
+    document = Document(
+        course_id=course_id,
+        chapter_id=chapter_id,
+        title=title,
+        author=author,
+        kind=kind,
+        license_note=license_note,
+        created_by=user.id,
+    )
+    service.add_version(db, user, document, file.file, file.filename)
+    return service.detail(db, user, document)
 
 
-@router.post("/documents/{document_id}/versions")
-def upload_new_version(document_id: int, file: UploadFile = File(...)):
-    raise not_implemented("Khoa")
+@router.get("/documents/{document_id}", response_model=DocumentDetail)
+def get_document(document_id: int, db: Db, user: CurrentUser):
+    document = service.get_visible(db, user, document_id)
+    log_access(db, user, "view", document_id)
+    return service.detail(db, user, document)
 
 
-@router.get("/documents/{document_id}/download")
-def download(document_id: int, version_no: int | None = None):
-    raise not_implemented("Khoa")
+@router.patch("/documents/{document_id}", response_model=DocumentDetail)
+def update_document(document_id: int, body: DocumentPatch, db: Db, user: CurrentUser):
+    document = service.get_managed(db, user, document_id)
+    service.update_document(db, document, body.model_dump(exclude_unset=True))
+    return service.detail(db, user, document)
 
 
-@router.put("/documents/{document_id}/access")
-def set_access(document_id: int):
-    raise not_implemented("Khoa")
+@router.delete("/documents/{document_id}", status_code=204)
+def delete_document(document_id: int, db: Db, user: CurrentUser) -> None:
+    service.delete_document(db, service.get_managed(db, user, document_id))
+
+
+@router.post("/documents/{document_id}/versions", response_model=DocumentDetail, status_code=201)
+def upload_new_version(
+    document_id: int, db: Db, user: CurrentUser, file: Annotated[UploadFile, File()]
+):
+    document = service.get_managed(db, user, document_id)
+    service.add_version(db, user, document, file.file, file.filename)
+    return service.detail(db, user, document)
+
+
+@router.get("/documents/{document_id}/download", response_class=FileResponse)
+def download(document_id: int, db: Db, user: CurrentUser, version_no: int | None = None):
+    document = service.get_visible(db, user, document_id)
+    version = service.version_for_download(db, user, document, version_no)
+    path = storage.full_path(version.file_path)
+    if not path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Tệp không còn trên máy chủ")
+    log_access(db, user, "download", document_id)
+    # Bỏ các ký tự Windows không cho phép trong tên tệp
+    safe_title = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "_", document.title)
+    return FileResponse(path, filename=f"{safe_title}_v{version.version_no}.{version.file_type}")
+
+
+@router.put("/documents/{document_id}/access", status_code=204)
+def set_access(document_id: int, rules: list[AccessRule], db: Db, user: CurrentUser) -> None:
+    service.set_access(db, service.get_managed(db, user, document_id), rules)

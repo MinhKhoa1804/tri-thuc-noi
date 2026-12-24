@@ -19,8 +19,8 @@ Cột cuối là người sẽ trình bày mô-đun khi bảo vệ.
 ### M-01 · Đăng nhập JWT + phân quyền — `review` · trình bày: Khoa
 `auth/`: băm mật khẩu, `/auth/login`, `/auth/me`, dependency `current_user`, `require_role()`.
 
-### M-02 · CRUD học phần/chương/tài liệu, tải lên, phiên bản, quyền xem/tải — `todo` · trình bày: Khoa
-Kèm hàm `allowed_version_ids(user) -> set[int]` cho search và rag dùng.
+### M-02 · CRUD học phần/chương/tài liệu, tải lên, phiên bản, quyền xem/tải — `review` · trình bày: Khoa
+Kèm hàm `library.permissions.allowed_version_ids(db, user) -> set[int]` cho search và rag dùng.
 
 ### M-03 · `vn_text.py` (normalize, remove_accents, tokenize) — `review` · trình bày: Hải
 Xong khi `pytest tests/test_vn_text.py` xanh. **Làm đầu tiên — search và rag phụ thuộc.**

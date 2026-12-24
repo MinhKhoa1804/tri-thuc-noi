@@ -1,6 +1,7 @@
 """Cấu hình chung cho test: CSDL SQLite trong bộ nhớ, không đụng tới dữ liệu thật."""
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 # Cho phép `import app...` khi chạy pytest từ thư mục backend/
@@ -17,6 +18,7 @@ from app.core.init_db import create_tables
 from app.core.security import hash_password
 from app.main import app
 from app.modules.auth.models import ClassGroup, User
+from app.modules.library import storage
 
 PASSWORD = "mat-khau-test"
 
@@ -49,8 +51,11 @@ def users(db):
 
 
 @pytest.fixture
-def client(db):
-    """Client gọi API, dùng CSDL test. Không chạy lifespan nên không tạo CSDL thật."""
+def client(db, tmp_path, monkeypatch):
+    """Client gọi API, dùng CSDL và thư mục tệp tạm. Không chạy lifespan nên không tạo CSDL thật."""
+    monkeypatch.setattr(
+        storage, "settings", replace(storage.settings, storage_dir=tmp_path, max_upload_mb=1)
+    )
     app.dependency_overrides[get_db] = lambda: db
     yield TestClient(app)
     app.dependency_overrides.clear()

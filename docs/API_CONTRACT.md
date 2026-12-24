@@ -1,7 +1,8 @@
-# Hợp đồng API (v0.1)
+# Hợp đồng API (v0.2)
 
 Mọi đường dẫn có tiền tố `/api`. Xác thực bằng header `Authorization: Bearer <token>` (trừ `/auth/login`, `/health`).
-Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng ISO 8601.
+Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng ISO 8601, giờ UTC có đuôi `Z`.
+Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có hoặc không được xem · 409 xung đột (trùng mã, đang được dùng) · 413 tệp quá lớn (mặc định 50 MB) · 415 sai định dạng tệp · 422 dữ liệu không hợp lệ.
 
 ## Kiểu dữ liệu
 ```jsonc
@@ -15,8 +16,17 @@ Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng I
   "kind": "giao_trinh",            // giao_trinh | bai_giang | slide | de_cuong
   "license_note": "Tài liệu nội bộ, được phép sử dụng",
   "current_version": { "id": 21, "version_no": 2, "file_type": "pdf",
-                       "status": "ready", "uploaded_at": "2026-12-24T09:00:00" },
-  "can_download": true }
+                       "status": "ready", "uploaded_at": "2026-12-24T09:00:00Z" },
+                       // status: pending | processing | ready | failed
+  "can_download": true,
+  "can_manage": true }             // được sửa, xoá, thêm phiên bản, cấp quyền
+// DocumentDetail = Document +
+{ "versions": [/* như current_version, mới nhất trước */],
+  "access": [/* AccessRule */] }   // null nếu can_manage = false
+// AccessRule: đúng một trong hai role ("lecturer" | "student") hoặc class_id
+{ "role": "student", "class_id": null, "can_view": true, "can_download": false }
+// Class
+{ "id": 1, "code": "KTLT-01", "name": "Lớp KTLT 01" }
 // SearchHit
 { "version_id": 21, "document_title": "Giáo trình KTLT", "page_no": 37, "score": 7.82,
   "snippet": "... thuật toán <mark>sắp xếp nhanh</mark> chọn phần tử chốt ..." }
@@ -39,12 +49,17 @@ Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng I
 | GET | `/auth/me` | mọi | → `User` |
 | GET | `/courses` | mọi | → `Course[]` |
 | POST | `/courses` | admin | `{code,name,chapters:[{order,title}]}` → `Course` |
+| PUT | `/courses/{id}` | admin | `{code,name,chapters:[{id?,order,title}]}` (danh sách chương đầy đủ) → `Course` |
+| DELETE | `/courses/{id}` | admin | → `204`; còn tài liệu thì `409` |
+| GET | `/classes` | lecturer, admin | → `Class[]` (để chọn khi cấp quyền) |
 | GET | `/documents?course_id&chapter_id&q` | mọi | → `Document[]` (chỉ tài liệu được xem) |
-| POST | `/documents` (multipart) | lecturer, admin | `course_id,title,author,kind,license_note,chapter_id?,file` → `Document` |
-| GET | `/documents/{id}` | mọi (có quyền) | → `Document` + `versions[]` |
-| POST | `/documents/{id}/versions` (multipart) | lecturer, admin | `file` → `Document` |
+| POST | `/documents` (multipart) | lecturer, admin | `course_id,title,author,kind,license_note,chapter_id?,file` → `DocumentDetail`. Mới tạo chỉ người tải lên và admin thấy, cần cấp quyền để học viên xem |
+| GET | `/documents/{id}` | mọi (có quyền) | → `DocumentDetail` |
+| PATCH | `/documents/{id}` | người tải lên, admin | trường cần sửa: `{title?,author?,kind?,license_note?,course_id?,chapter_id?}` → `DocumentDetail` |
+| DELETE | `/documents/{id}` | người tải lên, admin | → `204` |
+| POST | `/documents/{id}/versions` (multipart) | người tải lên, admin | `file` → `DocumentDetail` |
 | GET | `/documents/{id}/download?version_no` | có `can_download` | → tệp |
-| PUT | `/documents/{id}/access` | lecturer, admin | `[{role?,class_id?,can_view,can_download}]` → `204` |
+| PUT | `/documents/{id}/access` | người tải lên, admin | `AccessRule[]` (thay toàn bộ) → `204` |
 | GET | `/ingest/versions/{id}/status` | lecturer, admin | → `{status,pages,ocr_pages,error}` |
 | GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]` |
 | POST | `/ask` | mọi | `{question,course_id?}` → `Answer` |

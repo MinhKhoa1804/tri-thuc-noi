@@ -124,10 +124,13 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   3. Ô nhập bị `disabled` trong lúc chờ nên mất con trỏ: dùng `readOnly`.
   4. `m[2][1]` bị hiểu thành nguồn `[1]`.
 
-### AG-05 · Script dữ liệu giả — `todo`
+### AG-05 · Script dữ liệu giả — `review`
 - **Được sửa:** `backend/scripts/seed.py`, `backend/data/seed/**`
 - **Làm:** tạo bảng (`Base.metadata.create_all`) và chèn người dùng giả (1 admin, 3 giảng viên, 20 học viên, mật khẩu ghi trong `backend/data/seed/README.md`), 3 lớp, 3 học phần kèm chương. Chạy lại không bị nhân đôi.
 - **Kiểm tra:** `python scripts/seed.py` chạy 2 lần liên tiếp không lỗi.
+- **Ghi chú bàn giao:**
+  - Đã viết `backend/scripts/seed.py` tái sử dụng trực tiếp `create_tables`, `SessionLocal`, `engine`, `hash_password` và `Role`; tạo idempotent 24 người dùng giả (`1 admin`, `3 lecturer`, `20 student`), 3 lớp (`KTLT-01`, `CTDL-01`, `CSDL-01`), 3 học phần (`KTLT`, `CTDL`, `CSDL`) kèm 10 chương và gắn thành viên lớp không trùng lặp. Mật khẩu dev ghi tại `backend/data/seed/README.md`.
+  - Đã chạy `D:\Tri_thuc_noi\backend\.venv\Scripts\python.exe scripts\seed.py` 2 lần liên tiếp trong `D:\Tri_thuc_noi_ag\backend`: cả 2 lần đều báo `24 người dùng, 3 lớp học, 3 học phần, 10 chương`, kiểm tra lại `class_members = 26` và `verify_password` xanh cho cả 3 vai trò. Không cài thư viện mới, không commit `app.db`; nhánh `ag/AG-05`, chưa merge vào `main`.
 
 ### AG-06 · Trang Xem lại câu hỏi (giảng viên) + Thống kê — `todo`
 - **Được sửa:** `frontend/src/pages/Review*.jsx`, `frontend/src/pages/Stats*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-06), `frontend/package.json`, `frontend/package-lock.json`

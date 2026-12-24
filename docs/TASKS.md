@@ -36,6 +36,9 @@ Giải thích: `docs/giai_thich/rag_truy_hoi.md`. Máy mới phải chạy `scri
 ### M-07 · `llm.py` (Ollama), `pipeline.py`, `/api/ask`, lưu QaLog — `review` · trình bày: Đức Anh
 Đã xong, chờ Khoa đọc lại mã. Trợ lý trả JSON gồm nguồn và câu trả lời, rồi tự kiểm tra lại đoạn đã dẫn. Đo thử trên 22 câu mới: dẫn đúng trang 10/12, từ chối đúng 9/10, trung vị 22 giây mỗi câu. Giải thích và hạn chế: `docs/giai_thich/rag_tra_loi.md`.
 
+### M-08 · `analytics/`: ba API `/stats/*`, gom câu hỏi thành chủ đề — `review` · trình bày: Khoa
+Đã xong, chờ Khoa đọc lại mã. Đã thử với trang Thống kê thật (AG-06). Giải thích, số đo và hạn chế: `docs/giai_thich/analytics.md`.
+
 ---
 
 ## Việc của thành viên không cần môi trường lập trình

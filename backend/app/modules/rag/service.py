@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import asdict
+from datetime import datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -96,6 +97,19 @@ def list_logs(
         .order_by(QaLog.id.desc())
     )
     return [(log, name) for log, name in rows], len(ids)
+
+
+def reviewable_questions(db: Session, user: User, since: datetime, course_id: int | None) -> list[str]:
+    """Câu hỏi từ thời điểm `since`, mới nhất trước, cùng quy tắc quyền như list_logs (cho thống kê)."""
+    query = (
+        select(QaLog.question, QaLog.citations)
+        .where(QaLog.created_at >= since)
+        .order_by(QaLog.id.desc())
+    )
+    if course_id is not None:
+        query = query.where(QaLog.course_id == course_id)
+    visible = _visible_versions(db, user)
+    return [question for question, citations in db.execute(query) if _can_review(user, citations, visible)]
 
 
 def flag(db: Session, user: User, log_id: int, changes: dict) -> tuple[QaLog, str]:

@@ -68,6 +68,6 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | POST | `/ask` | mọi | `{question,course_id?}` → `Answer`; `question` từ 1 đến 500 ký tự. Có thể mất hàng chục giây. `[i]` trong `text` ứng với `citations[i-1]`; `text`, `quote` là văn bản thuần. `503` khi trợ lý bận hoặc chưa bật |
 | GET | `/qa-logs?course_id&flagged&page` | lecturer, admin | → `{items:QaLog[],total}`, 20 câu mỗi trang, mới nhất trước; giảng viên chỉ thấy câu mà mình xem được mọi nguồn đã dẫn |
 | PATCH | `/qa-logs/{id}` | lecturer, admin | `{flagged_wrong,note?,corrected_answer?}` → `QaLog`; trường không gửi thì giữ nguyên |
-| GET | `/stats/overview?days=30` | lecturer, admin | → `{visits_by_day:[{date,count}],documents,questions,unanswered_rate}` |
-| GET | `/stats/top-documents?days&limit` | lecturer, admin | → `[{document_id,title,views,downloads}]` |
-| GET | `/stats/top-topics?days&limit&course_id` | lecturer, admin | → `[{topic,count,sample_questions:[]}]` |
+| GET | `/stats/overview?days=30` | lecturer, admin | → `{visits_by_day:[{date,count}],documents,questions,unanswered_rate}`. `days` từ 1 đến 365, tính cả hôm nay, theo ngày Việt Nam; ngày trống có `count` 0. Tính trên toàn thư viện. `unanswered_rate` từ 0 đến 1, `null` khi chưa có câu hỏi |
+| GET | `/stats/top-documents?days&limit` | lecturer, admin | → `[{document_id,title,views,downloads}]`, chỉ tài liệu người gọi được xem; `limit` từ 1 đến 50 |
+| GET | `/stats/top-topics?days&limit&course_id` | lecturer, admin | → `[{topic,count,sample_questions:[]}]`, gom từ những câu người gọi được xem (như `/qa-logs`), chủ đề có từ 2 câu hỏi, tối đa 3 câu mẫu khác nhau |

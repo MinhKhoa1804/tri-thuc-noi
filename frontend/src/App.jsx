@@ -6,7 +6,9 @@ import Layout from "./components/Layout.jsx";
 import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
 import LibraryPage from "./pages/LibraryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import ReviewPage from "./pages/ReviewPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
+import StatsPage from "./pages/StatsPage.jsx";
 
 function Placeholder({ title, description, taskCode }) {
   return (
@@ -41,11 +43,7 @@ export default function App() {
             path="/review"
             element={
               <ProtectedRoute roles={["lecturer", "admin"]}>
-                <Placeholder
-                  title="Giảng viên xem lại câu hỏi"
-                  taskCode="AG-06"
-                  description="Bảng nhật ký QaLog, bộ lọc và chức năng đánh dấu/chỉnh sửa câu trả lời sẽ được xây dựng ở AG-06."
-                />
+                <ReviewPage />
               </ProtectedRoute>
             }
           />
@@ -53,11 +51,7 @@ export default function App() {
             path="/stats"
             element={
               <ProtectedRoute roles={["lecturer", "admin"]}>
-                <Placeholder
-                  title="Thống kê"
-                  taskCode="AG-06"
-                  description="Biểu đồ lượt truy cập, top tài liệu và top chủ đề sẽ được xây dựng ở AG-06."
-                />
+                <StatsPage />
               </ProtectedRoute>
             }
           />

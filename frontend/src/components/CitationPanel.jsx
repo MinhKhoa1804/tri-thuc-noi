@@ -67,7 +67,10 @@ export default function CitationPanel({
           </blockquote>
 
           <div className="citation-actions">
+            {/* Mở thẻ mới: rời trang sẽ làm mất hội thoại hoặc đánh giá đang viết dở */}
             <Link
+              target="_blank"
+              rel="noreferrer"
               to={`/read/${activeCitation.version_id}/${activeCitation.page_no}`}
               className="btn btn-primary btn-sm"
             >

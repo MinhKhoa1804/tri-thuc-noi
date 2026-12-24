@@ -42,18 +42,6 @@ export default function ReaderPage() {
       setPage(data);
       setJumpInput(String(data.page_no));
 
-      if (!isSameVersion && data.document_id) {
-        api
-          .getDocument(data.document_id)
-          .then((doc) => {
-            if (turn === latestFetch.current) {
-              setDocTitle(doc?.title || "");
-            }
-          })
-          .catch(() => {
-            // Không chặn việc đọc trang nếu lỗi phụ khi lấy tiêu đề tài liệu.
-          });
-      }
     } catch (err) {
       if (turn !== latestFetch.current) return;
       setError(err.message || "Không thể tải nội dung trang tài liệu.");
@@ -71,6 +59,24 @@ export default function ReaderPage() {
   useEffect(() => {
     loadPage(versionId, pageNo);
   }, [versionId, pageNo, loadPage]);
+
+  // Lấy tên theo tài liệu, tách khỏi việc tải trang: lật trang nhanh không làm mất tên.
+  const documentId = page?.document_id;
+  useEffect(() => {
+    if (!documentId) return undefined;
+    let active = true;
+    api
+      .getDocument(documentId)
+      .then((doc) => {
+        if (active) setDocTitle(doc?.title || "");
+      })
+      .catch(() => {
+        // Không chặn việc đọc trang nếu lỗi phụ khi lấy tiêu đề tài liệu.
+      });
+    return () => {
+      active = false;
+    };
+  }, [documentId]);
 
   useEffect(() => {
     setJumpInput(String(pageNo || 1));
@@ -210,7 +216,11 @@ export default function ReaderPage() {
             className={`card reader-content-card ${loading ? "reader-loading" : ""}`}
             aria-busy={loading}
           >
-            <div className="reader-text">{page.text}</div>
+            {page.text.trim() ? (
+              <div className="reader-text">{page.text}</div>
+            ) : (
+              <p className="muted">Trang này không có chữ (trang trắng hoặc chỉ có hình).</p>
+            )}
           </article>
         </>
       )}

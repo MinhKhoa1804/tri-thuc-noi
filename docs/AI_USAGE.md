@@ -15,3 +15,4 @@
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-05: script dữ liệu giả (Antigravity viết; Claude Code review và sửa 1 lỗi) | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Antigravity, Claude Code | Khoa | AG-06: trang Xem lại câu hỏi và Thống kê (Antigravity viết; Claude Code review và sửa 5 lỗi) | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-24 | Claude Code | Khoa | Viết `llm.py`, `pipeline.py`, `service.py`, API hỏi đáp và nhật ký, prompt, test, tài liệu giải thích; đo thử với `qwen2.5:3b` | (Khoa điền sau khi đọc lại mã) |
+| 2026-12-24 | Antigravity, Claude Code | Khoa | AG-07: trang đọc nội dung và trạng thái xử lý (Antigravity viết; Claude Code review và sửa 3 lỗi) | (Khoa điền sau khi đọc lại mã) |

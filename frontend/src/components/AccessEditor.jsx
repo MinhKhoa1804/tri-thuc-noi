@@ -12,6 +12,8 @@ function ruleKey(rule) {
 }
 
 export default function AccessEditor({ documentId, initialAccess, classes, onSaved }) {
+  // Chỉ lấy initialAccess lúc mở trang. Không đồng bộ lại khi tài liệu được sửa hoặc thêm
+  // phiên bản, nếu không các quy tắc đang nhập mà chưa lưu sẽ bị mất.
   const [rules, setRules] = useState(() =>
     (initialAccess || []).map((r) => ({ ...r }))
   );
@@ -23,10 +25,6 @@ export default function AccessEditor({ documentId, initialAccess, classes, onSav
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  useEffect(() => {
-    setRules((initialAccess || []).map((r) => ({ ...r })));
-  }, [documentId, initialAccess]);
 
   useEffect(() => {
     if (!targetClassId && classes?.length > 0) {

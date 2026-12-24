@@ -1,5 +1,5 @@
 // Trang Thư viện học liệu: cây học phần -> chương, bộ lọc, danh sách tài liệu, tải lên.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import * as api from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
@@ -60,7 +60,11 @@ export default function LibraryPage() {
     };
   }, []);
 
+  // Đánh số lượt gọi: bấm nhanh nhiều học phần thì chỉ nhận câu trả lời của lượt cuối.
+  const latestFetch = useRef(0);
+
   const fetchDocuments = useCallback(async () => {
+    const turn = ++latestFetch.current;
     setLoadingDocs(true);
     setError("");
     try {
@@ -69,11 +73,13 @@ export default function LibraryPage() {
         chapter_id: selectedChapterId || undefined,
         q: appliedQuery || undefined,
       });
-      setDocuments(list);
+      if (turn === latestFetch.current) setDocuments(list);
     } catch (err) {
-      setError(err.message || "Không tải được danh sách tài liệu.");
+      if (turn === latestFetch.current) {
+        setError(err.message || "Không tải được danh sách tài liệu.");
+      }
     } finally {
-      setLoadingDocs(false);
+      if (turn === latestFetch.current) setLoadingDocs(false);
     }
   }, [selectedCourseId, selectedChapterId, appliedQuery]);
 

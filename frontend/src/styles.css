@@ -380,6 +380,13 @@ mark {
   font-size: 0.9rem;
 }
 
+/* Luôn nhìn thấy kết quả thao tác, kể cả khi nút bấm nằm cuối trang */
+.alert-sticky {
+  position: sticky;
+  top: 74px;
+  z-index: 10;
+}
+
 .alert-error {
   background: var(--error-bg);
   border: 1px solid var(--error-border);

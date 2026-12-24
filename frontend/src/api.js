@@ -569,7 +569,8 @@ export async function downloadDocument(id, versionNo) {
       throw createError("Không tìm thấy phiên bản tài liệu yêu cầu.", 404);
     }
     const safeTitle = doc.title.replace(/[\\/:*?"<>|]+/g, "_");
-    const filename = `${safeTitle}-v${version.version_no}.${version.file_type}`;
+    // Tệp giả chỉ là văn bản, nên đặt đuôi .txt để mở được
+    const filename = `${safeTitle}_v${version.version_no} (dữ liệu giả).txt`;
     const content = `Nội dung giả lập của tài liệu "${doc.title}" (phiên bản ${version.version_no}).\nTác giả: ${doc.author}\nCăn cứ sử dụng: ${doc.license_note}\n`;
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     triggerBrowserDownload(blob, filename);

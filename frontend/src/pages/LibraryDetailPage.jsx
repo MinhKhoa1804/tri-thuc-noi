@@ -205,7 +205,7 @@ export default function LibraryDetailPage() {
         </Link>
       </div>
 
-      {(justUploaded || isPrivate) && doc.can_manage && (
+      {isPrivate && (
         <div className="alert alert-info" role="status">
           {justUploaded ? (
             <>
@@ -224,12 +224,12 @@ export default function LibraryDetailPage() {
       )}
 
       {actionError && (
-        <div className="alert alert-error" role="alert">
+        <div className="alert alert-error alert-sticky" role="alert">
           {actionError}
         </div>
       )}
       {actionNotice && (
-        <div className="alert alert-success" role="status">
+        <div className="alert alert-success alert-sticky" role="status">
           {actionNotice}
         </div>
       )}
@@ -514,6 +514,7 @@ export default function LibraryDetailPage() {
             <h2>Phân quyền truy cập</h2>
           </div>
           <AccessEditor
+            key={doc.id}
             documentId={doc.id}
             initialAccess={doc.access}
             classes={classes}

@@ -71,7 +71,7 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - (3) `ProtectedRoute` lưu đầy đủ `location.pathname + location.search + location.hash` vào `state.from`.
   - (4) Đã nâng `react-router-dom@^7.18.8`, `vite@^8.4.5`, `@vitejs/plugin-react@^6.4.0` (giữ React `^18.3.1`); `npm.cmd run build` xanh (484ms), `npm.cmd audit` báo **0 lỗ hổng**, đã kiểm tra nhánh mock và nhánh fetch thật cho các ca 401/500/mạng và route `/search?q=quicksort`.
 
-### AG-02 · Trang Thư viện học liệu — `review`
+### AG-02 · Trang Thư viện học liệu — `done`
 - **Được sửa:** `frontend/src/pages/Library*.jsx`, `frontend/src/components/**`, `frontend/src/mocks/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-02 và thêm route chi tiết), `frontend/src/api.js` (chỉ thêm hàm theo contract v0.2: `getDocument`, `updateDocument`, `deleteDocument`, `uploadVersion`, `downloadDocument`, `setAccess`, `listClasses`; cập nhật nhánh mock tương ứng)
 - **Làm:** cây học phần → chương bên trái; danh sách tài liệu (tiêu đề, tác giả, loại, phiên bản, trạng thái xử lý); lọc; trang chi tiết có lịch sử phiên bản, nút tải; form tải lên (giảng viên) gồm tệp PDF/DOCX/PPTX, học phần, chương, tác giả, loại, căn cứ được phép sử dụng.
   - **Đọc lại `docs/API_CONTRACT.md` (đã lên v0.2)**, đặc biệt `DocumentDetail`, `AccessRule`, `Class` và danh sách mã lỗi.
@@ -84,6 +84,12 @@ Làm trên Google Docs/Sheets hoặc sửa trực tiếp trên GitHub web, gửi
   - Đã cập nhật mock v0.2 (`classes.js`, `documents.js` UTC `Z`, `versions[]`, `access[]`, `owner_id`) và bổ sung đủ 7 hàm v0.2 trong `api.js` (`listClasses`, `getDocument`, `updateDocument`, `deleteDocument`, `uploadVersion`, `downloadDocument` dùng `fetch` + `Authorization` + bóc `filename*=utf-8''...`, `setAccess`), tính quyền `can_download`/`can_manage` động theo cả 3 vai trò.
   - Đã dựng `LibraryPage.jsx` (cây học phần → chương, lọc từ khoá/loại/trạng thái, tải lên), `LibraryDetailPage.jsx` (lịch sử phiên bản, tải từng bản, sửa/xoá có xác nhận tên tài liệu, tải phiên bản mới, nhắc cấp quyền khi tài liệu riêng tư) và các component `DocumentMeta.jsx`, `AccessEditor.jsx` (bỏ "xem" tự bỏ "tải"), `LibraryUploadModal.jsx`; thay Placeholder AG-02 và thêm route `/documents/:id` trong `App.jsx`, không có mã màu cứng trong JSX.
   - Kiểm tra: `npm.cmd run build` xanh (270ms), `npm.cmd audit` báo 0 lỗ hổng, dev server HTTP 200 cho cả 7 route, kiểm thử Node ESM cho cả 3 vai trò (`hv01`, `gv01`, `admin`), mã lỗi 403/404/413/415/422 và bóc `Content-Disposition` UTF-8 đều xanh; nhánh `ag/AG-02`, chưa merge vào `main`.
+- **Kết quả review** (Claude Code, 2026-12-24, chạy với mock và backend thật): đạt, đã gộp. Claude Code sửa luôn các lỗi nhỏ, Antigravity lưu ý cho các trang sau:
+  1. Bấm nhanh nhiều học phần thì câu trả lời cũ về sau đè lên kết quả mới. Mọi trang gọi API theo lựa chọn của người dùng phải bỏ qua câu trả lời không còn mới nhất (xem `latestFetch` trong `LibraryPage.jsx`).
+  2. Quy tắc phân quyền chưa lưu bị mất khi sửa thông tin hoặc thêm phiên bản. Không đồng bộ lại form từ props khi người dùng đang nhập.
+  3. Thông báo "riêng tư" vẫn hiện sau khi đã cấp quyền.
+  4. Thông báo kết quả nằm đầu trang trong khi nút ở cuối trang: dùng lớp `alert-sticky`.
+  5. Tệp tải về ở chế độ mock có đuôi `.pdf` nhưng là văn bản nên không mở được: đổi sang `.txt`.
 
 ### AG-03 · Trang Tìm kiếm — `todo`
 - **Được sửa:** `frontend/src/pages/Search*.jsx`, `frontend/src/components/**`, `frontend/src/styles.css`, `frontend/src/App.jsx` (chỉ thay Placeholder AG-03)

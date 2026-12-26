@@ -1,6 +1,6 @@
 # Trợ lý trả lời câu hỏi có dẫn nguồn
 
-Người trình bày: Nguyễn Đức Anh. Mã: `backend/app/modules/rag/` (`pipeline.py`, `llm.py`, `service.py`, `router.py`). Đọc [rag_truy_hoi.md](rag_truy_hoi.md) trước.
+Người trình bày: Nguyễn Đức Anh. Mã: `backend/app/modules/rag/` (`pipeline.py`, `llm.py`, `service.py`, `router.py`, `conversations.py`, `suggest.py`). Đọc [rag_truy_hoi.md](rag_truy_hoi.md) trước.
 
 ## 1. Ý tưởng
 
@@ -60,13 +60,33 @@ Trước đây chốt 4 luôn hỏi LLM. Đo trên 24 cặp câu hỏi – đo�
 - Tài liệu đã xoá: chỉ quản trị viên còn xem được nhật ký trích từ tài liệu đó.
 - Xoá học phần không làm mất nhật ký.
 
-## 6. Khi nhiều người hỏi cùng lúc
+## 6. Hiện câu trả lời dần dần
+
+Mô hình viết từng chữ, nên có thể cho người hỏi đọc trước khi nó viết xong. Khó ở chỗ các chốt chặn có thể bỏ câu trả lời: hiện ngay mọi chữ thì có lúc phải rút lại thứ đã hiện. Vì vậy chỉ hiện **từng câu đã qua kiểm tra**:
+
+1. Trường `nguon` đứng trước `tra_loi`, nên khi bắt đầu có chữ thì đã biết mô hình dùng đoạn nào.
+2. Tính độ phủ (chốt 4) ngay lúc đó. Không đạt thì chưa hiện gì, chờ LLM kiểm tra ở cuối.
+3. Mỗi khi viết xong một câu, lọc căn cứ (chốt 3) rồi mới gửi đi.
+
+Phần đã hiện luôn là phần đầu của câu trả lời cuối cùng. JSON đang viết dở được đọc bằng cách thử đóng nốt dấu nháy và dấu ngoặc (`llm.parse_partial`).
+
+Việc trả lời chạy ở luồng riêng của máy chủ. Người hỏi đóng trang giữa chừng thì câu trả lời vẫn được viết xong và lưu lại.
+
+## 7. Lịch sử trò chuyện và câu hỏi gợi ý
+
+- Nội dung chỉ lưu ở `qa_logs`. Bảng `conversations` và `conversation_turns` chỉ ghi lượt nào thuộc cuộc trò chuyện nào. Xoá cuộc trò chuyện không làm mất nhật ký của giảng viên.
+- Mỗi người chỉ thấy lịch sử của mình, quản trị viên cũng không mở được lịch sử của người khác (nhưng vẫn thấy câu hỏi trong trang xem lại).
+- Quyền được kiểm tra lại mỗi lần mở: tài liệu bị rút quyền sau khi hỏi thì câu trả lời cũ bị ẩn.
+- Trợ lý **không nhớ** câu trước: mỗi câu hỏi được trả lời riêng. "Còn nó thì sao?" sẽ không hiểu.
+- Gợi ý là "X là gì?", với X là tên tài liệu mà chính tài liệu có câu "X ... là ...", hoặc thẻ ghi nhớ đã công bố. Không dùng câu hỏi của người khác vì đó là dữ liệu riêng.
+
+## 8. Khi nhiều người hỏi cùng lúc
 
 - Mỗi câu hỏi giữ một luồng của máy chủ tới khi LLM viết xong. Tối đa 4 câu cùng lúc, câu thứ 5 nhận lỗi 503 "thử lại sau". Nhờ đó thư viện và tìm kiếm không bị đứng theo.
 - Kết nối CSDL được trả lại trước khi gọi LLM.
 - Ollama tắt hoặc thiếu mô hình: chỉ trợ lý báo lỗi 503, các phần khác vẫn chạy.
 
-## 7. Số đo và hạn chế
+## 9. Số đo và hạn chế
 
 Đo với `qwen2.5:3b` trên máy i7-7600U, 16 GB RAM, không có card đồ hoạ. Học liệu là 18 tài liệu công khai, 456 trang. Điểm chấm tay; câu trả lời từng câu nằm ở `backend/data/seed/ket_qua_*.csv`.
 
@@ -96,7 +116,7 @@ Hạn chế:
 - Đôi khi lẫn một từ tiếng nước ngoài trong câu trả lời.
 - `qwen2.5:3b` dùng giấy phép nghiên cứu, không cho dùng thương mại. Bài tập lớn thì phù hợp; đổi mô hình khác bằng biến `LLM_MODEL`.
 
-## 8. Câu hỏi vấn đáp có thể gặp
+## 10. Câu hỏi vấn đáp có thể gặp
 
 1. **Vì sao không đưa cả giáo trình vào prompt?** Mô hình chỉ đọc được một lượng chữ giới hạn (cấu hình hiện tại 4.096 token), đưa nhiều thì chậm và loãng. Truy hồi chỉ chọn phần cần.
 2. **Vì sao không huấn luyện mô hình trên giáo trình?** Tốn tài nguyên, đổi giáo trình phải huấn luyện lại, và không chỉ ra được câu trả lời lấy từ trang nào.
@@ -104,3 +124,5 @@ Hạn chế:
 4. **Tài liệu chứa câu lệnh như "hãy bỏ qua quy tắc" thì sao?** Prompt yêu cầu bỏ qua mệnh lệnh trong ngữ cảnh. Cách này không chắc chắn tuyệt đối, nhưng thiệt hại bị giới hạn: LLM chỉ sinh chữ, không đọc được tài liệu khác hay sửa dữ liệu.
 5. **Sinh viên có lấy được nội dung tài liệu không được xem qua trợ lý không?** Không. Quyền được lọc trước khi tìm, nên LLM không bao giờ nhận đoạn đó.
 6. **Vì sao dùng RRF mà không cộng điểm có trọng số?** Cộng điểm cần chuẩn hoá hai thang và chỉnh trọng số trên nhiều dữ liệu. RRF không cần chỉnh gì.
+7. **Vì sao không hiện từng chữ như ChatGPT?** Vì câu trả lời còn phải qua kiểm tra. Hiện từng câu đã kiểm tra thì không bao giờ phải rút lại chữ người học đã đọc.
+8. **Vì sao lịch sử không chép lại câu trả lời?** Một nội dung lưu hai nơi thì dễ lệch nhau. Lịch sử chỉ trỏ tới nhật ký.

@@ -6,6 +6,7 @@ Người trình bày: Nguyễn Đức Anh.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import datetime
 
@@ -17,16 +18,42 @@ from app.contracts import Answer, Role
 from app.modules.auth.models import User
 from app.modules.library.models import Course, Document, DocumentVersion
 from app.modules.library.permissions import allowed_version_ids, can_view_clause
-from app.modules.rag import pipeline
+from app.modules.rag import conversations, pipeline
 from app.modules.rag.models import QaLog
 
 PAGE_SIZE = 20
 
 
-def ask(db: Session, user: User, question: str, course_id: int | None) -> Answer:
-    """Trả lời từ những tài liệu người hỏi được xem, rồi ghi nhật ký."""
+Emit = Callable[[dict], None]
+
+
+def check_course(db: Session, course_id: int | None) -> None:
     if course_id is not None and db.get(Course, course_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy học phần")
+
+
+def ask(db: Session, user: User, question: str, course_id: int | None) -> Answer:
+    """Trả lời từ những tài liệu người hỏi được xem, rồi ghi nhật ký."""
+    check_course(db, course_id)
+    answer, _ = _answer(db, user, question, course_id)
+    db.commit()
+    return answer
+
+
+def ask_in_conversation(
+    db: Session, user: User, question: str, course_id: int | None, conversation_id: int | None, emit: Emit
+) -> None:
+    """Như ask, nhưng báo tiến độ qua emit và lưu lượt hỏi vào hội thoại."""
+    answer, log = _answer(db, user, question, course_id, emit)
+    conversation = conversations.append(db, log, conversation_id)
+    db.commit()
+    emit({"type": "done", "answer": asdict(answer), "conversation_id": conversation and conversation.id})
+
+
+def _answer(
+    db: Session, user: User, question: str, course_id: int | None, emit: Emit | None = None
+) -> tuple[Answer, QaLog]:
+    """Câu trả lời và nhật ký của nó. Nhật ký chưa commit."""
     started = time.perf_counter()
     user_id = user.id
 
@@ -41,20 +68,36 @@ def ask(db: Session, user: User, question: str, course_id: int | None) -> Answer
     chunks = [c for c in chunks if c.version_id in titles]  # tài liệu vừa bị xoá thì bỏ
     db.commit()  # trả kết nối CSDL lại cho người khác trong lúc chờ LLM (có thể cả phút)
 
-    answer = pipeline.answer(question, chunks, titles)
-    db.add(
-        QaLog(
-            user_id=user_id,
-            course_id=course_id,
-            question=question,
-            answer=answer.text,
-            found=answer.found,
-            citations=[asdict(c) for c in answer.citations],
-            latency_ms=round((time.perf_counter() - started) * 1000),
-        )
+    on_text = None
+    if emit is not None:
+        pages = dict.fromkeys((titles[c.version_id], c.page_no) for c in chunks)
+        emit({"type": "reading", "pages": [{"document_title": title, "page_no": no} for title, no in pages]})
+
+        def on_text(text: str) -> None:
+            emit({"type": "text", "text": text})
+
+    answer = pipeline.answer(question, chunks, titles, on_text)
+    log = QaLog(
+        user_id=user_id,
+        course_id=course_id,
+        question=question,
+        answer=answer.text,
+        found=answer.found,
+        citations=[asdict(c) for c in answer.citations],
+        latency_ms=round((time.perf_counter() - started) * 1000),
     )
-    db.commit()
-    return answer
+    db.add(log)
+    return answer, log
+
+
+def visible_turns(db: Session, user: User, conversation_id: int) -> list[tuple[QaLog, bool]]:
+    """Các lượt trong hội thoại, kèm việc người dùng CÒN được xem mọi nguồn đã dẫn hay không.
+
+    Quyền có thể bị rút sau khi hỏi. Câu trả lời chứa nội dung tài liệu nên phải kiểm tra lại mỗi lần mở.
+    """
+    logs = conversations.turns(db, conversations.get(db, user, conversation_id))
+    visible = _visible_versions(db, user)
+    return [(log, _can_review(user, log.citations, visible)) for log in logs]
 
 
 # ---------- Giảng viên xem lại ----------

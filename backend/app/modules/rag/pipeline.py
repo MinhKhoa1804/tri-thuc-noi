@@ -16,6 +16,7 @@ Nguyên tắc: thà nói "không có thông tin" còn hơn trả lời không c�
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from app.contracts import Answer, Chunk, Citation
 from app.core.config import settings
@@ -151,15 +152,52 @@ def supports(question: str, chunks: list[Chunk]) -> bool:
     return checked["co"]
 
 
-def answer(question: str, chunks: list[Chunk], titles: dict[int, str]) -> Answer:
-    """Sinh câu trả lời từ các đoạn đã truy hồi. Ném llm.LlmUnavailable nếu không gọi được LLM."""
+def _used(draft: dict, chunks: list[Chunk]) -> list[Chunk]:
+    """Các đoạn LLM đã nêu; bỏ số trùng và số không tồn tại (LLM bịa)."""
+    return [chunks[n - 1] for n in dict.fromkeys(draft["nguon"]) if 1 <= n <= len(chunks)]
+
+
+def _write(question: str, chunks: list[Chunk], titles: dict[int, str], on_text: Callable[[str], None]) -> dict:
+    """Sinh bản nháp và báo dần phần đã kiểm tra qua on_text, để người hỏi không phải chờ hết câu trả lời.
+
+    Chỉ báo những câu đã viết xong và chắc chắn có mặt trong câu trả lời cuối cùng: có căn cứ, và các đoạn đã
+    nêu nhắc tới điều được hỏi. Đoạn nhắc quá ít thì chưa báo gì, vì phải chờ LLM kiểm tra (chốt 4).
+    """
+    draft: dict = {}
+    trusted: bool | None = None
+    shown = ""
+    for draft in llm.stream(ANSWER_PROMPT, build_prompt(question, chunks, titles), ANSWER_FIELDS):
+        if "tra_loi" not in draft:
+            continue
+        used = _used(draft, chunks)  # "nguon" đứng trước "tra_loi" nên lúc này đã đủ
+        if trusted is None:
+            trusted = bool(used) and mentions(question, used)
+        finished = _SENTENCE_BREAK.split(_MARKER.sub("", draft["tra_loi"]).strip())[:-1]
+        if not trusted or not finished:
+            continue
+        text = keep_grounded(" ".join(finished), question, used)
+        if text != shown:
+            shown = text
+            on_text(text)
+    return draft
+
+
+def answer(
+    question: str, chunks: list[Chunk], titles: dict[int, str], on_text: Callable[[str], None] | None = None
+) -> Answer:
+    """Sinh câu trả lời từ các đoạn đã truy hồi. Ném llm.LlmUnavailable nếu không gọi được LLM.
+
+    Có on_text thì gọi nó với phần câu trả lời đã chắc chắn, mỗi khi có thêm một câu.
+    """
     refusal = Answer(question, NOT_FOUND, found=False)
     if not chunks:
         return refusal
-    draft = llm.generate(ANSWER_PROMPT, build_prompt(question, chunks, titles), ANSWER_FIELDS)
+    if on_text is None:
+        draft = llm.generate(ANSWER_PROMPT, build_prompt(question, chunks, titles), ANSWER_FIELDS)
+    else:
+        draft = _write(question, chunks, titles, on_text)
     text = _MARKER.sub("", draft["tra_loi"]).strip()
-    # Bỏ số trùng và số không tồn tại (LLM bịa)
-    used = [chunks[n - 1] for n in dict.fromkeys(draft["nguon"]) if 1 <= n <= len(chunks)]
+    used = _used(draft, chunks)
     text = keep_grounded(text, question, used)
     if not text or not used or not supports(question, used):
         return refusal

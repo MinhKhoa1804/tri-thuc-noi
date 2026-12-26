@@ -2,22 +2,30 @@
 
 from __future__ import annotations
 
+import json
+import logging
 import threading
+from collections.abc import Iterator
+from queue import SimpleQueue
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, StringConstraints
-from sqlalchemy.orm import Session
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, StringConstraints
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.contracts import Answer, Citation, Role
 from app.core.db import get_db
 from app.modules.analytics.service import log_access
 from app.modules.auth.deps import CurrentUser, require_role
+from app.modules.auth.models import User
 from app.modules.library.schemas import UtcTime
-from app.modules.rag import service
+from app.modules.rag import conversations, service, suggest
 from app.modules.rag.embedding import EmbeddingUnavailable
 from app.modules.rag.llm import LlmUnavailable
 from app.modules.rag.models import QaLog
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["rag"])
 
@@ -29,9 +37,45 @@ staff_only = [Depends(require_role(Role.LECTURER, Role.ADMIN))]
 _slots = threading.BoundedSemaphore(4)
 
 
+def _take_slot() -> threading.BoundedSemaphore:
+    """Giữ một chỗ; người gọi phải trả lại bằng release()."""
+    slots = _slots
+    if not slots.acquire(blocking=False):
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Trợ lý đang trả lời nhiều người, bạn thử lại sau ít phút"
+        )
+    return slots
+
+
 class AskIn(BaseModel):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
     course_id: int | None = None
+
+
+class AskStreamIn(AskIn):
+    conversation_id: int | None = None  # để trống thì mở cuộc trò chuyện mới
+
+
+class ConversationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    updated_at: UtcTime
+
+
+class TurnOut(BaseModel):
+    id: int
+    course_id: int | None
+    question: str
+    answer: str | None  # null khi không còn quyền xem nguồn
+    found: bool
+    citations: list[Citation]
+    created_at: UtcTime
+
+
+class ConversationDetail(ConversationOut):
+    turns: list[TurnOut]
 
 
 class FlagIn(BaseModel):
@@ -68,18 +112,106 @@ def _to_out(log: QaLog, full_name: str) -> QaLogOut:
 @router.post("/ask")
 def ask(db: Db, user: CurrentUser, body: AskIn) -> Answer:
     """Trả lời kèm nguồn, chỉ từ tài liệu người hỏi được xem. Có thể mất hàng chục giây."""
-    if not _slots.acquire(blocking=False):
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "Trợ lý đang trả lời nhiều người, bạn thử lại sau ít phút"
-        )
+    slots = _take_slot()
     try:
         answer = service.ask(db, user, body.question, body.course_id)
     except (EmbeddingUnavailable, LlmUnavailable) as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
     finally:
-        _slots.release()
+        slots.release()
     log_access(db, user, "ask", query=body.question)
     return answer
+
+
+def _answer_in_background(
+    sessions: sessionmaker[Session],
+    user_id: int,
+    body: AskStreamIn,
+    slots: threading.BoundedSemaphore,
+    events: SimpleQueue[dict | None],
+) -> None:
+    """Chạy ở luồng riêng: người hỏi rời trang giữa chừng thì câu trả lời vẫn được viết xong và lưu lại."""
+    try:
+        with sessions() as db:
+            user = db.get(User, user_id)
+            service.ask_in_conversation(
+                db, user, body.question, body.course_id, body.conversation_id, events.put
+            )
+            log_access(db, user, "ask", query=body.question)
+    except (EmbeddingUnavailable, LlmUnavailable) as exc:
+        events.put({"type": "error", "detail": str(exc)})
+    except Exception:
+        logger.exception("Lỗi khi trả lời câu hỏi")
+        events.put({"type": "error", "detail": "Trợ lý gặp lỗi khi trả lời, bạn thử lại sau"})
+    finally:
+        slots.release()
+        events.put(None)  # báo hết, nếu thiếu thì trình duyệt chờ mãi
+
+
+def _lines(events: SimpleQueue[dict | None]) -> Iterator[str]:
+    while (event := events.get()) is not None:
+        yield json.dumps(event, ensure_ascii=False) + "\n"
+
+
+@router.post("/ask/stream")
+def ask_stream(db: Db, user: CurrentUser, body: AskStreamIn) -> StreamingResponse:
+    """Như /ask nhưng gửi dần, mỗi dòng một JSON, và lưu vào lịch sử hội thoại. Xem docs/API_CONTRACT.md."""
+    service.check_course(db, body.course_id)
+    if body.conversation_id is not None:
+        conversations.get(db, user, body.conversation_id)
+    sessions = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
+    db.commit()  # trả kết nối CSDL lại, vì yêu cầu này còn mở rất lâu
+    slots = _take_slot()
+    events: SimpleQueue[dict | None] = SimpleQueue()
+    worker = threading.Thread(
+        target=_answer_in_background, args=(sessions, user.id, body, slots, events), name="ask", daemon=True
+    )
+    try:
+        worker.start()
+    except RuntimeError:  # hệ điều hành không cho tạo thêm luồng
+        slots.release()
+        raise
+    return StreamingResponse(
+        _lines(events), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"}
+    )
+
+
+@router.get("/ask/suggestions")
+def list_suggestions(db: Db, user: CurrentUser, course_id: int | None = None) -> list[str]:
+    return suggest.suggest(db, user, course_id)
+
+
+# ---------- Lịch sử hội thoại: mỗi người chỉ thấy của mình ----------
+
+
+@router.get("/conversations")
+def list_conversations(db: Db, user: CurrentUser) -> list[ConversationOut]:
+    """50 cuộc trò chuyện gần nhất."""
+    return [ConversationOut.model_validate(item) for item in conversations.list_mine(db, user)]
+
+
+@router.get("/conversations/{conversation_id}")
+def get_conversation(db: Db, user: CurrentUser, conversation_id: int) -> ConversationDetail:
+    head = ConversationOut.model_validate(conversations.get(db, user, conversation_id))
+    turns = [
+        TurnOut(
+            id=log.id,
+            course_id=log.course_id,
+            question=log.question,
+            answer=log.answer if readable else None,
+            found=log.found,
+            citations=log.citations if readable else [],
+            created_at=log.created_at,
+        )
+        for log, readable in service.visible_turns(db, user, conversation_id)
+    ]
+    return ConversationDetail(**head.model_dump(), turns=turns)
+
+
+@router.delete("/conversations/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_conversation(db: Db, user: CurrentUser, conversation_id: int) -> None:
+    """Xoá khỏi lịch sử của người dùng; nhật ký cho giảng viên xem lại vẫn còn."""
+    conversations.delete(db, user, conversation_id)
 
 
 @router.get("/qa-logs", dependencies=staff_only)

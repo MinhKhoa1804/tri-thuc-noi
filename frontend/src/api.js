@@ -37,6 +37,8 @@ let mockDocuments = MOCK_DOCUMENTS.map((doc) => ({
   access: doc.access.map((r) => ({ ...r })),
 }));
 let mockQaLogs = MOCK_QA_LOGS.map((log) => ({ ...log }));
+let mockConversations = []; // mất khi tải lại trang, như mọi dữ liệu giả khác
+let mockConversationSeq = 0;
 const mockVersionMeta = new Map(
   Object.entries(MOCK_VERSION_STATUS_META).map(([k, v]) => [Number(k), { ...v, pollCount: 0 }])
 );
@@ -124,7 +126,8 @@ async function send(url, options) {
   }
 }
 
-async function request(path, options = {}) {
+/** Gửi yêu cầu kèm token; báo lỗi bằng nội dung máy chủ trả về. Thân phản hồi thành công chưa được đọc. */
+async function open(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   const token = getToken();
   if (token && !headers.Authorization) {
@@ -141,17 +144,8 @@ async function request(path, options = {}) {
     headers,
   });
 
-  if (res.status === 204) {
-    return null;
-  }
-
-  let data = null;
-  const contentType = res.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) {
-    data = await res.json();
-  }
-
   if (!res.ok) {
+    const data = await readJson(res);
     if (res.status === 401 && path !== "/auth/login") {
       handleUnauthorized();
     }
@@ -159,7 +153,17 @@ async function request(path, options = {}) {
     throw createError(detail, res.status);
   }
 
-  return data;
+  return res;
+}
+
+async function readJson(res) {
+  if (res.status === 204) return null; // không có nội dung, nhưng vẫn có thể ghi kiểu JSON
+  const contentType = res.headers.get("content-type") || "";
+  return contentType.includes("application/json") ? res.json() : null;
+}
+
+async function request(path, options) {
+  return readJson(await open(path, options));
 }
 
 function requireMockUser() {
@@ -847,37 +851,124 @@ export async function search(q, { course_id, k = 10 } = {}) {
   return request(`/search${buildQuery({ q, course_id, k })}`);
 }
 
-export async function ask(question, course_id) {
-  if (USE_MOCK) {
-    await delay(350);
-    requireMockUser();
-    const normalized = normalizeForMatch(question);
-    const matched = MOCK_ANSWERS.find((item) =>
-      item.keywords.some((kw) => normalized.includes(normalizeForMatch(kw)))
-    );
-    if (matched) {
-      return {
-        question,
-        text: matched.text,
-        found: true,
-        citations: matched.citations.map((c) => ({ ...c })),
-      };
+/**
+ * Hỏi trợ lý và nhận câu trả lời dần dần. onEvent nhận {type:"reading",pages} rồi {type:"text",text} (toàn bộ
+ * phần đã viết tới lúc đó). Trả về {answer, conversation_id}. Huỷ bằng signal chỉ ngừng nghe: máy chủ vẫn
+ * trả lời xong và lưu vào lịch sử.
+ */
+export async function askStream(question, { course_id, conversation_id, signal, onEvent }) {
+  if (USE_MOCK) return mockAskStream(question, { course_id, conversation_id, signal, onEvent });
+
+  const lost = "Mất kết nối khi đang trả lời. Câu trả lời có thể vẫn được lưu trong lịch sử, bạn xem lại sau ít phút.";
+  const res = await open("/ask/stream", {
+    method: "POST",
+    body: JSON.stringify({ question, course_id, conversation_id }),
+    signal,
+  });
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    let part;
+    try {
+      part = await reader.read();
+    } catch {
+      throw createError(lost, 0);
     }
-    return {
-      question,
-      ...MOCK_NOT_FOUND_ANSWER,
-      citations: [],
-    };
+    if (part.done) throw createError(lost, 0); // luồng trọn vẹn luôn kết thúc bằng "done" hoặc "error"
+    buffer += decoder.decode(part.value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop(); // dòng cuối có thể mới nhận được một nửa
+    for (const line of lines) {
+      const event = JSON.parse(line);
+      if (event.type === "error") throw createError(event.detail, 503);
+      if (event.type === "done") return event;
+      onEvent(event);
+    }
+  }
+}
+
+async function mockAskStream(question, { course_id, conversation_id, signal, onEvent }) {
+  await delay(500);
+  const user = requireMockUser();
+  const normalized = normalizeForMatch(question);
+  const matched = MOCK_ANSWERS.find((item) =>
+    item.keywords.some((kw) => normalized.includes(normalizeForMatch(kw)))
+  );
+  const answer = { question, ...(matched ? { text: matched.text, found: true } : MOCK_NOT_FOUND_ANSWER) };
+  answer.citations = (matched?.citations || []).map((c) => ({ ...c }));
+  const emit = (event) => !signal?.aborted && onEvent(event);
+
+  if (matched) {
+    emit({ type: "reading", pages: answer.citations.map(({ document_title, page_no }) => ({ document_title, page_no })) });
+    await delay(1200);
+    const sentences = answer.text.split(/(?<=[.!?])\s+/);
+    for (let count = 1; count < sentences.length; count += 1) {
+      emit({ type: "text", text: sentences.slice(0, count).join(" ") });
+      await delay(900);
+    }
   }
 
-  const body = { question };
-  if (course_id !== undefined && course_id !== null && course_id !== "") {
-    body.course_id = Number(course_id);
+  let conversation = mockConversations.find((c) => c.id === conversation_id && c.username === user.username);
+  if (!conversation && !conversation_id) {
+    conversation = { id: ++mockConversationSeq, username: user.username, title: question.slice(0, 80), turns: [] };
+    mockConversations.push(conversation);
   }
-  return request("/ask", {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  if (conversation) {
+    conversation.updated_at = new Date().toISOString();
+    conversation.turns.push({
+      id: ++mockConversationSeq,
+      course_id: course_id ?? null,
+      question,
+      answer: answer.text,
+      found: answer.found,
+      citations: answer.citations,
+      created_at: conversation.updated_at,
+    });
+  }
+  return { type: "done", answer, conversation_id: conversation?.id ?? null };
+}
+
+/** Tối đa 4 câu hỏi gợi ý, lấy từ học liệu người dùng được xem. */
+export async function listSuggestions(course_id) {
+  if (USE_MOCK) {
+    await delay();
+    return MOCK_ANSWERS.filter((item) => !course_id || item.course_id === Number(course_id)).map((item) => item.question);
+  }
+  return request(`/ask/suggestions${buildQuery({ course_id })}`);
+}
+
+export async function listConversations() {
+  if (USE_MOCK) {
+    await delay();
+    const { username } = requireMockUser();
+    return mockConversations
+      .filter((c) => c.username === username)
+      .map(({ id, title, updated_at }) => ({ id, title, updated_at }))
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  }
+  return request("/conversations");
+}
+
+export async function getConversation(id) {
+  if (USE_MOCK) {
+    await delay();
+    const { username } = requireMockUser();
+    const found = mockConversations.find((c) => c.id === Number(id) && c.username === username);
+    if (!found) throw createError("Không tìm thấy cuộc trò chuyện", 404);
+    return { id: found.id, title: found.title, updated_at: found.updated_at, turns: found.turns.map((t) => ({ ...t })) };
+  }
+  return request(`/conversations/${id}`);
+}
+
+export async function deleteConversation(id) {
+  if (USE_MOCK) {
+    await delay();
+    const { username } = requireMockUser();
+    mockConversations = mockConversations.filter((c) => !(c.id === Number(id) && c.username === username));
+    return null;
+  }
+  return request(`/conversations/${id}`, { method: "DELETE" });
 }
 
 // ---------- Xem lại câu hỏi (giảng viên / admin) ----------

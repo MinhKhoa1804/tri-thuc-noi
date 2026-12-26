@@ -24,6 +24,7 @@ câu hỏi ──► tìm theo vector ──┐
 | Ma trận N × 384 | Hàng i là vector đã chuẩn hoá của đoạn thứ i |
 | Mảng N số nguyên | Mã phiên bản của từng hàng, để lọc quyền |
 | Bảng `qa_logs` | Câu hỏi, câu trả lời, nguồn, đánh dấu của giảng viên |
+| Bảng `conversations`, `conversation_turns` | Lượt hỏi nào thuộc cuộc trò chuyện nào; nội dung vẫn ở `qa_logs` |
 
 ## 3. Thuật toán
 
@@ -91,6 +92,19 @@ Bước 4 trước đây luôn hỏi LLM. Nhóm đổi sau khi đo trên 24 cặ
 
 LLM vẫn được giữ làm phương án hai, vì câu hỏi dùng từ đồng nghĩa ("quicksort" thay cho "sắp xếp nhanh") có độ phủ thấp dù đoạn văn đúng. Ngưỡng 0,6 được chọn trên chính 24 cặp này nên bảng trên lạc quan hơn thực tế.
 
+### 3.5. Hiện câu trả lời dần dần
+
+Hiện ngay từng chữ mô hình viết ra thì có lúc phải rút lại, vì các chốt chặn có thể bỏ câu đó. Hệ thống chỉ gửi về những câu đã viết xong và đã qua kiểm tra:
+
+```
+khi mô hình viết thêm chữ:
+    đọc phần JSON đã có: số các đoạn đã dùng, rồi câu trả lời
+    nếu độ phủ của các đoạn đó < 0,6:  chưa hiện gì, chờ LLM kiểm tra ở cuối
+    lấy các câu đã trọn vẹn, lọc câu không căn cứ, gửi về giao diện
+```
+
+Phần đã hiện luôn là phần đầu của câu trả lời cuối cùng.
+
 ## 4. Độ phức tạp
 
 Gọi N là số đoạn, d = 384 là số chiều, m là số ứng viên (tối đa 50 mỗi bên), L là độ dài các đoạn được chọn.
@@ -151,4 +165,5 @@ Nhận xét:
 - Khoảng ba câu thì có một câu chưa đúng. Vì vậy giao diện luôn hiện đoạn gốc để người học đối chiếu, và giảng viên đánh dấu được câu sai.
 - Các bước lọc so theo từ nên không phát hiện được câu dùng đúng từ mà sai nghĩa.
 - 39 giây mỗi câu vẫn chậm. Máy có card đồ hoạ sẽ nhanh hơn và dùng được mô hình lớn hơn; đổi mô hình chỉ cần đặt biến `LLM_MODEL`.
+- Mỗi câu hỏi được trả lời riêng, trợ lý chưa hiểu câu hỏi nối tiếp như "còn trường hợp xấu nhất thì sao".
 - Tìm vector đang duyệt tuần tự cả kho. Khi có hàng trăm nghìn đoạn thì cần chỉ mục gần đúng như IVF hoặc HNSW.

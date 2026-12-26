@@ -1,13 +1,18 @@
-"""Nhật ký hỏi đáp và đánh dấu của giảng viên. Người trình bày: Nguyễn Đức Anh."""
+"""Nhật ký hỏi đáp, đánh dấu của giảng viên và lịch sử hội thoại. Người trình bày: Nguyễn Đức Anh."""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
+
+
+def utc_now() -> datetime:
+    """Giờ UTC không kèm múi giờ, giống CURRENT_TIMESTAMP nhưng có phần lẻ của giây để xếp thứ tự."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class QaLog(Base):
@@ -29,3 +34,26 @@ class QaLog(Base):
     corrected_answer: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class Conversation(Base):
+    """Một cuộc trò chuyện của một người dùng. Chỉ chính người đó xem được."""
+
+    __tablename__ = "conversations"
+    # Không cấp lại id vừa xoá: câu trả lời đang viết dở sẽ không rơi vào cuộc trò chuyện khác
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+
+
+class ConversationTurn(Base):
+    """Một lượt hỏi đáp trong cuộc trò chuyện; nội dung nằm ở qa_logs."""
+
+    __tablename__ = "conversation_turns"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
+    log_id: Mapped[int] = mapped_column(ForeignKey("qa_logs.id", ondelete="CASCADE"))

@@ -86,6 +86,11 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | POST | `/ingest/versions/{id}/reprocess` | người tải lên, admin | → `202 {status:"pending"}`; đang xử lý thì `409` |
 | GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]`, chỉ trong tài liệu được xem; `q` tối đa 200 ký tự, trống thì trả `[]`; `k` từ 1 đến 50 |
 | POST | `/ask` | mọi | `{question,course_id?}` → `Answer`; `question` từ 1 đến 500 ký tự. Có thể mất hàng chục giây. `[i]` trong `text` ứng với `citations[i-1]`; `text`, `quote` là văn bản thuần. `503` khi trợ lý bận hoặc chưa bật |
+| POST | `/ask/stream` | mọi | `{question,course_id?,conversation_id?}` → trả lời dần và lưu vào lịch sử, xem mục "Trả lời dần". Không có `conversation_id` thì mở cuộc trò chuyện mới. `404` nếu cuộc trò chuyện không phải của mình; `503` khi trợ lý bận |
+| GET | `/ask/suggestions?course_id` | mọi | → `string[]`, tối đa 4 câu hỏi, chọn ngẫu nhiên từ tài liệu người gọi được xem; có thể rỗng |
+| GET | `/conversations` | mọi | → `[{id,title,updated_at}]`, 50 cuộc trò chuyện gần nhất của chính mình |
+| GET | `/conversations/{id}` | chủ cuộc trò chuyện | → `{id,title,updated_at,turns:[{id,course_id,question,answer,found,citations,created_at}]}`, cũ trước. `answer` là `null` và `citations` rỗng khi không còn quyền xem nguồn. Người khác, kể cả admin, nhận `404` |
+| DELETE | `/conversations/{id}` | chủ cuộc trò chuyện | → `204`; nhật ký `/qa-logs` vẫn còn |
 | GET | `/qa-logs?course_id&flagged&page` | lecturer, admin | → `{items:QaLog[],total}`, 20 câu mỗi trang, mới nhất trước; giảng viên chỉ thấy câu mà mình xem được mọi nguồn đã dẫn |
 | PATCH | `/qa-logs/{id}` | lecturer, admin | `{flagged_wrong,note?,corrected_answer?}` → `QaLog`; trường không gửi thì giữ nguyên |
 | GET | `/study/documents/{id}/outline` | lecturer, admin (có quyền xem) | → `{total_pages,chapters:[{title,page_from,page_to}]}`; `409` nếu tài liệu chưa xử lý xong |
@@ -99,3 +104,16 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | GET | `/stats/overview?days=30` | lecturer, admin | → `{visits_by_day:[{date,count}],documents,questions,unanswered_rate}`. `days` từ 1 đến 365, tính cả hôm nay, theo ngày Việt Nam; ngày trống có `count` 0. Tính trên toàn thư viện. `unanswered_rate` từ 0 đến 1, `null` khi chưa có câu hỏi |
 | GET | `/stats/top-documents?days&limit` | lecturer, admin | → `[{document_id,title,views,downloads}]`, chỉ tài liệu người gọi được xem; `limit` từ 1 đến 50 |
 | GET | `/stats/top-topics?days&limit&course_id` | lecturer, admin | → `[{topic,count,sample_questions:[]}]`, gom từ những câu người gọi được xem (như `/qa-logs`), chủ đề có từ 2 câu hỏi, tối đa 3 câu mẫu khác nhau |
+
+## Trả lời dần (`POST /ask/stream`)
+
+Phản hồi là `application/x-ndjson`: mỗi dòng một JSON, theo thứ tự:
+
+```jsonc
+{ "type": "reading", "pages": [{ "document_title": "Ngăn xếp", "page_no": 1 }] }  // đã tìm xong, đang đọc các trang này
+{ "type": "text", "text": "Ngăn xếp là..." }   // TOÀN BỘ phần đã viết và đã kiểm tra tới lúc này; có thể không có dòng nào
+{ "type": "done", "answer": { /* Answer */ }, "conversation_id": 12 }  // null nếu cuộc trò chuyện vừa bị xoá
+{ "type": "error", "detail": "..." }           // thay cho "done" khi lỗi giữa chừng; lượt hỏi không được lưu
+```
+
+Luồng luôn kết thúc bằng `done` hoặc `error`; dừng mà thiếu cả hai nghĩa là mất kết nối. Đóng kết nối giữa chừng thì máy chủ vẫn trả lời xong và lưu vào lịch sử.

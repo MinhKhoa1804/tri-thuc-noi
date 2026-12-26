@@ -1,7 +1,9 @@
 """Test trả lời hiện dần, lịch sử hội thoại và câu hỏi gợi ý (LLM giả, không cần Ollama)."""
 
+import itertools
 import json
 import threading
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -9,7 +11,7 @@ import pytest
 from app.contracts import Chunk
 from app.modules.analytics.models import AccessLog
 from app.modules.library.models import DocumentAccess, PageText
-from app.modules.rag import llm, pipeline, router, service, suggest
+from app.modules.rag import conversations, llm, pipeline, router, service, suggest
 from app.modules.rag.models import Conversation, ConversationTurn, QaLog
 from app.modules.study.models import StudyCard, StudySet
 from tests.test_ask import TITLES, ask, chunk, ollama, raise_  # noqa: F401 (fixture)
@@ -138,7 +140,10 @@ def test_stream_events_and_history(stream, db):
     assert detail["turns"][0]["citations"] == done["answer"]["citations"]
 
 
-def test_newest_conversation_first(stream):
+def test_newest_conversation_first(stream, monkeypatch):
+    # Đồng hồ Windows có lúc chỉ nhảy mỗi 15 ms, hai lần hỏi liền nhau trong test có thể trùng giờ
+    ticks = (datetime(2026, 1, 1) + timedelta(seconds=n) for n in itertools.count())
+    monkeypatch.setattr(conversations, "utc_now", lambda: next(ticks))
     first, second = (stream("student", q)[-1]["conversation_id"] for q in ("sắp xếp nhanh", "x" * 200))
     listed = stream.as_("student")("GET", "/conversations").json()
     assert [c["id"] for c in listed] == [second, first] and len(listed[0]["title"]) == 80

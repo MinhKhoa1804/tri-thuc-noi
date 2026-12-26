@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,6 +14,7 @@ from app.core.db import SessionLocal, engine
 from app.core.errors import register_error_handlers
 from app.core.init_db import create_tables
 from app.core.instance_lock import instance_lock
+from app.core.web import serve_frontend
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.admin import keep_one_admin
 from app.modules.auth.admin import router as admin_router
@@ -45,6 +47,8 @@ app = FastAPI(
     title="Tri Thức Nội — Thư viện học liệu số & Trợ lý hỏi đáp",
     version="0.1.0",
     lifespan=lifespan,
+    # Trang mô tả API chỉ dành cho lúc phát triển, không để lộ khi cho người ngoài dùng
+    **({"docs_url": None, "redoc_url": None, "openapi_url": None} if settings.frontend_dir else {}),
 )
 
 register_error_handlers(app)
@@ -67,3 +71,7 @@ for r in (
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+if settings.frontend_dir:
+    serve_frontend(app, Path(settings.frontend_dir))

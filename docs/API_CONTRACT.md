@@ -2,7 +2,7 @@
 
 Mọi đường dẫn có tiền tố `/api`. Xác thực bằng header `Authorization: Bearer <token>` (trừ `/auth/login`, `/health`).
 Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng ISO 8601, giờ UTC có đuôi `Z`.
-Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có hoặc không được xem · 409 xung đột (trùng mã, đang được dùng) · 413 tệp quá lớn (mặc định 50 MB) · 415 sai định dạng tệp · 422 dữ liệu không hợp lệ.
+Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có hoặc không được xem · 409 xung đột (trùng mã, đang được dùng) · 413 tệp quá lớn (mặc định 50 MB) · 415 sai định dạng tệp · 422 dữ liệu không hợp lệ · 429 thử đăng nhập quá nhiều lần.
 
 Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_admin` (đồng quản trị viên) · `lecturer` · `student`. Trong bảng dưới, cột vai trò ghi `admin` nghĩa là cả `admin` lẫn `co_admin`, trừ chỗ ghi rõ.
 
@@ -59,7 +59,7 @@ Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_a
 ## Endpoint
 | Phương thức | Đường dẫn | Vai trò | Vào → Ra |
 |---|---|---|---|
-| POST | `/auth/login` | — | `{username,password}` → `{access_token,token_type}` |
+| POST | `/auth/login` | — | `{username,password}` → `{access_token,token_type}`. Một tên thử sai 10 lần trong 15 phút thì `429`, header `Retry-After` là số giây phải chờ |
 | GET | `/auth/me` | mọi | → `User` |
 | GET | `/auth/profile` | mọi | → `{username,full_name,role,classes:[tên lớp],email,phone,bio}` của chính mình |
 | PUT | `/auth/profile` | mọi | `{email,phone,bio}` (chuỗi rỗng là xoá) → như trên. Họ tên, vai trò, lớp gửi kèm thì bị bỏ qua. Sai dạng thì `422` |

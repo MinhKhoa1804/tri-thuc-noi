@@ -52,7 +52,8 @@ Dự án không dùng thư viện BM25, cơ sở dữ liệu vector, hay khung d
 | Hệ điều hành | Windows 10 |
 | Dung lượng mô hình | Khoảng 490 MB (nhúng) và 1,9 GB (ngôn ngữ) |
 
-Hệ thống có hai cách triển khai:
+Hệ thống có ba cách triển khai:
 
 - **Bản đầy đủ** chạy trên máy cá nhân hoặc máy chủ nội bộ theo `README.md`: máy chủ ở cổng 8000, giao diện ở cổng 5173, Ollama ở cổng 11434.
+- **Bản cho người dùng ở xa** chạy trên một máy của nhóm. Máy chủ phục vụ luôn giao diện ở cổng 8000 và chỉ nghe trên chính máy đó; Tailscale Funnel tạo đường link HTTPS chuyển về cổng này. Trước khi mở, tập lệnh kiểm tra không còn tài khoản nào dùng mật khẩu mẫu. Cách dùng ở `docs/MAY_CHU.md`.
 - **Bản xem thử giao diện** đặt ở https://trithucnoit07.onrender.com, chỉ có giao diện và dữ liệu giả, vì gói miễn phí không đủ bộ nhớ để chạy mô hình AI. Bản này không có máy chủ thật phía sau.

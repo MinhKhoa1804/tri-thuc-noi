@@ -8,14 +8,14 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
-| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1; chốt các câu hỏi ở G-01, G-04, G-06 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập | |
+| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1; chốt các câu hỏi ở G-04, G-06 |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập | G-01 |
 | Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ | |
-| Ngô Đức Hải | Chưa có việc nào được ghi nhận | G-01, G-04 (chờ Khoa chốt có làm không), G-06; phần còn lại của G-03 và G-07 |
+| Ngô Đức Hải | Chưa có việc nào được ghi nhận | G-04 (chờ Khoa chốt có làm không), G-06; phần còn lại của G-03 và G-07 |
 
 Người làm khác với người *trình bày* mô-đun khi bảo vệ; người trình bày ghi ở từng mục `M-xx`. Bảng tự đánh giá đóng góp ở chương 12 của báo cáo do từng người tự điền.
 
-**Thứ tự nên làm cho Hải:** G-06 (vai trò của G-02 đã có) → G-04 nếu Khoa chốt làm → phần còn lại của G-07 → G-01 → phần còn lại của G-03 (tuỳ máy chủ chọn ở G-01). Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
+**Thứ tự nên làm cho Hải:** G-06 (vai trò của G-02 đã có) → G-04 nếu Khoa chốt làm → phần còn lại của G-07 → phần còn lại của G-03. Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
 
 ## Mốc
 | Mốc | Tuần | Cần có |
@@ -96,10 +96,10 @@ Mỗi bộ ôn tập mới có thêm bản tóm tắt theo mục, dẫn số tra
 
 Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` nếu có liên quan.
 
-### G-01 · Dùng được từ máy khác (web thật, rồi tới app) — `todo` · người làm: Hải
-- **Hiện có:** chỉ có bản web. Bản đầy đủ chạy trên máy Khoa (`localhost`); Render chỉ có giao diện với dữ liệu giả. Chưa có tệp `.exe`.
-- **Hướng làm:** đưa backend lên một máy chủ dùng chung trước, rồi mới làm app cài từ trình duyệt (PWA) hoặc `.exe`. App chỉ là lớp vỏ, vẫn cần máy chủ đó.
-- **Cần Khoa chốt:** đặt máy chủ ở đâu (một máy trong mạng nội bộ, hay thuê).
+### G-01 · Dùng được từ máy khác (web thật, rồi tới app) — `doing` · người làm: Hưng
+Khoa giao lại cho Hưng ngày 2026-12-26: đặt máy chủ ở máy của Hưng, mở qua Internet. Nhánh `feat/hung-may-chu`. Cách dùng: `docs/MAY_CHU.md`.
+- **Đã làm:** máy chủ phục vụ luôn giao diện (một địa chỉ); một lệnh để bật, `chay_may_chu.ps1`; chặn dò mật khẩu; tìm và đổi mật khẩu mẫu. Đã thử trên dữ liệu tạm với chương trình Tailscale giả.
+- **Còn lại:** Hưng đổi mật khẩu mẫu trên dữ liệu thật, cài và đăng nhập Tailscale, rồi thử từ máy và điện thoại ở mạng khác. Sau đó mới làm app cài từ trình duyệt.
 
 ### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên — `review` · người làm: Hưng
 Đã xong trên nhánh `feat/hung-bon-vai-tro`, chờ xem lại. Giải thích: mục 3 của `docs/giai_thich/auth.md`.

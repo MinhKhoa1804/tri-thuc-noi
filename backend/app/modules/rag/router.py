@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from queue import SimpleQueue
 from typing import Annotated
 
@@ -37,14 +37,33 @@ staff_only = [Depends(require_role(Role.LECTURER, Role.ADMIN))]
 _slots = threading.BoundedSemaphore(4)
 
 
-def _take_slot() -> threading.BoundedSemaphore:
-    """Giữ một chỗ; người gọi phải trả lại bằng release()."""
+# Người đang có câu chờ trả lời. Câu trả lời vẫn được viết tiếp khi người hỏi rời trang, nên nếu không giới hạn thì
+# một người bấm hỏi rồi bỏ đi vài lần là chiếm hết chỗ của mọi người.
+_asking: set[int] = set()
+_asking_lock = threading.Lock()
+
+
+def _take_slot(user_id: int) -> Callable[[], None]:
+    """Giữ một chỗ cho người hỏi. Trả về hàm trả chỗ, người gọi phải gọi đúng một lần."""
     slots = _slots
-    if not slots.acquire(blocking=False):
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "Trợ lý đang trả lời nhiều người, bạn thử lại sau ít phút"
-        )
-    return slots
+    with _asking_lock:
+        if user_id in _asking:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Câu hỏi trước của bạn vẫn đang được trả lời, bạn đợi xong rồi hỏi tiếp",
+            )
+        if not slots.acquire(blocking=False):
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "Trợ lý đang trả lời nhiều người, bạn thử lại sau ít phút"
+            )
+        _asking.add(user_id)
+
+    def release() -> None:
+        with _asking_lock:
+            _asking.discard(user_id)
+        slots.release()
+
+    return release
 
 
 class AskIn(BaseModel):
@@ -112,13 +131,13 @@ def _to_out(log: QaLog, full_name: str) -> QaLogOut:
 @router.post("/ask")
 def ask(db: Db, user: CurrentUser, body: AskIn) -> Answer:
     """Trả lời kèm nguồn, chỉ từ tài liệu người hỏi được xem. Có thể mất hàng chục giây."""
-    slots = _take_slot()
+    release = _take_slot(user.id)
     try:
         answer = service.ask(db, user, body.question, body.course_id)
     except (EmbeddingUnavailable, LlmUnavailable) as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
     finally:
-        slots.release()
+        release()
     log_access(db, user, "ask", query=body.question)
     return answer
 
@@ -127,24 +146,25 @@ def _answer_in_background(
     sessions: sessionmaker[Session],
     user_id: int,
     body: AskStreamIn,
-    slots: threading.BoundedSemaphore,
+    release: Callable[[], None],
     events: SimpleQueue[dict | None],
 ) -> None:
     """Chạy ở luồng riêng: người hỏi rời trang giữa chừng thì câu trả lời vẫn được viết xong và lưu lại."""
+    last = {"type": "error", "detail": "Trợ lý gặp lỗi khi trả lời, bạn thử lại sau"}
     try:
         with sessions() as db:
             user = db.get(User, user_id)
-            service.ask_in_conversation(
+            last = service.ask_in_conversation(
                 db, user, body.question, body.course_id, body.conversation_id, events.put
             )
             log_access(db, user, "ask", query=body.question)
     except (EmbeddingUnavailable, LlmUnavailable) as exc:
-        events.put({"type": "error", "detail": str(exc)})
+        last = {"type": "error", "detail": str(exc)}
     except Exception:
         logger.exception("Lỗi khi trả lời câu hỏi")
-        events.put({"type": "error", "detail": "Trợ lý gặp lỗi khi trả lời, bạn thử lại sau"})
     finally:
-        slots.release()
+        release()  # trước khi báo xong, để người hỏi gửi được câu tiếp theo ngay
+        events.put(last)
         events.put(None)  # báo hết, nếu thiếu thì trình duyệt chờ mãi
 
 
@@ -161,15 +181,15 @@ def ask_stream(db: Db, user: CurrentUser, body: AskStreamIn) -> StreamingRespons
         conversations.get(db, user, body.conversation_id)
     sessions = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
     db.commit()  # trả kết nối CSDL lại, vì yêu cầu này còn mở rất lâu
-    slots = _take_slot()
+    release = _take_slot(user.id)
     events: SimpleQueue[dict | None] = SimpleQueue()
     worker = threading.Thread(
-        target=_answer_in_background, args=(sessions, user.id, body, slots, events), name="ask", daemon=True
+        target=_answer_in_background, args=(sessions, user.id, body, release, events), name="ask", daemon=True
     )
     try:
         worker.start()
     except RuntimeError:  # hệ điều hành không cho tạo thêm luồng
-        slots.release()
+        release()
         raise
     return StreamingResponse(
         _lines(events), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"}

@@ -214,6 +214,48 @@ def test_answer_is_saved_even_if_nobody_reads_the_stream(stream, db, users):
     assert (db.query(Conversation).count(), db.query(ConversationTurn).count()) == (1, 1)
 
 
+def test_one_pending_question_per_user(stream, db, users, monkeypatch):
+    """Người bỏ trang giữa chừng không chiếm được chỗ thứ hai; người khác vẫn hỏi được."""
+    writing, go_on = threading.Event(), threading.Event()
+
+    def slow(*_):
+        writing.set()
+        assert go_on.wait(10)
+        yield from typed([1], "Sắp xếp nhanh.")
+
+    monkeypatch.setattr(llm, "stream", slow)
+    router.ask_stream(db, users["student"], router.AskStreamIn(question="sắp xếp nhanh"))  # hỏi rồi bỏ đi
+    try:
+        assert writing.wait(10)
+        for path in ("/ask/stream", "/ask"):
+            refused = stream.as_("student")("POST", path, json={"question": "sắp xếp"})
+            assert refused.status_code == 409 and "Câu hỏi trước" in refused.json()["detail"]
+        monkeypatch.setattr(llm, "stream", lambda *_: typed([1], "Sắp xếp nhanh."))
+        assert stream("admin")[-1]["type"] == "done"
+    finally:
+        go_on.set()
+    for thread in threading.enumerate():
+        if thread.name == "ask":
+            thread.join(10)
+    assert stream("student")[-1]["type"] == "done"
+    assert router._asking == set()
+
+
+def test_place_is_free_before_done_is_sent(stream, monkeypatch):
+    """Vừa nhận "done" là hỏi tiếp được, không bị báo câu trước vẫn đang trả lời."""
+    seen = []
+
+    class Watched(router.SimpleQueue):
+        def put(self, event):
+            if event and event["type"] == "done":
+                seen.append(set(router._asking))
+            super().put(event)
+
+    monkeypatch.setattr(router, "SimpleQueue", Watched)
+    assert stream("student")[-1]["type"] == "done"
+    assert seen == [set()]
+
+
 # ---------- Gợi ý ----------
 
 

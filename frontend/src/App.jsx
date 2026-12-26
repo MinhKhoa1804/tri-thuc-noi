@@ -1,6 +1,7 @@
 // Định tuyến chính của ứng dụng.
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { AskProvider } from "./AskContext.jsx";
 import { AuthProvider, ProtectedRoute } from "./AuthContext.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
@@ -27,7 +28,9 @@ export default function App() {
         <Route
           element={
             <ProtectedRoute>
-              <Layout />
+              <AskProvider>
+                <Layout />
+              </AskProvider>
             </ProtectedRoute>
           }
         >

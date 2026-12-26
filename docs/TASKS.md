@@ -104,7 +104,11 @@ Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` 
 - **Cần Khoa chốt:** danh sách trang muốn lấy.
 
 ### G-05 · Trang Hỏi trợ lý còn đơn điệu — `review`
-Đã xong trên nhánh `feat/hung-hoi-tro-ly`, chờ xem lại. Câu trả lời hiện dần từng câu đã kiểm tra; lịch sử trò chuyện riêng từng người; gợi ý theo học phần; làm lại phần nhìn; sửa nhãn "Chế độ mock". Giải thích: mục 6–7 của `docs/giai_thich/rag_tra_loi.md`. Dưới đây là góp ý ban đầu:
+Đã xong trên nhánh `feat/hung-hoi-tro-ly`, chờ xem lại. Câu trả lời hiện dần từng câu đã kiểm tra; lịch sử trò chuyện riêng từng người; gợi ý theo học phần; làm lại phần nhìn; sửa nhãn "Chế độ mock". Giải thích: mục 6–7 của `docs/giai_thich/rag_tra_loi.md`.
+
+Sửa tiếp trên nhánh `feat/ducanh-hoi-tro-ly`, chờ xem lại: sang trang khác rồi quay lại vẫn còn cuộc trò chuyện; mỗi người chỉ có một câu đang chờ. Chưa thử với `qwen2.5:3b` thật.
+
+Dưới đây là góp ý ban đầu:
 - **Hiện có:** khung chat, 4 câu gợi ý cố định, trích dẫn bấm được. Rời trang là mất hội thoại; phải chờ xong cả câu mới hiện chữ.
 - **Hướng làm:** hiện chữ dần khi trợ lý đang viết, lưu lịch sử hội thoại, gợi ý câu hỏi theo học phần, làm lại phần nhìn.
 - **Lỗi thấy khi kiểm tra:** cửa sổ rộng khoảng 1200 px, nhãn "Chế độ mock" đè lên mục "Thư viện" trên thanh đầu trang (bản demo).

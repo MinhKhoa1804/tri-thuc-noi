@@ -72,6 +72,8 @@ Phần đã hiện luôn là phần đầu của câu trả lời cuối cùng. 
 
 Việc trả lời chạy ở luồng riêng của máy chủ. Người hỏi đóng trang giữa chừng thì câu trả lời vẫn được viết xong và lưu lại.
 
+Trên giao diện, cuộc trò chuyện đang mở nằm ở `AskContext.jsx`, bên ngoài các trang. Nhờ vậy sang trang khác rồi quay lại vẫn thấy nó, kể cả câu đang viết dở. Tải lại trang thì đọc lại từ lịch sử.
+
 ## 7. Lịch sử trò chuyện và câu hỏi gợi ý
 
 - Nội dung chỉ lưu ở `qa_logs`. Bảng `conversations` và `conversation_turns` chỉ ghi lượt nào thuộc cuộc trò chuyện nào. Xoá cuộc trò chuyện không làm mất nhật ký của giảng viên.
@@ -83,6 +85,7 @@ Việc trả lời chạy ở luồng riêng của máy chủ. Người hỏi đ
 ## 8. Khi nhiều người hỏi cùng lúc
 
 - Mỗi câu hỏi giữ một luồng của máy chủ tới khi LLM viết xong. Tối đa 4 câu cùng lúc, câu thứ 5 nhận lỗi 503 "thử lại sau". Nhờ đó thư viện và tìm kiếm không bị đứng theo.
+- Mỗi người chỉ có một câu đang chờ, hỏi thêm thì nhận lỗi 409. Câu trả lời vẫn được viết tiếp khi người hỏi rời trang, nên nếu không giới hạn thì một người bỏ dở bốn câu là chiếm hết chỗ. Bốn người khác nhau cùng hỏi thì vẫn hết chỗ.
 - Kết nối CSDL được trả lại trước khi gọi LLM.
 - Ollama tắt hoặc thiếu mô hình: chỉ trợ lý báo lỗi 503, các phần khác vẫn chạy.
 

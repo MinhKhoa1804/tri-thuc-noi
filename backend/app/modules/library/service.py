@@ -187,7 +187,7 @@ def version_for_download(
 # ---------- Tải lên và quản lý ----------
 
 
-def _store(file: BinaryIO, filename: str | None) -> storage.StoredFile:
+def store_upload(file: BinaryIO, filename: str | None) -> storage.StoredFile:
     try:
         return storage.save(file, filename or "")
     except storage.UnsupportedFile as exc:
@@ -203,7 +203,7 @@ def add_version(
 
     Đĩa và CSDL không có giao dịch chung, nên nếu ghi CSDL hỏng thì phải tự xoá tệp vừa lưu.
     """
-    stored = _store(file, filename)
+    stored = store_upload(file, filename)
     try:
         db.add(document)
         db.flush()  # lấy document.id khi là tài liệu mới

@@ -54,6 +54,8 @@ Mọi trang có menu tài khoản ở góc phải thanh đầu trang: hồ sơ, 
 
 Lần đầu đăng nhập, người dùng được dẫn qua từng trang bằng hướng dẫn ngắn, nội dung tuỳ theo vai trò. Đọc xong mỗi bước thì bấm “Đã rõ”; có thể bỏ qua và mở lại sau từ menu tài khoản.
 
+Quản trị viên và giảng viên giao việc ở trang Thông báo, mở bằng chuông trên thanh đầu trang. Mỗi thông báo có yêu cầu cụ thể và hạn hoàn thành, được xem lại trước khi gửi. Việc cần làm ngay mang nhãn “Khẩn” và nằm trên đầu danh sách của người nhận cho tới khi họ bấm “Đã hoàn thành”. Người gửi xem được ai chưa đọc, ai chưa xong.
+
 ## 6. Trên điện thoại
 
 ![Trang tìm kiếm trên màn hình rộng 390 điểm ảnh](anh/dien_thoai.png)

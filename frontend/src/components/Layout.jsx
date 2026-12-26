@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { hasRole, useAuth } from "../AuthContext.jsx";
 import { USE_MOCK } from "../api.js";
 import Guide, { guideDone } from "./Guide.jsx";
+import NoticeBell from "./NoticeBell.jsx";
 import StudyNotifier from "./StudyNotifier.jsx";
 import UserMenu from "./UserMenu.jsx";
 
@@ -51,7 +52,7 @@ export default function Layout() {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-            {menuOpen ? "Đóng ✕" : "Menu ☰"}
+            <span className="menu-word">{menuOpen ? "Đóng" : "Menu"}</span> {menuOpen ? "✕" : "☰"}
           </button>
 
           <nav className={`nav-links ${menuOpen ? "open" : ""}`} aria-label="Điều hướng chính">
@@ -72,6 +73,7 @@ export default function Layout() {
             </div>
           </nav>
 
+          <NoticeBell onOpen={() => setMenuOpen(false)} />
           <UserMenu onOpen={() => setMenuOpen(false)} onGuide={() => setGuideOpen(true)} />
         </div>
       </header>

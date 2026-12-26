@@ -14,7 +14,7 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/core/bac
 | Có | Không có, và lý do |
 |---|---|
 | CSDL: tài khoản, học phần, quyền, văn bản đã trích xuất, nhật ký | Chỉ mục tìm kiếm, kho vector: dựng lại được từ CSDL |
-| Tệp học liệu gốc, kèm bản PDF để xem của DOCX và PPTX | Mô hình AI: tải lại được bằng script |
+| Tệp học liệu gốc và tệp đính kèm thông báo, kèm bản PDF để xem của DOCX và PPTX | Mô hình AI: tải lại được bằng script |
 | `manifest.json`: mã băm SHA-256 của từng tệp | `.env`: chứa khoá bí mật, phải cất riêng |
 
 ## 3. Các bước sao lưu

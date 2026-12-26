@@ -10,6 +10,12 @@ Bài tập lớn môn Kỹ thuật lập trình — Nhóm 3.
 - Tesseract OCR có gói ngôn ngữ `vie` (cài bằng `backend\scripts\setup_ocr.ps1`, xem bên dưới)
 - Ollama (để chạy LLM cục bộ; cài bằng `winget install Ollama.Ollama`)
 
+## Cài trên máy Windows mới
+```powershell
+powershell -ExecutionPolicy Bypass -File backend\scripts\cai_dat.ps1
+```
+Tập lệnh tự cài mọi thứ ở trên và mọi bước dưới đây; chi tiết ở `docs/BAN_GIAO.md`. Muốn làm từng bước thì theo phần sau.
+
 ## Chạy khi phát triển
 ```powershell
 cd backend

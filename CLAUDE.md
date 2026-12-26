@@ -1,6 +1,7 @@
 # Tri Thức Nội — Thư viện học liệu số & Trợ lý hỏi đáp — Nhóm 3, BTL Kỹ thuật lập trình
 
 Nhận diện thương hiệu (logo, bảng màu): `docs/brand/README.md`.
+Tình trạng hiện tại và cách làm việc đã thống nhất với Khoa: `docs/BAN_GIAO.md` (đọc trước khi bắt đầu phiên mới).
 
 ## Nhóm
 Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code làm toàn bộ**: mã, học liệu thử nghiệm, bộ câu hỏi đánh giá, báo cáo. Ba thành viên còn lại không có môi trường lập trình và chỉ góp ý; không giao việc cho họ. Khi có góp ý, Khoa gửi để bổ sung hoặc chỉnh sửa. Mỗi thành viên vẫn phụ trách *trình bày* một mô-đun khi bảo vệ:
@@ -31,6 +32,7 @@ Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code làm toàn b
 
 ## Lệnh
 ```
+powershell -ExecutionPolicy Bypass -File backend\scripts\cai_dat.ps1   # máy mới: cài hết và phục hồi dữ liệu
 cd backend; py -V:3.12 -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
 # Dùng Python 3.12: underthesea chưa có wheel cho 3.15 (máy Khoa có cả hai, mặc định là 3.15)
 uvicorn app.main:app --reload          # http://localhost:8000/docs

@@ -8,14 +8,14 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
-| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1; chốt các câu hỏi ở G-04, G-06 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập | G-01 |
-| Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ | |
-| Ngô Đức Hải | Chưa có việc nào được ghi nhận | G-04 (chờ Khoa chốt có làm không), G-06; phần còn lại của G-03 và G-07 |
+| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1 |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | 3 lỗi ở khung hướng dẫn (xem G-08) |
+| Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ; G-06: thông báo và giao việc (trên nhánh, chưa gộp) | Mở yêu cầu gộp cho G-06 |
+| Ngô Đức Hải | Chưa có việc nào được ghi nhận | Phần còn lại của G-03 và G-07 |
 
 Người làm khác với người *trình bày* mô-đun khi bảo vệ; người trình bày ghi ở từng mục `M-xx`. Bảng tự đánh giá đóng góp ở chương 12 của báo cáo do từng người tự điền.
 
-**Thứ tự nên làm cho Hải:** G-06 (vai trò của G-02 đã có) → G-04 nếu Khoa chốt làm → phần còn lại của G-07 → phần còn lại của G-03. Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
+**Thứ tự nên làm cho Hải:** phần còn lại của G-07 → phần còn lại của G-03. Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
 
 ## Mốc
 | Mốc | Tuần | Cần có |
@@ -114,11 +114,12 @@ Khoa giao lại cho Hưng ngày 2026-12-26: đặt máy chủ ở máy của Hư
 - **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì.
 - **Còn lại:** máy chủ không có Office (ví dụ Linux) thì chỉ hiện chữ; nếu G-01 chọn máy như vậy thì cần thêm LibreOffice. Khoa xem lại trên bản thật, chỗ nào chưa ổn thì ghi vào đây.
 
-### G-04 · Lấy tài liệu từ trang học liệu khác — `todo` · người làm: Hải
+### G-04 · Lấy tài liệu từ trang học liệu khác — bỏ, không làm
+**Khoa đã chốt ngày 2026-12-27:** bỏ mục này, giảng viên tự tải tài liệu lên như hiện nay. Nội dung dưới đây giữ lại để tham khảo.
 - **Hiện có:** chỉ nhận tệp tải lên từ máy, có ô ghi giấy phép và nguồn.
 - **Hướng làm:** thêm "Nhập từ đường link" cho nguồn mở, tự ghi nguồn và giấy phép; trang cần đăng nhập hoặc có bản quyền thì chỉ lưu đường link. Phải chặn link trỏ vào mạng nội bộ của máy chủ.
 - **Cần Khoa chốt:** danh sách trang muốn lấy.
-- **Ý kiến của Hưng ngày 2026-12-26:** không cần mục này. Hải chưa nên bắt đầu trước khi Khoa chốt.
+- **Ý kiến của Hưng ngày 2026-12-26:** không cần mục này.
 
 ### G-05 · Trang Hỏi trợ lý còn đơn điệu — `done` · người làm: Hưng, Đức Anh
 **Hưng:** đã gộp vào `main` từ nhánh `feat/hung-hoi-tro-ly`. Câu trả lời hiện dần từng câu đã kiểm tra; lịch sử trò chuyện riêng từng người; gợi ý theo học phần; làm lại phần nhìn; sửa nhãn "Chế độ mock". Giải thích: mục 6–7 của `docs/giai_thich/rag_tra_loi.md`.
@@ -146,13 +147,14 @@ Dưới đây là góp ý ban đầu:
 - **Thông báo** (`components/StudyNotifier.jsx`): chỉ báo cho người tạo, trên trình duyệt đã tạo, ở bất kỳ trang nào.
 - **Chưa làm:** video hướng dẫn.
 
-### G-06 · Thông báo và giao nhiệm vụ gấp — `todo` · người làm: Hải
-Yêu cầu dưới đây Hưng đề xuất chốt ngày 2026-12-26, chờ Khoa xác nhận.
-- **Hiện có:** chưa có.
-- **Người gửi:** hai loại quản trị viên gửi cho mọi người; giảng viên gửi cho lớp mình phụ trách; học viên chỉ nhận.
-- **Tin gồm:** tiêu đề, yêu cầu cụ thể, tệp đính kèm, hạn xử lý, mức độ khẩn, người nhận (từng người, từng lớp, tất cả). Thiếu yêu cầu hoặc hạn thì không cho gửi; có bước xem lại trước khi gửi.
-- **Người nhận:** chuông báo số tin chưa đọc, tin gấp nằm trên cùng, nút "Đã nhận" và "Đã hoàn thành". Người gửi xem được ai chưa đọc, ai chưa xong.
+### G-06 · Thông báo và giao nhiệm vụ gấp — `review` · người làm: Đức Anh
+Trước đây giao cho Hải; Đức Anh nhận làm ngày 2026-12-26. Khoa xác nhận ngày 2026-12-27. Đã xong trên nhánh `feat/ducanh-thong-bao` (tách từ `feat/hung-huong-dan` vì cần bốn vai trò của G-02), chờ xem lại. Giải thích: `docs/giai_thich/thong_bao.md`.
+- **Người gửi:** hai loại quản trị viên gửi cho mọi người, từng lớp, từng người; giảng viên gửi cho học viên lớp mình phụ trách; học viên chỉ nhận.
+- **Tin gồm:** tiêu đề, yêu cầu cụ thể, hạn, tệp đính kèm, nhãn "Khẩn", người nhận. Thiếu yêu cầu, hạn hoặc người nhận thì không gửi được; có bước xem lại trước khi gửi.
+- **Tin khẩn:** có nhãn "Khẩn" cạnh tiêu đề, nằm trên đầu danh sách cho tới khi người nhận hoàn thành; hạn gần đứng trước.
+- **Người nhận:** chuông báo số tin chưa đọc, nút "Đã nhận" và "Đã hoàn thành". Người gửi xem được ai chưa đọc, ai chưa xong.
 - **Không làm:** gửi email; gửi theo khoa/phòng.
+- **Còn lại khi gộp:** ghép với `main` mới (có thêm G-01), chạy đủ kiểm thử trên máy có Tesseract (dự kiến 344), rồi sửa số 321 trong `docs/BAN_GIAO.md`, chương 10 và 11 của báo cáo, slide; thêm `test_notices` (21) vào bảng ở chương 10, sửa `test_backup` từ 21 thành 23; ghép lại tệp Word. Ảnh thanh đầu trang chưa chụp lại.
 
 ---
 

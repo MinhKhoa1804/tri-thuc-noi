@@ -4,7 +4,7 @@ Nhận diện thương hiệu (logo, bảng màu): `docs/brand/README.md`.
 Tình trạng hiện tại và cách làm việc đã thống nhất với Khoa: `docs/BAN_GIAO.md` (đọc trước khi bắt đầu phiên mới).
 
 ## Nhóm
-Từ 2026-12-24 (giai đoạn gấp rút): **Khoa cùng Claude Code làm toàn bộ**: mã, học liệu thử nghiệm, bộ câu hỏi đánh giá, báo cáo. Ba thành viên còn lại không có môi trường lập trình và chỉ góp ý; không giao việc cho họ. Khi có góp ý, Khoa gửi để bổ sung hoặc chỉnh sửa. Mỗi thành viên vẫn phụ trách *trình bày* một mô-đun khi bảo vệ:
+Khoa cùng Claude Code đã làm các chức năng chính, dữ liệu thử nghiệm, báo cáo và slide. Từ 2026-12-26, các thành viên khác cũng nhận việc và tự làm trên nhánh `feat/<tên>-<việc>`; **ai làm việc nào xem bảng ở đầu `docs/TASKS.md`**. Không làm thay mục đã giao cho người khác, trừ khi Khoa bảo. Ngoài ra mỗi thành viên phụ trách *trình bày* một mô-đun khi bảo vệ:
 
 | Thành viên | Mô-đun trình bày khi bảo vệ | Thư mục |
 |---|---|---|

@@ -29,7 +29,7 @@ Phiên trò chuyện cũ nằm lại ở máy cũ. Đọc `CLAUDE.md`, tệp nà
 
 **Cách làm việc Khoa đã thống nhất:**
 - Trả lời bằng tiếng Việt, tránh thuật ngữ, lệnh nào cần chạy thì đưa nguyên lệnh.
-- Chỉ có Khoa và Claude Code làm; không giao việc cho ba thành viên còn lại.
+- Cả nhóm cùng làm, việc của ai ghi ở đầu `docs/TASKS.md`. Không làm thay mục đã giao cho người khác, trừ khi Khoa bảo.
 - Commit trên máy sau mỗi việc; chỉ đẩy lên GitHub hoặc gộp nhánh `ag/*` khi Khoa bảo.
 - Dữ liệu trong `backend/data` là dữ liệu thật của Khoa: thử nghiệm thì dùng CSDL tạm và cổng khác 8000, 5173.
 - CSDL tạo bằng `create_all`, chưa có công cụ nâng cấp: thêm bảng thì được, thêm cột vào bảng cũ thì phải viết bước chuyển đổi.

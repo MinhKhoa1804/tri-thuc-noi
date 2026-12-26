@@ -3,13 +3,14 @@ import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AskProvider } from "./AskContext.jsx";
 import { AuthProvider, ProtectedRoute } from "./AuthContext.jsx";
-import AccountPage from "./pages/AccountPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import AskPage from "./pages/AskPage.jsx";
 import Layout from "./components/Layout.jsx";
 import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
 import LibraryPage from "./pages/LibraryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import PasswordPage from "./pages/PasswordPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
 import ReaderPage from "./pages/ReaderPage.jsx";
 import ReviewPage from "./pages/ReviewPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
@@ -41,7 +42,8 @@ export default function App() {
           <Route path="/ask" element={<AskPage />} />
           <Route path="/study" element={<StudyPage />} />
           <Route path="/study/:id" element={<StudySetPage />} />
-          <Route path="/account" element={<AccountPage />} />
+          <Route path="/account" element={<ProfilePage />} />
+          <Route path="/account/password" element={<PasswordPage />} />
           <Route
             path="/admin"
             element={

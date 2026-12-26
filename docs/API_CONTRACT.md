@@ -59,6 +59,8 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 |---|---|---|---|
 | POST | `/auth/login` | — | `{username,password}` → `{access_token,token_type}` |
 | GET | `/auth/me` | mọi | → `User` |
+| GET | `/auth/profile` | mọi | → `{username,full_name,role,classes:[tên lớp],email,phone,bio}` của chính mình |
+| PUT | `/auth/profile` | mọi | `{email,phone,bio}` (chuỗi rỗng là xoá) → như trên. Họ tên, vai trò, lớp gửi kèm thì bị bỏ qua. Sai dạng thì `422` |
 | GET | `/courses` | mọi | → `Course[]` |
 | POST | `/courses` | admin | `{code,name,chapters:[{order,title}]}` → `Course` |
 | PUT | `/courses/{id}` | admin | `{code,name,chapters:[{id?,order,title}]}` (danh sách chương đầy đủ) → `Course` |

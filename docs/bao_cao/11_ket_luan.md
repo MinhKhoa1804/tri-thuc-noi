@@ -10,7 +10,7 @@ Hệ thống có đủ bảy chức năng bắt buộc và ba chức năng nâng
 | Tìm kiếm | Trang đúng đứng đầu ở 27/30 truy vấn, nằm trong 3 kết quả đầu ở cả 30 truy vấn |
 | Trợ lý | Trả lời đúng 31/45 câu có trong học liệu; trên 20 câu kiểm tra riêng là 11/16 |
 | Dẫn nguồn | Đúng trang ở 40/45 câu |
-| Kiểm thử tự động | 284 trường hợp, tất cả đều đạt |
+| Kiểm thử tự động | 295 trường hợp, tất cả đều đạt |
 
 Phần cốt lõi do nhóm tự xây dựng, không dùng thư viện tìm kiếm hay cơ sở dữ liệu vector: chỉ mục ngược và BM25, chia đoạn, kho vector, trộn hạng, các bước chống bịa, TextRank và gom chủ đề.
 

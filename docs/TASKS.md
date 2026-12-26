@@ -106,13 +106,18 @@ Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` 
 ### G-05 · Trang Hỏi trợ lý còn đơn điệu — `review`
 Đã xong trên nhánh `feat/hung-hoi-tro-ly`, chờ xem lại. Câu trả lời hiện dần từng câu đã kiểm tra; lịch sử trò chuyện riêng từng người; gợi ý theo học phần; làm lại phần nhìn; sửa nhãn "Chế độ mock". Giải thích: mục 6–7 của `docs/giai_thich/rag_tra_loi.md`.
 
-Sửa tiếp trên nhánh `feat/ducanh-hoi-tro-ly`, chờ xem lại: sang trang khác rồi quay lại vẫn còn cuộc trò chuyện; mỗi người chỉ có một câu đang chờ. Chưa thử với `qwen2.5:3b` thật.
+Sửa tiếp trên nhánh `feat/ducanh-hoi-tro-ly`, chờ xem lại: sang trang khác rồi quay lại vẫn còn cuộc trò chuyện; mỗi người chỉ có một câu đang chờ. Đã thử với `qwen2.5:3b` thật khi ghép vào nhánh menu tài khoản: 2 câu trong học liệu trả lời đúng nguồn, 1 câu ngoài học liệu bị từ chối.
 
 Dưới đây là góp ý ban đầu:
 - **Hiện có:** khung chat, 4 câu gợi ý cố định, trích dẫn bấm được. Rời trang là mất hội thoại; phải chờ xong cả câu mới hiện chữ.
 - **Hướng làm:** hiện chữ dần khi trợ lý đang viết, lưu lịch sử hội thoại, gợi ý câu hỏi theo học phần, làm lại phần nhìn.
 - **Lỗi thấy khi kiểm tra:** cửa sổ rộng khoảng 1200 px, nhãn "Chế độ mock" đè lên mục "Thư viện" trên thanh đầu trang (bản demo).
 - **Cần Khoa góp ý thêm** sau khi dùng bản thật.
+
+### G-07 · Menu tài khoản, chế độ sáng/tối, hồ sơ — `review`
+Đã xong trên nhánh `feat/hung-menu-tai-khoan`, chờ xem lại. Ảnh đại diện ở góc phải thanh đầu trang mở ra: hồ sơ, đổi mật khẩu, giao diện (Sáng, Tối, Theo máy), đổi tài khoản, đăng xuất.
+- **Đã quyết:** người dùng chỉ tự sửa email, điện thoại, giới thiệu; họ tên, vai trò, lớp do quản trị viên quản lý. Trang Quản trị chưa hiện email, điện thoại.
+- **Chưa làm:** tải ảnh đại diện lên. Ảnh minh hoạ trong báo cáo và slide vẫn chụp thanh đầu trang cũ, cần chụp lại trước khi nộp.
 
 ### G-06 · Thông báo và giao nhiệm vụ gấp
 - **Hiện có:** chưa có.

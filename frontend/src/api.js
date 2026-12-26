@@ -231,6 +231,19 @@ export async function me() {
   return request("/auth/me");
 }
 
+export async function getProfile() {
+  if (USE_MOCK) {
+    await delay();
+    const { username, full_name, role, class_ids } = requireMockUser();
+    const classes = MOCK_CLASSES.filter((item) => class_ids.includes(item.id)).map((item) => item.name);
+    return { username, full_name, role, classes, email: "", phone: "", bio: "" };
+  }
+  return request("/auth/profile");
+}
+
+/** Chỉ lưu email, điện thoại, giới thiệu; trả về hồ sơ sau khi lưu. */
+export const saveProfile = (body) => change("PUT", "/auth/profile", body);
+
 // ---------- Học phần, Lớp & Tài liệu (contract v0.2) ----------
 
 function getMockPermissions(doc, user) {

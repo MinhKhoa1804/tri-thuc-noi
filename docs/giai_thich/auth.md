@@ -22,12 +22,18 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/core/sec
 | `JWT_SECRET` lấy từ `.env`, thiếu thì sinh ngẫu nhiên | Không để khoá bí mật trong mã nguồn |
 
 ## 3. Quản trị tài khoản và lớp
-Mã nguồn: `auth/admin.py`, chỉ quản trị viên gọi được. Trang **Quản trị** có ba mục: người dùng, lớp, học phần. Mọi người tự đổi mật khẩu ở trang **Đổi mật khẩu**.
+Mã nguồn: `auth/admin.py`, chỉ quản trị viên gọi được. Trang **Quản trị** có ba mục: người dùng, lớp, học phần. Mọi người tự đổi mật khẩu ở trang **Đổi mật khẩu**, mở từ ảnh đại diện ở góc phải.
 
 - **Khoá tài khoản:** bản băm mật khẩu được thay bằng `"!"`. Không mật khẩu nào băm ra chuỗi này nên không đăng nhập được. Nhờ vậy không cần thêm cột vào CSDL đang dùng. Muốn mở khoá thì đặt mật khẩu mới.
 - **Xoá tài khoản:** khoá ngoại trong CSDL chặn việc xoá người đã có tài liệu hoặc nhật ký.
 - **Giảng viên đang có tài liệu** không chuyển thành học viên được, vì người tải lên luôn quản lý được tài liệu của mình.
 - **Xoá lớp** chỉ gỡ thành viên khỏi lớp. Lớp đang được cấp quyền xem tài liệu thì phải gỡ quyền trước.
+
+### Hồ sơ cá nhân
+`GET` và `PUT /auth/profile` trong `auth/router.py`. Không nhận mã người dùng từ bên ngoài mà lấy từ token, nên không ai sửa được hồ sơ người khác.
+
+- **Bảng riêng `user_profiles`**, khoá chính là mã người dùng: mỗi người tối đa một dòng, đọc và ghi theo khoá O(log n). Thêm bảng thì CSDL đang dùng không phải sửa; xoá tài khoản thì hồ sơ tự xoá theo.
+- **Họ tên không tự đổi được**, vì hiện trong nhật ký hỏi đáp mà giảng viên xem lại; đổi được thì có thể giả tên người khác.
 
 ### Nhập danh sách lớp từ Excel
 Mã nguồn: `auth/roster.py` (đọc và ghi tệp, không đụng CSDL) và `import_class` trong `auth/admin.py`. Thư viện `openpyxl` chỉ lấy nội dung từng ô, phần hiểu danh sách do nhóm viết.

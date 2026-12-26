@@ -4,6 +4,8 @@ Mọi đường dẫn có tiền tố `/api`. Xác thực bằng header `Authori
 Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng ISO 8601, giờ UTC có đuôi `Z`.
 Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có hoặc không được xem · 409 xung đột (trùng mã, đang được dùng) · 413 tệp quá lớn (mặc định 50 MB) · 415 sai định dạng tệp · 422 dữ liệu không hợp lệ.
 
+Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_admin` (đồng quản trị viên) · `lecturer` · `student`. Trong bảng dưới, cột vai trò ghi `admin` nghĩa là cả `admin` lẫn `co_admin`, trừ chỗ ghi rõ.
+
 ## Kiểu dữ liệu
 ```jsonc
 // User
@@ -67,9 +69,10 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | DELETE | `/courses/{id}` | admin | → `204`; còn tài liệu thì `409` |
 | POST | `/auth/password` | mọi | `{current_password,new_password}` → `{access_token,token_type}`; token cũ hết hiệu lực, phải lưu token mới. Sai mật khẩu hiện tại thì `422` |
 | GET | `/admin/users?q&role&class_id&page` | admin | → `{items:AdminUser[],total}`, 50 người mỗi trang |
-| POST | `/admin/users` | admin | `{username,full_name,role,password,class_ids?}` → `201 AdminUser`; mật khẩu từ 8 ký tự; trùng tên đăng nhập thì `409` |
-| PATCH | `/admin/users/{id}` | admin | `{full_name?,role?,password?,class_ids?,locked?:true}` → `AdminUser`; đặt mật khẩu mới là mở khoá; `409` khi tự khoá, tự đổi vai trò |
-| DELETE | `/admin/users/{id}` | admin | → `204`; `409` nếu đã có tài liệu hoặc nhật ký |
+| POST | `/admin/users` | admin | `{username,full_name,role,password,class_ids?}` → `201 AdminUser`; mật khẩu từ 8 ký tự; trùng tên đăng nhập thì `409`. Chỉ `admin` tạo được `co_admin` (`403`); không tạo được `admin` (`409`) |
+| PATCH | `/admin/users/{id}` | admin | `{full_name?,role?,password?,class_ids?,locked?:true}` → `AdminUser`; đặt mật khẩu mới là mở khoá; `409` khi tự khoá, tự đổi vai trò, hoặc đổi thành `admin`; `403` khi `co_admin` sửa quản trị viên khác hoặc thêm `co_admin` |
+| DELETE | `/admin/users/{id}` | admin | → `204`; `409` nếu đã có tài liệu hoặc nhật ký; `403` khi `co_admin` xoá quản trị viên khác |
+| POST | `/admin/transfer` | chỉ `admin` | `{user_id,password}` (mật khẩu của người đang chuyển) → `204`; người chuyển thành `co_admin`. Sai mật khẩu `422`; người nhận không phải `co_admin` đang hoạt động `409` |
 | GET, POST | `/admin/classes` | admin | `{code,name}` → `Class` kèm `member_count` |
 | PUT, DELETE | `/admin/classes/{id}` | admin | như trên; xoá lớp đang được cấp quyền thì `409` |
 | POST | `/admin/classes/{id}/import` | admin | multipart: `file` (.xlsx), `confirm` (mặc định `false`, chỉ xem trước) → `{rows:[{line,username,full_name,status,note}],done,accounts_file}`; `status`: `new\|add\|member\|error`; `accounts_file` là tệp .xlsx dạng base64, chỉ có khi vừa tạo tài khoản. Tệp không dùng được thì `422` |

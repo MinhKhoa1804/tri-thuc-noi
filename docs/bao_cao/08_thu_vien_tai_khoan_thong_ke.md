@@ -13,7 +13,7 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/modules/
 
 | Bảng | Vai trò |
 |---|---|
-| `users`, `class_groups`, bảng nối lớp – thành viên | Tài khoản, ba vai trò, lớp |
+| `users`, `class_groups`, bảng nối lớp – thành viên | Tài khoản, bốn vai trò, lớp |
 | `user_profiles` | Email, điện thoại, giới thiệu do người dùng tự điền |
 | `courses`, `chapters` | Học phần và chương có thứ tự |
 | `documents`, `document_versions` | Tài liệu và các phiên bản, kèm mã băm SHA-256, trạng thái xử lý |
@@ -29,11 +29,13 @@ Tệp gốc lưu trên đĩa với tên ngẫu nhiên; CSDL chỉ giữ đườn
 
 | Vai trò | Xem, tải | Quản lý |
 |---|---|---|
-| Quản trị | Tất cả | Tất cả |
+| Quản trị viên tối cao, đồng quản trị viên | Tất cả | Tất cả |
 | Giảng viên | Tài liệu mình tạo và tài liệu được cấp quyền | Tài liệu mình tạo |
 | Học viên | Tài liệu được cấp quyền theo vai trò hoặc lớp | Không |
 
 Điều kiện quyền nằm ngay trong câu SQL. Tìm kiếm và trợ lý cùng dùng một hàm trả về tập phiên bản được xem, nên không có đường vòng để đọc tài liệu bị ẩn. Tài liệu mới mặc định riêng tư.
+
+Hệ thống có đúng một quản trị viên tối cao. Đồng quản trị viên làm được mọi việc quản trị, trừ thêm, sửa, khoá, xoá quản trị viên khác. Quyền tối cao chỉ chuyển được cho một đồng quản trị viên, sau khi nhập lại mật khẩu; việc hạ quyền người cũ và nâng quyền người mới nằm trong một giao dịch nên không bao giờ có hai người cùng giữ quyền.
 
 ### 3.2. Tải tệp lên
 
@@ -72,7 +74,7 @@ Chụp CSDL trước, chép tệp sau, nên bản sao lưu không bao giờ nh�
 
 - Nhập lớp 35 dòng: tạo 30 tài khoản trong khoảng 3 giây; nhập lại lần hai không sinh bản ghi trùng.
 - Gom chủ đề 3.000 câu hỏi: 2–5 giây lần đầu, dưới 0,2 giây các lần sau nhờ nhớ kết quả tách từ.
-- Các quy tắc quyền có kiểm thử tự động cho cả ba vai trò, gồm trường hợp cố đọc, tìm và hỏi về tài liệu không được xem.
+- Các quy tắc quyền có kiểm thử tự động cho cả bốn vai trò, gồm trường hợp cố đọc, tìm và hỏi về tài liệu không được xem.
 
 ## 6. Hạn chế và hướng phát triển
 

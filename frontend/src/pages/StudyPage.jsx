@@ -1,8 +1,9 @@
 // Trang Ôn tập: danh sách bộ thẻ. Giảng viên tạo bộ mới từ một chương hoặc khoảng trang của tài liệu.
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../AuthContext.jsx";
+import { hasRole, useAuth } from "../AuthContext.jsx";
 import * as api from "../api.js";
+import { watchStudySet } from "../components/StudyNotifier.jsx";
 
 const POLL_MS = 4000;
 
@@ -182,7 +183,7 @@ function CreateForm({ onCreated }) {
           </div>
           <p className="muted field-hint">
             Mỗi bộ gồm bản tóm tắt, thẻ ghi nhớ và câu trắc nghiệm. Mô hình chạy ngay trên máy chủ nên một bộ
-            mất vài phút. Bạn có thể rời trang này, nội dung vẫn được sinh tiếp.
+            mất vài phút. Bạn có thể sang trang khác, khi xong sẽ có thông báo.
           </p>
         </>
       )}
@@ -204,7 +205,7 @@ function CreateForm({ onCreated }) {
 
 export default function StudyPage() {
   const { user } = useAuth();
-  const isStaff = user?.role === "lecturer" || user?.role === "admin";
+  const isStaff = hasRole(user, ["lecturer", "admin"]);
   const [sets, setSets] = useState(null);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
@@ -251,7 +252,8 @@ export default function StudyPage() {
 
       {creating && (
         <CreateForm
-          onCreated={() => {
+          onCreated={(created) => {
+            watchStudySet(user.id, created);
             setCreating(false);
             load();
           }}

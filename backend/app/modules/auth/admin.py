@@ -1,7 +1,8 @@
 """Quản trị tài khoản và lớp. Người trình bày: Khoa. Giải thích: docs/giai_thich/auth.md
 
-Quản trị viên không tự khoá, xoá hay hạ quyền chính mình. Mọi thao tác ở đây đều do một quản trị viên
-làm, nên quy tắc này đủ để hệ thống luôn còn ít nhất một quản trị viên dùng được.
+Có đúng một quản trị viên tối cao (`admin`) và nhiều đồng quản trị viên (`co_admin`). Đồng quản trị viên làm
+được mọi việc, trừ thêm, sửa, khoá, xoá quản trị viên khác. Không ai tự khoá, xoá hay đổi vai trò của mình,
+nên quyền tối cao chỉ rời khỏi một người bằng cách chuyển cho người khác (`transfer_admin`).
 """
 
 from __future__ import annotations
@@ -13,13 +14,13 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.contracts import Role
 from app.core.db import get_db
-from app.core.security import LOCKED, hash_password
+from app.core.security import LOCKED, hash_password, verify_password
 from app.modules.auth import roster
 from app.modules.auth.deps import CurrentUser, require_role
 from app.modules.auth.models import ClassGroup, User, class_members
@@ -34,7 +35,7 @@ Db = Annotated[Session, Depends(get_db)]
 
 Username = Annotated[str, StringConstraints(strip_whitespace=True, pattern=f"^{roster.USERNAME.pattern}$")]
 FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
-RoleName = Literal["admin", "lecturer", "student"]
+RoleName = Literal["admin", "co_admin", "lecturer", "student"]
 
 
 class UserIn(BaseModel):
@@ -53,6 +54,11 @@ class UserPatch(BaseModel):
     password: Password | None = None
     class_ids: list[int] | None = None
     locked: Literal[True] | None = None
+
+
+class TransferIn(BaseModel):
+    user_id: int
+    password: str  # mật khẩu của người đang chuyển quyền
 
 
 class UserOut(BaseModel):
@@ -95,6 +101,59 @@ class ImportResult(BaseModel):
 
 def _conflict(message: str) -> HTTPException:
     return HTTPException(status.HTTP_409_CONFLICT, message)
+
+
+def _forbidden(message: str) -> HTTPException:
+    return HTTPException(status.HTTP_403_FORBIDDEN, message)
+
+
+# ---------- Quyền giữa các quản trị viên ----------
+
+
+def _check_target(actor: User, target: User) -> None:
+    """Đồng quản trị viên không động tới quản trị viên khác (được sửa tên, lớp của chính mình)."""
+    if target.is_admin and target.id != actor.id and actor.role != Role.ADMIN.value:
+        raise _forbidden("Chỉ quản trị viên tối cao được sửa, khoá hoặc xoá quản trị viên khác")
+
+
+def _check_new_role(actor: User, role: str) -> None:
+    if role == Role.ADMIN.value:
+        raise _conflict("Chỉ có một quản trị viên tối cao, hãy dùng chức năng chuyển quyền")
+    if role == Role.CO_ADMIN.value and actor.role != Role.ADMIN.value:
+        raise _forbidden("Chỉ quản trị viên tối cao được thêm đồng quản trị viên")
+
+
+@router.post("/admin/transfer", status_code=204)
+def transfer_admin(body: TransferIn, db: Db, admin: CurrentUser) -> None:
+    """Chuyển quyền tối cao cho một đồng quản trị viên; người chuyển thành đồng quản trị viên."""
+    if admin.role != Role.ADMIN.value:
+        raise _forbidden("Chỉ quản trị viên tối cao được chuyển quyền")
+    if not verify_password(body.password, admin.password_hash):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Mật khẩu của bạn không đúng")
+    # Hai lệnh UPDATE có điều kiện trong một giao dịch: hai yêu cầu cùng lúc thì yêu cầu đến sau
+    # không khớp điều kiện nữa, nên không bao giờ có hai người cùng giữ quyền hoặc không ai giữ.
+    gave = db.execute(
+        update(User).where(User.id == admin.id, User.role == Role.ADMIN.value).values(role=Role.CO_ADMIN.value)
+    )
+    took = db.execute(
+        update(User)
+        .where(User.id == body.user_id, User.id != admin.id)
+        .where(User.role == Role.CO_ADMIN.value, User.password_hash != LOCKED)
+        .values(role=Role.ADMIN.value)
+    )
+    if gave.rowcount != 1 or took.rowcount != 1:
+        db.rollback()
+        raise _conflict("Chỉ chuyển được cho một đồng quản trị viên đang hoạt động")
+    db.commit()
+
+
+def keep_one_admin(db: Session) -> None:
+    """Chạy khi khởi động. CSDL cũ có thể có nhiều `admin` ngang quyền: giữ người tạo sớm nhất còn dùng được."""
+    admins = list(db.scalars(select(User).where(User.role == Role.ADMIN.value).order_by(User.id)))
+    admins.sort(key=lambda user: user.password_hash == LOCKED)  # sắp xếp ổn định: người bị khoá xuống cuối
+    for user in admins[1:]:
+        user.role = Role.CO_ADMIN.value
+    db.commit()
 
 
 # ---------- Người dùng ----------
@@ -154,7 +213,8 @@ def list_users(
 
 
 @router.post("/admin/users", status_code=201)
-def create_user(body: UserIn, db: Db) -> UserOut:
+def create_user(body: UserIn, db: Db, admin: CurrentUser) -> UserOut:
+    _check_new_role(admin, body.role)
     # So không phân biệt hoa thường, để không có hai tài khoản "HV01" và "hv01" dễ nhầm
     if db.scalar(select(User.id).where(func.lower(User.username) == body.username.lower())):
         raise _conflict("Tên đăng nhập đã được dùng")
@@ -177,8 +237,11 @@ def create_user(body: UserIn, db: Db) -> UserOut:
 @router.patch("/admin/users/{user_id}")
 def update_user(user_id: int, body: UserPatch, db: Db, admin: CurrentUser) -> UserOut:
     user = _get_user(db, user_id)
+    _check_target(admin, user)
     if user.id == admin.id and (body.locked or body.role not in (None, user.role)):
         raise _conflict("Bạn không thể tự khoá hoặc tự đổi vai trò của mình")
+    if body.role not in (None, user.role):
+        _check_new_role(admin, body.role)
     if body.locked and body.password is not None:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Không thể vừa khoá vừa đặt mật khẩu mới"
@@ -207,6 +270,7 @@ def delete_user(user_id: int, db: Db, admin: CurrentUser) -> None:
     user = _get_user(db, user_id)
     if user.id == admin.id:
         raise _conflict("Bạn không thể tự xoá tài khoản của mình")
+    _check_target(admin, user)
     try:
         db.execute(delete(User).where(User.id == user.id))
         db.commit()

@@ -40,7 +40,7 @@ def test_only_admin(api, users, role):
     calls = [
         ("GET", "/admin/users"), ("POST", "/admin/users"), ("PATCH", f"/admin/users/{target}"),
         ("DELETE", f"/admin/users/{target}"), ("GET", "/admin/classes"), ("POST", "/admin/classes"),
-        ("PUT", "/admin/classes/1"), ("DELETE", "/admin/classes/1"),
+        ("PUT", "/admin/classes/1"), ("DELETE", "/admin/classes/1"), ("POST", "/admin/transfer"),
     ]  # fmt: skip
     for method, path in calls:
         body = {} if method in ("GET", "DELETE") else {"json": {"role": "admin"}}
@@ -132,7 +132,7 @@ def test_document_owner_cannot_become_student(api, db, users):
     add_document(db, users["lecturer"])
     url = f"/admin/users/{users['lecturer'].id}"
     assert api["admin"]("PATCH", url, json={"role": "student"}).status_code == 409
-    assert api["admin"]("PATCH", url, json={"role": "admin"}).status_code == 200
+    assert api["admin"]("PATCH", url, json={"role": "co_admin"}).status_code == 200
 
 
 def test_classes(api, db, users):

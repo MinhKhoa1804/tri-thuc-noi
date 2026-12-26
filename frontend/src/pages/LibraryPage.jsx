@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import * as api from "../api.js";
-import { useAuth } from "../AuthContext.jsx";
+import { hasRole, useAuth } from "../AuthContext.jsx";
 import {
   DOCUMENT_KIND_OPTIONS,
   DocumentKindBadge,
@@ -15,7 +15,7 @@ import LibraryUploadModal from "../components/LibraryUploadModal.jsx";
 export default function LibraryPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const canUpload = user?.role === "lecturer" || user?.role === "admin";
+  const canUpload = hasRole(user, ["lecturer", "admin"]);
 
   const [courses, setCourses] = useState([]);
   const [expandedCourses, setExpandedCourses] = useState({});

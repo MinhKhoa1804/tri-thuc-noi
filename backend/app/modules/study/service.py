@@ -15,7 +15,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.contracts import Page, Role
+from app.contracts import Page
 from app.core.config import settings
 from app.modules.auth.models import User
 from app.modules.library.models import Document, DocumentVersion, PageText
@@ -37,7 +37,7 @@ def _not_found() -> HTTPException:
 
 
 def can_manage(user: User, study_set: StudySet) -> bool:
-    return user.role == Role.ADMIN.value or study_set.created_by == user.id
+    return user.is_admin or study_set.created_by == user.id
 
 
 # ---------- Xem ----------
@@ -52,7 +52,7 @@ def _visible(user: User):
         .join(Document, Document.id == DocumentVersion.document_id)
         .where(can_view_clause(user))
     )
-    if user.role != Role.ADMIN.value:
+    if not user.is_admin:
         shared = StudySet.published & (StudySet.status == "ready")
         query = query.where(or_(shared, StudySet.created_by == user.id))
     return query

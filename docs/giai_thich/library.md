@@ -22,7 +22,7 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/modules/
 ## 3. Phân quyền
 | Vai trò | Xem, tải | Quản lý |
 |---|---|---|
-| Admin | Tất cả | Tất cả |
+| Quản trị viên tối cao, đồng quản trị viên | Tất cả | Tất cả |
 | Giảng viên | Tài liệu mình tạo, cộng tài liệu được cấp quyền | Tài liệu mình tạo |
 | Học viên | Tài liệu được cấp quyền theo vai trò hoặc theo lớp | Không |
 

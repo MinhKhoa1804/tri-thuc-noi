@@ -35,5 +35,7 @@
 | 2026-12-26 | Claude Code | Hưng | Làm lại trang Hỏi trợ lý (G-05): trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Hưng | Thêm menu tài khoản, chế độ sáng/tối, trang hồ sơ (G-07), kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Đức Anh | Trang Hỏi trợ lý (G-05): giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ, kèm kiểm thử | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Thêm vai trò đồng quản trị viên và chức năng chuyển quyền tối cao (G-02), kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Thêm hướng dẫn sử dụng từng bước, nút hiện mật khẩu, thông báo khi tạo xong bộ ôn tập (G-08) | (Người dùng điền sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Khoa | Thử trang Hỏi trợ lý (G-05) với `qwen2.5:3b` thật, chạy lại 295 kiểm thử, cập nhật số liệu trong báo cáo và slide | (Khoa điền sau khi đọc lại) |
 | 2026-12-26 | Claude Code | Khoa | Xem lại G-07, sửa lỗi đổi tài khoản và màu chữ ở chế độ tối; ghi lại ai làm việc nào trong `docs/TASKS.md` | (Khoa điền sau khi đọc lại) |

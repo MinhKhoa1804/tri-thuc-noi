@@ -8,14 +8,14 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
-| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1; chốt các câu hỏi ở G-01, G-02, G-04, G-06 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ | |
+| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1; chốt các câu hỏi ở G-01, G-04, G-06 |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập | |
 | Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ | |
-| Ngô Đức Hải | Chưa có việc nào được ghi nhận | G-01, G-02, G-04, G-06; phần còn lại của G-03 và G-07 |
+| Ngô Đức Hải | Chưa có việc nào được ghi nhận | G-01, G-04 (chờ Khoa chốt có làm không), G-06; phần còn lại của G-03 và G-07 |
 
 Người làm khác với người *trình bày* mô-đun khi bảo vệ; người trình bày ghi ở từng mục `M-xx`. Bảng tự đánh giá đóng góp ở chương 12 của báo cáo do từng người tự điền.
 
-**Thứ tự nên làm cho Hải:** G-02 → G-06 (cần vai trò của G-02) → G-04 → phần còn lại của G-07 → G-01 → phần còn lại của G-03 (tuỳ máy chủ chọn ở G-01). Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
+**Thứ tự nên làm cho Hải:** G-06 (vai trò của G-02 đã có) → G-04 nếu Khoa chốt làm → phần còn lại của G-07 → G-01 → phần còn lại của G-03 (tuỳ máy chủ chọn ở G-01). Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
 
 ## Mốc
 | Mốc | Tuần | Cần có |
@@ -94,18 +94,19 @@ Mỗi bộ ôn tập mới có thêm bản tóm tắt theo mục, dẫn số tra
 
 ## Góp ý ngày 2026-12-26
 
-Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` nếu có liên quan (hiện đang ghi 3 vai trò).
+Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` nếu có liên quan.
 
 ### G-01 · Dùng được từ máy khác (web thật, rồi tới app) — `todo` · người làm: Hải
 - **Hiện có:** chỉ có bản web. Bản đầy đủ chạy trên máy Khoa (`localhost`); Render chỉ có giao diện với dữ liệu giả. Chưa có tệp `.exe`.
 - **Hướng làm:** đưa backend lên một máy chủ dùng chung trước, rồi mới làm app cài từ trình duyệt (PWA) hoặc `.exe`. App chỉ là lớp vỏ, vẫn cần máy chủ đó.
 - **Cần Khoa chốt:** đặt máy chủ ở đâu (một máy trong mạng nội bộ, hay thuê).
 
-### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên — `todo` · người làm: Hải
-- **Hiện có:** 3 vai trò `admin`, `lecturer`, `student`; mọi quản trị viên ngang quyền nhau.
-- **Hướng làm:** chỉ có 1 quản trị viên tối cao; đồng quản trị viên không sửa, khoá, đổi vai trò của quản trị viên khác. Có cách chuyển quyền tối cao cho người khác.
+### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên — `review` · người làm: Hưng
+Đã xong trên nhánh `feat/hung-bon-vai-tro`, chờ xem lại. Giải thích: mục 3 của `docs/giai_thich/auth.md`.
+- **Đã chốt:** đồng quản trị viên (`co_admin`) làm được mọi việc như quản trị viên tối cao (`admin`), trừ thêm, sửa, khoá, xoá, đổi vai trò của quản trị viên khác và chuyển quyền tối cao.
+- **Chuyển quyền:** chỉ cho đồng quản trị viên đang hoạt động, phải nhập lại mật khẩu; người chuyển thành đồng quản trị viên.
 - **Mật khẩu:** chỉ lưu dạng băm nên không ai xem lại được, kể cả quản trị viên tối cao; chỉ đặt lại mật khẩu mới.
-- **Cần Khoa chốt:** đồng quản trị viên được làm những gì.
+- **Còn lại:** nếu quản trị viên tối cao quên mật khẩu thì chưa có cách lấy lại trong ứng dụng. Ảnh trang Quản trị trong báo cáo chưa chụp lại.
 
 ### G-03 · Giao diện tài liệu PDF, Word, PowerPoint sau khi tải lên — phần chính `done` (Khoa, ở M-11), phần còn lại `todo` · người làm: Hải
 - **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì.
@@ -115,6 +116,7 @@ Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` 
 - **Hiện có:** chỉ nhận tệp tải lên từ máy, có ô ghi giấy phép và nguồn.
 - **Hướng làm:** thêm "Nhập từ đường link" cho nguồn mở, tự ghi nguồn và giấy phép; trang cần đăng nhập hoặc có bản quyền thì chỉ lưu đường link. Phải chặn link trỏ vào mạng nội bộ của máy chủ.
 - **Cần Khoa chốt:** danh sách trang muốn lấy.
+- **Ý kiến của Hưng ngày 2026-12-26:** không cần mục này. Hải chưa nên bắt đầu trước khi Khoa chốt.
 
 ### G-05 · Trang Hỏi trợ lý còn đơn điệu — `done` · người làm: Hưng, Đức Anh
 **Hưng:** đã gộp vào `main` từ nhánh `feat/hung-hoi-tro-ly`. Câu trả lời hiện dần từng câu đã kiểm tra; lịch sử trò chuyện riêng từng người; gợi ý theo học phần; làm lại phần nhìn; sửa nhãn "Chế độ mock". Giải thích: mục 6–7 của `docs/giai_thich/rag_tra_loi.md`.
@@ -135,12 +137,19 @@ Dưới đây là góp ý ban đầu:
 - **Khoa xem lại ngày 2026-12-26 và sửa 2 lỗi:** đổi sang tài khoản không được vào trang đang mở (ví dụ từ Quản trị sang học viên) thì về Thư viện thay vì báo "Không có quyền truy cập"; dòng dẫn số trang ở Ôn tập khó đọc khi bật chế độ tối.
 - **Còn lại (`todo`, Hải):** tải ảnh đại diện lên; chụp lại ảnh minh hoạ trong báo cáo và slide vì thanh đầu trang đã đổi. Chụp ở chế độ Sáng, sau khi các mục khác đã xong.
 
+### G-08 · Hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập — `review` · người làm: Hưng
+Đã xong trên nhánh `feat/hung-huong-dan` (tách từ `feat/hung-bon-vai-tro`), chờ xem lại.
+- **Hướng dẫn** (`components/Guide.jsx`): mỗi bước mở đúng trang đang nói tới, nút "Đã rõ" sang bước sau, bước cuối là "Kết thúc". Học viên 5 bước, giảng viên 7, quản trị viên 8. Tự hiện một lần cho mỗi tài khoản trên mỗi trình duyệt; mở lại từ menu tài khoản. Thêm hoặc đổi tên trang thì sửa danh sách `STEPS`.
+- **Thông báo** (`components/StudyNotifier.jsx`): chỉ báo cho người tạo, trên trình duyệt đã tạo, ở bất kỳ trang nào.
+- **Chưa làm:** video hướng dẫn.
+
 ### G-06 · Thông báo và giao nhiệm vụ gấp — `todo` · người làm: Hải
+Yêu cầu dưới đây Hưng đề xuất chốt ngày 2026-12-26, chờ Khoa xác nhận.
 - **Hiện có:** chưa có.
-- **Người gửi:** tiêu đề, yêu cầu cụ thể, tệp đính kèm, hạn xử lý, mức độ khẩn, người nhận (cá nhân, lớp, khoa/phòng). Thiếu yêu cầu hoặc hạn thì không cho gửi; có bước xem lại trước khi gửi.
+- **Người gửi:** hai loại quản trị viên gửi cho mọi người; giảng viên gửi cho lớp mình phụ trách; học viên chỉ nhận.
+- **Tin gồm:** tiêu đề, yêu cầu cụ thể, tệp đính kèm, hạn xử lý, mức độ khẩn, người nhận (từng người, từng lớp, tất cả). Thiếu yêu cầu hoặc hạn thì không cho gửi; có bước xem lại trước khi gửi.
 - **Người nhận:** chuông báo số tin chưa đọc, tin gấp nằm trên cùng, nút "Đã nhận" và "Đã hoàn thành". Người gửi xem được ai chưa đọc, ai chưa xong.
-- **Cần thêm:** khái niệm khoa/phòng (hiện chỉ có lớp).
-- **Cần Khoa chốt:** ai được gửi cho ai; có cần gửi cả email không.
+- **Không làm:** gửi email; gửi theo khoa/phòng.
 
 ---
 

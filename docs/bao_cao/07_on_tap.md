@@ -42,6 +42,8 @@ Khó khăn chính: mô hình ngôn ngữ nhỏ chạy trên CPU chỉ đọc đ�
 
 ### 3.4. Xoá một bộ khi đang sinh
 
+Trong lúc bộ ôn tập đang được sinh, giảng viên có thể sang trang khác; giao diện hỏi lại máy chủ mỗi 4 giây và hiện thông báo khi xong hoặc khi lỗi.
+
 SQLite cấp lại số của bộ vừa xoá cho bộ tạo sau. Nếu luồng nền chỉ hỏi "còn bộ số này không" thì nội dung của bộ cũ có thể ghi nhầm vào bộ mới. Vì vậy trước mỗi lần ghi, hệ thống so cả số lẫn thời điểm tạo, trong cùng giao dịch với việc ghi.
 
 ## 4. Độ phức tạp

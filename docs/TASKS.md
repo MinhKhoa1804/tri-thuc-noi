@@ -79,6 +79,45 @@ Ba thành viên còn lại góp ý sau; có góp ý thì bổ sung hoặc chỉn
 
 ---
 
+## Góp ý của Khoa ngày 2026-12-26 — `todo`, Khoa báo thì mới làm
+
+Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` nếu có liên quan (hiện đang ghi 3 vai trò).
+
+### G-01 · Dùng được từ máy khác (web thật, rồi tới app)
+- **Hiện có:** chỉ có bản web. Bản đầy đủ chạy trên máy Khoa (`localhost`); Render chỉ có giao diện với dữ liệu giả. Chưa có tệp `.exe`.
+- **Hướng làm:** đưa backend lên một máy chủ dùng chung trước, rồi mới làm app cài từ trình duyệt (PWA) hoặc `.exe`. App chỉ là lớp vỏ, vẫn cần máy chủ đó.
+- **Cần Khoa chốt:** đặt máy chủ ở đâu (một máy trong mạng nội bộ, hay thuê).
+
+### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên
+- **Hiện có:** 3 vai trò `admin`, `lecturer`, `student`; mọi quản trị viên ngang quyền nhau.
+- **Hướng làm:** chỉ có 1 quản trị viên tối cao; đồng quản trị viên không sửa, khoá, đổi vai trò của quản trị viên khác. Có cách chuyển quyền tối cao cho người khác.
+- **Mật khẩu:** chỉ lưu dạng băm nên không ai xem lại được, kể cả quản trị viên tối cao; chỉ đặt lại mật khẩu mới.
+- **Cần Khoa chốt:** đồng quản trị viên được làm những gì.
+
+### G-03 · Giao diện tài liệu PDF, Word, PowerPoint sau khi tải lên
+- **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì.
+- **Còn lại:** máy chủ không có Office (ví dụ Linux) thì chỉ hiện chữ; nếu G-01 chọn máy như vậy thì cần thêm LibreOffice. Khoa xem lại trên bản thật, chỗ nào chưa ổn thì ghi vào đây.
+
+### G-04 · Lấy tài liệu từ trang học liệu khác
+- **Hiện có:** chỉ nhận tệp tải lên từ máy, có ô ghi giấy phép và nguồn.
+- **Hướng làm:** thêm "Nhập từ đường link" cho nguồn mở, tự ghi nguồn và giấy phép; trang cần đăng nhập hoặc có bản quyền thì chỉ lưu đường link. Phải chặn link trỏ vào mạng nội bộ của máy chủ.
+- **Cần Khoa chốt:** danh sách trang muốn lấy.
+
+### G-05 · Trang Hỏi trợ lý còn đơn điệu
+- **Hiện có:** khung chat, 4 câu gợi ý cố định, trích dẫn bấm được. Rời trang là mất hội thoại; phải chờ xong cả câu mới hiện chữ.
+- **Hướng làm:** hiện chữ dần khi trợ lý đang viết, lưu lịch sử hội thoại, gợi ý câu hỏi theo học phần, làm lại phần nhìn.
+- **Lỗi thấy khi kiểm tra:** cửa sổ rộng khoảng 1200 px, nhãn "Chế độ mock" đè lên mục "Thư viện" trên thanh đầu trang (bản demo).
+- **Cần Khoa góp ý thêm** sau khi dùng bản thật.
+
+### G-06 · Thông báo và giao nhiệm vụ gấp
+- **Hiện có:** chưa có.
+- **Người gửi:** tiêu đề, yêu cầu cụ thể, tệp đính kèm, hạn xử lý, mức độ khẩn, người nhận (cá nhân, lớp, khoa/phòng). Thiếu yêu cầu hoặc hạn thì không cho gửi; có bước xem lại trước khi gửi.
+- **Người nhận:** chuông báo số tin chưa đọc, tin gấp nằm trên cùng, nút "Đã nhận" và "Đã hoàn thành". Người gửi xem được ai chưa đọc, ai chưa xong.
+- **Cần thêm:** khái niệm khoa/phòng (hiện chỉ có lớp).
+- **Cần Khoa chốt:** ai được gửi cho ai; có cần gửi cả email không.
+
+---
+
 ## Việc của Antigravity
 
 ### AG-01 · Khung giao diện, lớp gọi API, dữ liệu giả, trang đăng nhập — `done`

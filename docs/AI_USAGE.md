@@ -44,3 +44,4 @@
 | 2026-12-26 | Claude Code | Hưng | Cho cài web như ứng dụng (G-01): tệp khai báo, biểu tượng từ logo của nhóm, nút cài | (Người dùng điền sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Khoa | Xem lại G-01, G-02, G-08 của Hưng: chạy kiểm thử, thử phân quyền và bảo mật trên bản sao dữ liệu; cập nhật bảng việc | (Khoa điền sau khi đọc lại) |
 | 2026-12-27 | Claude Code | Khoa | Xem lại G-06 của Đức Anh: chạy kiểm thử, thử quyền gửi và giao diện trên bản sao dữ liệu; gộp vào `main`, cập nhật báo cáo và slide | (Khoa điền sau khi đọc lại) |
+| 2026-12-27 | Claude Code | Hưng | Sửa 3 lỗi của khung hướng dẫn (G-08) | (Người dùng điền sau khi đọc lại mã) |

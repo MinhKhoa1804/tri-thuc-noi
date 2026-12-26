@@ -9,7 +9,7 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
 | Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | 3 lỗi ở khung hướng dẫn (xem G-08) |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | Đọc lại mã các mục đã làm và ghi thêm vào cột cuối `docs/AI_USAGE.md` |
 | Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ; G-06: thông báo và giao việc | |
 | Ngô Đức Hải | Chưa có việc nào được ghi nhận | Phần còn lại của G-03 và G-07 |
 

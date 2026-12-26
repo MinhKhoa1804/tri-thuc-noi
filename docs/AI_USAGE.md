@@ -32,16 +32,17 @@
 | 2026-12-25 | Claude Code | Khoa | Sửa lỗi nội dung tài liệu vừa xoá ghi nhầm vào tài liệu mới, kèm kiểm thử | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-25 | Claude Code | Khoa | Soạn slide bảo vệ và lời nói gợi ý (`docs/slide/`) | (Khoa điền sau khi đọc lại) |
 | 2026-12-26 | Claude Code | Khoa | Viết tập lệnh cài đặt trên máy mới (`backend/scripts/cai_dat.ps1`) và tài liệu bàn giao | (Khoa điền sau khi đọc lại) |
-| 2026-12-26 | Claude Code | Hưng | Làm lại trang Hỏi trợ lý (G-05): trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
-| 2026-12-26 | Claude Code | Hưng | Thêm menu tài khoản, chế độ sáng/tối, trang hồ sơ (G-07), kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Làm lại trang Hỏi trợ lý (G-05): trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, kèm kiểm thử và tài liệu | Hưng chọn làm mục này từ góp ý của nhóm. (Hưng ghi thêm sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Thêm menu tài khoản, chế độ sáng/tối, trang hồ sơ (G-07), kèm kiểm thử và tài liệu | Hưng đề xuất menu ở ảnh đại diện và các mục trong đó: sáng/tối, đổi tài khoản, đổi mật khẩu, hồ sơ, đăng xuất. (Hưng ghi thêm sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Đức Anh | Trang Hỏi trợ lý (G-05): giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ, kèm kiểm thử | (Người dùng điền sau khi đọc lại mã) |
-| 2026-12-26 | Claude Code | Hưng | Thêm vai trò đồng quản trị viên và chức năng chuyển quyền tối cao (G-02), kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
-| 2026-12-26 | Claude Code | Hưng | Thêm hướng dẫn sử dụng từng bước, nút hiện mật khẩu, thông báo khi tạo xong bộ ôn tập (G-08) | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Thêm vai trò đồng quản trị viên và chức năng chuyển quyền tối cao (G-02), kèm kiểm thử và tài liệu | Hưng duyệt phạm vi quyền theo đề xuất và quyết định làm trước G-06. (Hưng ghi thêm sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Thêm hướng dẫn sử dụng từng bước, nút hiện mật khẩu, thông báo khi tạo xong bộ ôn tập (G-08) | Hưng đưa ra yêu cầu cho cả ba phần, gồm cách đi từng bước với nút "Đã rõ" và "Kết thúc". (Hưng ghi thêm sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Đức Anh | Thêm trang Thông báo và giao việc, việc khẩn nằm trên đầu (G-06), kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Khoa | Thử trang Hỏi trợ lý (G-05) với `qwen2.5:3b` thật, chạy lại 295 kiểm thử, cập nhật số liệu trong báo cáo và slide | (Khoa điền sau khi đọc lại) |
 | 2026-12-26 | Claude Code | Khoa | Xem lại G-07, sửa lỗi đổi tài khoản và màu chữ ở chế độ tối; ghi lại ai làm việc nào trong `docs/TASKS.md` | (Khoa điền sau khi đọc lại) |
-| 2026-12-26 | Claude Code | Hưng | Chuẩn bị mở máy chủ ra Internet (G-01): phục vụ giao diện, chặn dò mật khẩu, đổi mật khẩu mẫu, tập lệnh bật máy chủ, kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
-| 2026-12-26 | Claude Code | Hưng | Cho cài web như ứng dụng (G-01): tệp khai báo, biểu tượng từ logo của nhóm, nút cài | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Chuẩn bị mở máy chủ ra Internet (G-01): phục vụ giao diện, chặn dò mật khẩu, đổi mật khẩu mẫu, tập lệnh bật máy chủ, kèm kiểm thử và tài liệu | Hưng chọn đặt máy chủ ở máy mình và mở qua Internet; tự đổi mật khẩu mẫu, cài Tailscale, bật máy chủ, thử bằng điện thoại dùng 4G. (Hưng ghi thêm sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Cho cài web như ứng dụng (G-01): tệp khai báo, biểu tượng từ logo của nhóm, nút cài | Hưng tự cài thử trên điện thoại thật, dùng được. (Hưng ghi thêm sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Khoa | Xem lại G-01, G-02, G-08 của Hưng: chạy kiểm thử, thử phân quyền và bảo mật trên bản sao dữ liệu; cập nhật bảng việc | (Khoa điền sau khi đọc lại) |
 | 2026-12-27 | Claude Code | Khoa | Xem lại G-06 của Đức Anh: chạy kiểm thử, thử quyền gửi và giao diện trên bản sao dữ liệu; gộp vào `main`, cập nhật báo cáo và slide | (Khoa điền sau khi đọc lại) |
-| 2026-12-27 | Claude Code | Hưng | Sửa 3 lỗi của khung hướng dẫn (G-08) | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-27 | Claude Code | Hưng | Sửa 3 lỗi của khung hướng dẫn (G-08) | Khoa tìm ra lỗi và duyệt bản sửa. (Hưng ghi thêm sau khi đọc lại mã) |
+| 2026-12-27 | Claude Code | Hưng | Đưa bản mới vào máy chủ đang chạy, kiểm tra qua Internet, giả lập 24 người dùng cùng lúc trên bản sao dữ liệu | Hưng tự sao lưu dữ liệu và cập nhật máy chủ lên bản có phần thông báo. |

@@ -1,8 +1,10 @@
 // Bố cục chung: thanh điều hướng, ẩn mục theo vai trò, hỗ trợ thu gọn trên điện thoại.
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { hasRole, useAuth } from "../AuthContext.jsx";
 import { USE_MOCK } from "../api.js";
+import Guide, { guideDone } from "./Guide.jsx";
+import StudyNotifier from "./StudyNotifier.jsx";
 import UserMenu from "./UserMenu.jsx";
 
 const NAV_ITEMS = [
@@ -17,7 +19,10 @@ const NAV_ITEMS = [
 
 export default function Layout() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Lần đầu dùng thì tự mở hướng dẫn, nhưng không chen vào khi người dùng vào thẳng một trang bằng đường dẫn
+  const [guideOpen, setGuideOpen] = useState(() => pathname === "/" && !guideDone(user));
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => !item.roles || hasRole(user, item.roles)
@@ -67,13 +72,16 @@ export default function Layout() {
             </div>
           </nav>
 
-          <UserMenu onOpen={() => setMenuOpen(false)} />
+          <UserMenu onOpen={() => setMenuOpen(false)} onGuide={() => setGuideOpen(true)} />
         </div>
       </header>
 
       <main className="main-content">
         <Outlet />
       </main>
+
+      <StudyNotifier userId={user.id} />
+      {guideOpen && <Guide user={user} onClose={() => setGuideOpen(false)} />}
     </div>
   );
 }

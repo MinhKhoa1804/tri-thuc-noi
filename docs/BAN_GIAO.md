@@ -25,7 +25,7 @@ Phiên trò chuyện cũ nằm lại ở máy cũ. Đọc `CLAUDE.md`, tệp nà
 
 **Đã xong:** mọi chức năng của đề (M-01 đến M-15), báo cáo, slide, 309 kiểm thử đều đạt. Dữ liệu có 24 tài khoản giả lập và 19 tài liệu, trong đó 18 học liệu mẫu.
 
-**Đang chờ:** G-06 (thông báo, giao việc) đã chốt yêu cầu, làm tiếp theo. G-01 chờ chốt nơi đặt máy chủ. G-02, G-03, G-05, G-07 chờ xem lại. G-04 không làm. Chi tiết ở `docs/TASKS.md`.
+**Đang chờ:** G-06 (thông báo, giao việc) đã chốt yêu cầu, làm tiếp theo. G-01 chờ chốt nơi đặt máy chủ. G-02, G-03, G-05, G-07, G-08 chờ xem lại. G-04 không làm. Chi tiết ở `docs/TASKS.md`.
 
 **Cách làm việc Khoa đã thống nhất:**
 - Trả lời bằng tiếng Việt, tránh thuật ngữ, lệnh nào cần chạy thì đưa nguyên lệnh.

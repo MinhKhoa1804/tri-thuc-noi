@@ -374,6 +374,139 @@ mark {
   border-radius: 0 0 8px 8px;
 }
 
+/* ---------- Nút hiện mật khẩu ---------- */
+.password-field {
+  position: relative;
+}
+
+.form-group .password-field input {
+  padding-right: 64px;
+}
+
+/* Edge tự thêm nút hiện mật khẩu riêng, ẩn đi để không có hai nút */
+.password-field input::-ms-reveal {
+  display: none;
+}
+
+.password-field button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 58px;
+  border: none;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-field button:focus-visible,
+.guide-skip:focus-visible {
+  outline: 2px solid var(--brand-cyan);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* ---------- Thông báo nổi ---------- */
+.toast-stack {
+  position: fixed;
+  top: 80px;
+  right: 16px;
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none; /* khoảng trống giữa các thông báo vẫn bấm xuyên qua được */
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--success-text);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.toast-error {
+  border-left-color: var(--danger-bg);
+}
+
+.toast-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ---------- Hướng dẫn sử dụng ---------- */
+.guide {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  width: min(400px, calc(100vw - 24px));
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 2px solid var(--link);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+}
+
+.guide-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.guide-skip {
+  border: none;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.guide-progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--brand-blue);
+}
+
+.guide-body {
+  overflow-y: auto;
+}
+
+.guide-body h2 {
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+
+.guide-body ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.guide-body li {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 768px) {
+  .guide {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
 /* ---------- Hồ sơ ---------- */
 .profile-layout {
   display: grid;

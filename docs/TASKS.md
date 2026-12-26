@@ -118,6 +118,12 @@ Dưới đây là góp ý ban đầu:
 - **Đã quyết:** người dùng chỉ tự sửa email, điện thoại, giới thiệu; họ tên, vai trò, lớp do quản trị viên quản lý. Trang Quản trị chưa hiện email, điện thoại.
 - **Chưa làm:** tải ảnh đại diện lên. Ảnh minh hoạ trong báo cáo và slide vẫn chụp thanh đầu trang cũ, cần chụp lại trước khi nộp.
 
+### G-08 · Hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập — `review`
+Đã xong trên nhánh `feat/hung-huong-dan` (tách từ `feat/hung-bon-vai-tro`), chờ xem lại.
+- **Hướng dẫn** (`components/Guide.jsx`): mỗi bước mở đúng trang đang nói tới, nút "Đã rõ" sang bước sau, bước cuối là "Kết thúc". Học viên 5 bước, giảng viên 7, quản trị viên 8. Tự hiện một lần cho mỗi tài khoản trên mỗi trình duyệt; mở lại từ menu tài khoản. Thêm hoặc đổi tên trang thì sửa danh sách `STEPS`.
+- **Thông báo** (`components/StudyNotifier.jsx`): chỉ báo cho người tạo, trên trình duyệt đã tạo, ở bất kỳ trang nào.
+- **Chưa làm:** video hướng dẫn.
+
 ### G-06 · Thông báo và giao nhiệm vụ gấp — `todo`, đã chốt ngày 2026-12-26
 - **Hiện có:** chưa có.
 - **Người gửi:** hai loại quản trị viên gửi cho mọi người; giảng viên gửi cho lớp mình phụ trách; học viên chỉ nhận.

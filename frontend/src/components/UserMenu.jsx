@@ -5,7 +5,7 @@ import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
 import { THEMES, useTheme } from "../theme.js";
 import Avatar from "./Avatar.jsx";
 
-export default function UserMenu({ onOpen }) {
+export default function UserMenu({ onOpen, onGuide }) {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -69,6 +69,16 @@ export default function UserMenu({ onOpen }) {
           <Link to="/account/password" className="user-menu-item" onClick={() => setOpen(false)}>
             Đổi mật khẩu
           </Link>
+          <button
+            type="button"
+            className="user-menu-item"
+            onClick={() => {
+              setOpen(false);
+              onGuide();
+            }}
+          >
+            Hướng dẫn sử dụng
+          </button>
           <fieldset className="theme-choice">
             <legend>Giao diện</legend>
             {THEMES.map(({ value, label }) => (

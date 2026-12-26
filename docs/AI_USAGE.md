@@ -32,3 +32,4 @@
 | 2026-12-25 | Claude Code | Khoa | Sửa lỗi nội dung tài liệu vừa xoá ghi nhầm vào tài liệu mới, kèm kiểm thử | (Khoa điền sau khi đọc lại mã) |
 | 2026-12-25 | Claude Code | Khoa | Soạn slide bảo vệ và lời nói gợi ý (`docs/slide/`) | (Khoa điền sau khi đọc lại) |
 | 2026-12-26 | Claude Code | Khoa | Viết tập lệnh cài đặt trên máy mới (`backend/scripts/cai_dat.ps1`) và tài liệu bàn giao | (Khoa điền sau khi đọc lại) |
+| 2026-12-26 | Claude Code | Hưng | Làm lại trang Hỏi trợ lý (G-05): trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |

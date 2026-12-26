@@ -1,309 +1,246 @@
-// Trang Hỏi trợ lý (RAG): giao diện chat, trích dẫn [i] bấm được, phân biệt found=false.
-import { useEffect, useRef, useState } from "react";
+// Trang Hỏi trợ lý (RAG): lịch sử trò chuyện, câu trả lời hiện dần, nguồn [i] bấm được.
+// Cuộc trò chuyện đang mở nằm trong địa chỉ (?c=12) nên tải lại trang vẫn còn.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import * as api from "../api.js";
-import AnswerText from "../components/AnswerText.jsx";
+import ChatTurn from "../components/ChatTurn.jsx";
 import CitationPanel from "../components/CitationPanel.jsx";
+import ConversationList from "../components/ConversationList.jsx";
 
 const MAX_QUESTION_LEN = 500;
+const NO_SOURCE = { turnKey: null, index: null };
 
-const SAMPLE_QUESTIONS = [
-  "Quicksort có độ phức tạp bao nhiêu?",
-  "Ngăn xếp hoạt động theo nguyên lý nào?",
-  "Câu lệnh JOIN trong SQL dùng để làm gì?",
-  "Môn học này có thi thực hành cuối kỳ không?",
-];
+function toTurn({ id, question, course_id, answer, found, citations }) {
+  return { key: `log-${id}`, question, courseId: course_id, text: answer, found, citations, pending: false };
+}
 
 export default function AskPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openId = Number(searchParams.get("c")) || null;
+
   const [courses, setCourses] = useState([]);
-  const [loadingCourses, setLoadingCourses] = useState(true);
-  const [coursesError, setCoursesError] = useState("");
-  const [selectedCourseId, setSelectedCourseId] = useState("");
+  const [courseId, setCourseId] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+  const [history, setHistory] = useState(null);
+  const [historyError, setHistoryError] = useState("");
 
-  const [messages, setMessages] = useState([]);
-  const [questionInput, setQuestionInput] = useState("");
-  const [asking, setAsking] = useState(false);
+  const [turns, setTurns] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [input, setInput] = useState("");
   const [error, setError] = useState("");
+  const [source, setSource] = useState(NO_SOURCE);
 
-  // Lưu tin nhắn và vị trí trích dẫn đang mở trong khung trích dẫn.
-  const [activeSource, setActiveSource] = useState({ messageId: null, index: null });
-
-  const latestFetch = useRef(0);
-  const msgSeq = useRef(0);
-  const threadEndRef = useRef(null);
+  // Mỗi lần mở cuộc trò chuyện khác thì tăng `view`; kết quả về trễ của lần mở trước sẽ bị bỏ qua.
+  const view = useRef(0);
+  const shownId = useRef(null); // cuộc trò chuyện mà `turns` đang chứa
+  const turnSeq = useRef(0);
+  const leave = useRef(null); // huỷ mọi luồng đang nghe khi rời trang
+  const threadRef = useRef(null);
+  const inputRef = useRef(null);
   const panelRef = useRef(null);
 
-  useEffect(() => {
-    let active = true;
-    async function loadCourses() {
-      setLoadingCourses(true);
-      setCoursesError("");
-      try {
-        const list = await api.listCourses();
-        if (active) setCourses(list);
-      } catch (err) {
-        if (active) {
-          setCoursesError(err.message || "Không tải được danh sách học phần.");
-        }
-      } finally {
-        if (active) setLoadingCourses(false);
-      }
+  const asking = turns.some((turn) => turn.pending);
+
+  const reloadHistory = useCallback(async () => {
+    try {
+      setHistory(await api.listConversations());
+      setHistoryError("");
+    } catch (err) {
+      setHistoryError(err.message);
     }
-    loadCourses();
-    return () => {
-      active = false;
-    };
   }, []);
 
   useEffect(() => {
-    if (messages.length > 0 || asking) {
-      threadEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }, [messages.length, asking]);
+    leave.current = new AbortController();
+    const controller = leave.current;
+    reloadHistory();
+    api.listCourses().then(setCourses, (err) => setError(err.message));
+    return () => controller.abort();
+  }, [reloadHistory]);
 
-  // Trên điện thoại khung trích dẫn nằm dưới hội thoại: cuộn tới để người dùng thấy nguồn vừa chọn.
   useEffect(() => {
-    if (activeSource.index !== null) {
+    let active = true;
+    // Gợi ý chỉ để tiện dùng: tải lỗi thì không hiện, không báo
+    api.listSuggestions(courseId).then(
+      (list) => active && setSuggestions(list),
+      () => active && setSuggestions([])
+    );
+    return () => {
+      active = false;
+    };
+  }, [courseId]);
+
+  const showConversation = useCallback(async (id) => {
+    const mine = ++view.current;
+    shownId.current = id;
+    setTurns([]);
+    setError("");
+    setSource(NO_SOURCE);
+    setLoading(id !== null);
+    if (id === null) return;
+    try {
+      const detail = await api.getConversation(id);
+      if (mine === view.current) setTurns(detail.turns.map(toTurn));
+    } catch (err) {
+      if (mine === view.current) setError(err.message);
+    } finally {
+      if (mine === view.current) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (openId !== shownId.current) showConversation(openId);
+  }, [openId, showConversation]);
+
+  // Luôn thấy phần mới nhất của hội thoại
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (thread && turns.length > 0) thread.scrollTop = thread.scrollHeight;
+  }, [turns]);
+
+  // Trên điện thoại khung nguồn nằm dưới hội thoại: cuộn tới để người dùng thấy nguồn vừa chọn.
+  useEffect(() => {
+    if (source.index !== null) {
       panelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [activeSource]);
+  }, [source]);
 
-  async function submitQuestion(rawText) {
-    const trimmed = String(rawText ?? "").trim();
-    if (!trimmed || asking) return;
-    if (trimmed.length > MAX_QUESTION_LEN) {
-      setError(`Câu hỏi tối đa ${MAX_QUESTION_LEN} ký tự.`);
-      return;
-    }
+  // Ô nhập cao dần theo nội dung (giới hạn trong CSS)
+  useEffect(() => {
+    const box = inputRef.current;
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight}px`;
+  }, [input]);
 
-    const turn = ++latestFetch.current;
-    const courseId = selectedCourseId ? Number(selectedCourseId) : undefined;
+  async function submit(rawText) {
+    const question = rawText.trim();
+    if (!question || asking || loading) return;
 
-    setAsking(true);
+    const mine = view.current;
+    const conversationId = shownId.current;
+    const { signal } = leave.current;
+    const scope = courseId ? Number(courseId) : null;
+    const key = `new-${++turnSeq.current}`;
+    const update = (changes) => {
+      if (mine !== view.current) return;
+      setTurns((prev) => prev.map((turn) => (turn.key === key ? { ...turn, ...changes } : turn)));
+    };
+
     setError("");
+    setInput("");
+    setTurns((prev) => [
+      ...prev,
+      { key, question, courseId: scope, text: "", found: true, citations: [], pages: null, pending: true },
+    ]);
 
     try {
-      const answer = await api.ask(trimmed, courseId);
-      if (turn !== latestFetch.current) return;
-
-      const userMsgId = ++msgSeq.current;
-      const botMsgId = ++msgSeq.current;
-      const citations = Array.isArray(answer?.citations) ? answer.citations : [];
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: userMsgId,
-          role: "user",
-          text: trimmed,
-          courseId: courseId || null,
-        },
-        {
-          id: botMsgId,
-          role: "assistant",
-          text: answer?.text || "",
-          found: Boolean(answer?.found),
-          citations,
-        },
-      ]);
-      // Chỉ xoá ô nhập sau khi gửi thành công; lỗi 503/mạng vẫn giữ nguyên câu hỏi để gửi lại.
-      setQuestionInput("");
-      if (citations.length > 0) {
-        setActiveSource({ messageId: botMsgId, index: null });
+      const done = await api.askStream(question, {
+        course_id: scope,
+        conversation_id: conversationId,
+        signal,
+        onEvent: (event) => update(event.type === "reading" ? { pages: event.pages } : { text: event.text }),
+      });
+      if (signal.aborted) return;
+      const { text, found, citations } = done.answer;
+      update({ text, found, citations, pending: false });
+      if (mine === view.current) {
+        if (done.conversation_id !== conversationId) {
+          shownId.current = done.conversation_id; // đổi trước địa chỉ, để không tải lại thứ đang hiện
+          setSearchParams(done.conversation_id ? { c: String(done.conversation_id) } : {}, { replace: true });
+        }
+      } else if (done.conversation_id === shownId.current) {
+        // Người dùng đã sang chỗ khác rồi quay lại trước khi có câu trả lời
+        showConversation(done.conversation_id);
       }
+      reloadHistory();
     } catch (err) {
-      if (turn !== latestFetch.current) return;
-      // Giữ nguyên câu hỏi trong ô nhập và hiện nguyên văn detail từ API.
-      setError(err.message || "Không thể gửi câu hỏi tới trợ lý.");
-    } finally {
-      if (turn === latestFetch.current) {
-        setAsking(false);
-      }
+      if (signal.aborted || mine !== view.current) return;
+      // Bỏ lượt hỏng và trả câu hỏi về ô nhập để gửi lại, trừ khi người dùng đã gõ câu khác
+      setTurns((prev) => prev.filter((turn) => turn.key !== key));
+      setInput((current) => current || question);
+      setError(err.message);
     }
   }
 
-  function handleFormSubmit(event) {
-    event.preventDefault();
-    submitQuestion(questionInput);
+  function startNew() {
+    if (openId === null) showConversation(null);
+    else setSearchParams({});
+    inputRef.current?.focus();
+  }
+
+  async function removeConversation(id) {
+    try {
+      await api.deleteConversation(id);
+      if (id === shownId.current) startNew();
+      reloadHistory();
+    } catch (err) {
+      setHistoryError(err.message);
+    }
   }
 
   function handleKeyDown(event) {
     // isComposing: Enter đang dùng để chốt chữ của bộ gõ tiếng Việt, chưa phải để gửi
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      submitQuestion(questionInput);
+      submit(input);
     }
   }
 
-  function handleClearChat() {
-    latestFetch.current += 1;
-    setAsking(false);
-    setMessages([]);
-    setError("");
-    setActiveSource({ messageId: null, index: null });
-  }
-
-  function handleSelectCitation(messageId, citationIndex) {
-    setActiveSource({ messageId, index: citationIndex });
-  }
-
-  const activeMessage = messages.find((m) => m.id === activeSource.messageId);
-  const activeCitations = activeMessage?.citations || [];
-  const courseMap = Object.fromEntries(courses.map((c) => [c.id, c]));
+  const courseCodes = Object.fromEntries(courses.map((course) => [course.id, course.code]));
+  const sourceTurn = turns.find((turn) => turn.key === source.turnKey);
+  const showSource = Boolean(sourceTurn) && source.index !== null;
 
   return (
     <div className="ask-page">
       <div className="page-header">
         <div>
-          <h1>Trợ lý hỏi đáp học liệu</h1>
+          <h1>Hỏi trợ lý</h1>
           <p className="muted">
-            Đặt câu hỏi dựa trên học liệu được cấp quyền; bấm số nguồn{" "}
-            <code>[1]</code> để đối chiếu đoạn trích gốc.
+            Trả lời từ học liệu bạn được xem. Bấm số nguồn <code>[1]</code> để đối chiếu đoạn gốc.
           </p>
-        </div>
-
-        <div className="ask-header-controls">
-          <select
-            className="search-course-select"
-            aria-label="Chọn học phần khi hỏi trợ lý"
-            value={selectedCourseId}
-            onChange={(e) => setSelectedCourseId(e.target.value)}
-            disabled={loadingCourses || asking}
-          >
-            <option value="">Tất cả học phần</option>
-            {courses.map((course) => (
-              <option key={course.id} value={course.id}>
-                {course.code} — {course.name}
-              </option>
-            ))}
-          </select>
-
-          {messages.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleClearChat}
-            >
-              Cuộc trò chuyện mới
-            </button>
-          )}
         </div>
       </div>
 
-      {coursesError && (
-        <div className="alert alert-error" role="alert">
-          {coursesError}
-        </div>
-      )}
+      <div className={`ask-layout ${showSource ? "with-source" : ""}`}>
+        <ConversationList
+          items={history}
+          error={historyError}
+          activeId={openId}
+          onNew={startNew}
+          onOpen={(id) => setSearchParams({ c: String(id) })}
+          onDelete={removeConversation}
+        />
 
-      <div className="ask-layout">
         <section className="card ask-chat-card" aria-label="Hội thoại hỏi đáp">
-          <div className="ask-thread">
-            {messages.length === 0 && !asking ? (
+          <div className="ask-thread" ref={threadRef}>
+            {loading && <p className="muted">Đang mở cuộc trò chuyện...</p>}
+            {!loading && turns.length === 0 && (
               <div className="ask-empty">
-                <h2>Bắt đầu đặt câu hỏi</h2>
-                <p className="muted">
-                  Trợ lý chỉ trả lời dựa trên học liệu hiện có và luôn ghi kèm
-                  nguồn trích dẫn. Chọn một câu mẫu bên dưới hoặc tự nhập câu hỏi:
-                </p>
-                <div className="ask-samples">
-                  {SAMPLE_QUESTIONS.map((sample) => (
-                    <button
-                      key={sample}
-                      type="button"
-                      className="suggestion-chip"
-                      onClick={() => {
-                        setQuestionInput(sample);
-                        submitQuestion(sample);
-                      }}
-                    >
-                      {sample}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              messages.map((msg) => {
-                if (msg.role === "user") {
-                  const course = msg.courseId ? courseMap[msg.courseId] : null;
-                  return (
-                    <div key={msg.id} className="chat-row chat-row-user">
-                      <div className="chat-bubble chat-bubble-user">
-                        <div className="chat-meta">
-                          <span>Bạn</span>
-                          {course && <span className="badge badge-neutral">{course.code}</span>}
-                        </div>
-                        <p className="chat-user-text">{msg.text}</p>
-                      </div>
+                <img src="/logo.webp" alt="" className="ask-empty-logo" />
+                <h2>Bạn muốn hỏi gì về học liệu?</h2>
+                {suggestions.length > 0 && (
+                  <>
+                    <p className="muted">Thử một câu có trong học liệu:</p>
+                    <div className="ask-samples">
+                      {suggestions.map((sample) => (
+                        <button key={sample} type="button" className="ask-sample" onClick={() => submit(sample)}>
+                          {sample}
+                        </button>
+                      ))}
                     </div>
-                  );
-                }
-
-                const isNotFound = !msg.found;
-                const isActiveMsg = activeSource.messageId === msg.id;
-
-                return (
-                  <div key={msg.id} className="chat-row chat-row-bot">
-                    <div
-                      className={`chat-bubble chat-bubble-bot ${
-                        isNotFound ? "chat-bubble-not-found" : ""
-                      }`}
-                    >
-                      <div className="chat-meta">
-                        <span>Trợ lý Tri Thức Nội</span>
-                        {isNotFound && (
-                          <span className="badge badge-warn">
-                            Chưa tìm thấy trong học liệu
-                          </span>
-                        )}
-                      </div>
-
-                      <AnswerText
-                        text={msg.text}
-                        citations={msg.citations}
-                        activeCitationIndex={isActiveMsg ? activeSource.index : null}
-                        onSelectCitation={(idx) => handleSelectCitation(msg.id, idx)}
-                      />
-
-                      {msg.citations.length > 0 && (
-                        <div className="chat-sources">
-                          <span className="muted">Nguồn:</span>
-                          {msg.citations.map((cit, idx) => (
-                            <button
-                              key={`${cit.version_id}-${cit.page_no}-${idx}`}
-                              type="button"
-                              className={`citation-chip ${
-                                isActiveMsg && activeSource.index === idx
-                                  ? "active"
-                                  : ""
-                              }`}
-                              onClick={() => handleSelectCitation(msg.id, idx)}
-                            >
-                              [{idx + 1}] {cit.document_title} (tr. {cit.page_no})
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-
-            {asking && (
-              <div className="chat-row chat-row-bot" role="status" aria-live="polite">
-                <div className="chat-bubble chat-bubble-bot chat-bubble-loading">
-                  <div className="chat-meta">
-                    <span>Trợ lý Tri Thức Nội</span>
-                  </div>
-                  <p className="muted">
-                    Đang tìm trong học liệu và soạn câu trả lời... (trợ lý chạy
-                    trên CPU nên có thể mất vài chục giây)
-                  </p>
-                </div>
+                  </>
+                )}
               </div>
             )}
-
-            <div ref={threadEndRef} />
+            {turns.map((turn) => (
+              <ChatTurn
+                key={turn.key}
+                turn={turn}
+                courseCode={courseCodes[turn.courseId]}
+                activeIndex={source.turnKey === turn.key ? source.index : null}
+                onSelectSource={(index) => setSource({ turnKey: turn.key, index })}
+              />
+            ))}
           </div>
 
           {error && (
@@ -312,44 +249,65 @@ export default function AskPage() {
             </div>
           )}
 
-          <form className="ask-composer" onSubmit={handleFormSubmit}>
-            <div className="ask-input-wrap">
-              <textarea
-                aria-label="Nhập câu hỏi cho trợ lý"
-                rows={2}
-                maxLength={MAX_QUESTION_LEN}
-                placeholder="Nhập câu hỏi của bạn (tối đa 500 ký tự, nhấn Enter để gửi)..."
-                value={questionInput}
-                onChange={(e) => setQuestionInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                readOnly={asking} // không dùng disabled: con trỏ sẽ mất khỏi ô sau mỗi câu hỏi
-              />
+          <form
+            className="ask-composer"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit(input);
+            }}
+          >
+            <textarea
+              ref={inputRef}
+              aria-label="Nhập câu hỏi cho trợ lý"
+              rows={1}
+              maxLength={MAX_QUESTION_LEN}
+              placeholder="Nhập câu hỏi, Enter để gửi, Shift + Enter để xuống dòng"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onKeyDown={handleKeyDown}
+            />
+            <div className="ask-composer-bar">
+              <select
+                className="ask-course-select"
+                aria-label="Chọn học phần khi hỏi trợ lý"
+                value={courseId}
+                onChange={(event) => setCourseId(event.target.value)}
+              >
+                <option value="">Tất cả học phần</option>
+                {courses.map((course) => (
+                  <option key={course.id} value={course.id}>
+                    {course.code} — {course.name}
+                  </option>
+                ))}
+              </select>
               <span className="muted ask-char-count">
-                {questionInput.length}/{MAX_QUESTION_LEN}
+                {input.length}/{MAX_QUESTION_LEN}
               </span>
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm ask-send-btn"
+                disabled={asking || loading || !input.trim()}
+              >
+                Gửi
+              </button>
             </div>
-
-            <button
-              type="submit"
-              className="btn btn-primary ask-send-btn"
-              disabled={asking || !questionInput.trim()}
-            >
-              {asking ? "Đang trả lời..." : "Gửi"}
-            </button>
           </form>
+          <p className="muted ask-note">
+            {asking
+              ? "Bạn có thể rời trang này, câu trả lời vẫn được lưu vào lịch sử."
+              : "Trợ lý có thể sai, hãy đối chiếu với nguồn. Mỗi câu hỏi được trả lời riêng, hãy viết đủ ý."}
+          </p>
         </section>
 
-        <CitationPanel
-          panelRef={panelRef}
-          citations={activeCitations}
-          selectedIndex={activeSource.index}
-          onSelect={(idx) =>
-            setActiveSource((prev) => ({ ...prev, index: idx }))
-          }
-          onClose={() =>
-            setActiveSource((prev) => ({ ...prev, index: null }))
-          }
-        />
+        {showSource && (
+          <CitationPanel
+            panelRef={panelRef}
+            citations={sourceTurn.citations}
+            selectedIndex={source.index}
+            onSelect={(index) => setSource((prev) => ({ ...prev, index }))}
+            onClose={() => setSource(NO_SOURCE)}
+          />
+        )}
       </div>
     </div>
   );

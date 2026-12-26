@@ -23,9 +23,9 @@ Tập lệnh tự cài Git, Node.js, Python 3.12, Tesseract, Ollama, tải hai m
 
 Phiên trò chuyện cũ nằm lại ở máy cũ. Đọc `CLAUDE.md`, tệp này và `docs/TASKS.md` là đủ để làm tiếp.
 
-**Đã xong:** mọi chức năng của đề (M-01 đến M-15), báo cáo, slide, 255 kiểm thử đều đạt. Dữ liệu có 24 tài khoản giả lập và 19 tài liệu, trong đó 18 học liệu mẫu.
+**Đã xong:** mọi chức năng của đề (M-01 đến M-15), báo cáo, slide, 284 kiểm thử đều đạt. Dữ liệu có 24 tài khoản giả lập và 19 tài liệu, trong đó 18 học liệu mẫu.
 
-**Đang chờ:** sáu góp ý G-01 đến G-06 trong `docs/TASKS.md`. Khoa báo mục nào thì làm mục đó; nên làm G-02 (vai trò) trước vì G-06 phụ thuộc vào nó.
+**Đang chờ:** các góp ý G-01 đến G-06 trong `docs/TASKS.md`, trừ G-05 đã làm và chờ xem lại. Khoa báo mục nào thì làm mục đó; nên làm G-02 (vai trò) trước vì G-06 phụ thuộc vào nó.
 
 **Cách làm việc Khoa đã thống nhất:**
 - Trả lời bằng tiếng Việt, tránh thuật ngữ, lệnh nào cần chạy thì đưa nguyên lệnh.

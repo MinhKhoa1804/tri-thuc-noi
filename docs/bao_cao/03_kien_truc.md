@@ -82,10 +82,10 @@ câu hỏi + token
   -> mô hình ngôn ngữ viết câu trả lời kèm số thứ tự đoạn đã dùng
   -> lọc câu không có căn cứ, kiểm tra đúng chủ đề
   -> đổi số thứ tự đoạn thành tên tài liệu và số trang
-  -> ghi nhật ký, trả về giao diện
+  -> ghi nhật ký, nối vào lịch sử trò chuyện, trả về giao diện
 ```
 
-Trong lúc chờ mô hình (có thể hàng chục giây), máy chủ trả kết nối CSDL lại cho người khác dùng.
+Trong lúc chờ mô hình (có thể hàng chục giây), máy chủ trả kết nối CSDL lại cho người khác dùng. Câu nào viết xong và qua kiểm tra thì gửi ngay về giao diện. Việc trả lời chạy ở luồng riêng, nên người hỏi rời trang thì câu trả lời vẫn được lưu.
 
 ## 5. Thiết kế cơ sở dữ liệu
 
@@ -105,6 +105,7 @@ documents ----< document_access (theo vai trò hoặc theo lớp)
                   +----< study_sets ----< study_points, study_cards
 
 users ----< qa_logs        (câu hỏi, câu trả lời, nguồn)
+users ----< conversations ----< conversation_turns >---- qa_logs   (lịch sử trò chuyện)
 users ----< access_logs    (xem, tải, tìm, hỏi)
 
 Ký hiệu:  A ----< B  là một A có nhiều B
@@ -122,6 +123,7 @@ Ký hiệu:  A ----< B  là một A có nhiều B
 | `document_access` | document_id, role hoặc class_id, can_view, can_download | Mỗi dòng là một quy tắc quyền |
 | `page_texts` | version_id, page_no, text, from_ocr | Nguồn để dựng lại mọi chỉ mục |
 | `qa_logs` | user_id, course_id, question, answer, found, citations, latency_ms, flagged_wrong, corrected_answer | `citations` lưu dạng JSON |
+| `conversations`, `conversation_turns` | user_id, title, updated_at; conversation_id, log_id | Chỉ giữ thứ tự các lượt, nội dung nằm ở `qa_logs` |
 | `access_logs` | user_id, action, document_id, query, created_at | Có chỉ mục theo thời gian |
 | `study_sets`, `study_points`, `study_cards` | version_id, page_from, page_to, published; page_no và nội dung | Gắn với phiên bản, không gắn với tài liệu |
 
@@ -171,7 +173,8 @@ Mọi chức năng đều có API dưới đường dẫn `/api`, mô tả đầ
 | GET, POST `/documents` | Mọi người; giảng viên | Danh sách tài liệu được xem; tải lên |
 | PUT `/documents/{id}/access` | Người tải lên | Đặt quyền xem, tải |
 | GET `/search?q=` | Mọi người | Tìm toàn văn |
-| POST `/ask` | Mọi người | Hỏi trợ lý |
+| POST `/ask/stream` | Mọi người | Hỏi trợ lý, nhận câu trả lời dần dần |
+| GET, DELETE `/conversations/{id}` | Chủ cuộc trò chuyện | Mở lại, xoá lịch sử |
 | GET, PATCH `/qa-logs` | Giảng viên | Xem lại, đánh dấu câu trả lời sai |
 | POST `/study/sets` | Giảng viên | Sinh bộ ôn tập ở nền |
 | GET `/stats/top-topics` | Giảng viên | Chủ đề được hỏi nhiều |

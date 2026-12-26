@@ -14,7 +14,7 @@ Mọi đáp án và trang đúng được chốt trước khi chạy đo. Cách 
 
 ## 2. Kiểm thử tự động
 
-Bộ kiểm thử viết bằng `pytest`, gồm 255 trường hợp, tất cả đều đạt (chạy ngày 25/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
+Bộ kiểm thử viết bằng `pytest`, gồm 284 trường hợp, tất cả đều đạt (chạy ngày 26/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
 
 | Tệp kiểm thử | Số trường hợp | Kiểm tra |
 |---|---|---|
@@ -23,6 +23,7 @@ Bộ kiểm thử viết bằng `pytest`, gồm 255 trường hợp, tất cả 
 | `test_bm25`, `test_search` | 30 | Công thức tính tay, không dấu, đoạn trích, lọc quyền, dựng lại chỉ mục |
 | `test_chunking`, `test_rag_index` | 21 | Chia đoạn, tìm vector, đồng bộ kho vector |
 | `test_ask` | 29 | Trộn hạng, đánh số nguồn, từ chối, lọc câu không căn cứ, quyền xem nhật ký |
+| `test_ask_stream` | 29 | Chỉ hiện câu đã kiểm tra, lịch sử riêng từng người, rút quyền, rời trang giữa chừng, gợi ý |
 | `test_study` | 31 | Chia mục, TextRank, kiểm tra thẻ, ghép trắc nghiệm, bộ bị xoá khi đang sinh |
 | `test_library` | 31 | Tải lên, phiên bản, quyền xem và tải, tệp giả định dạng |
 | `test_auth`, `test_admin`, `test_roster` | 32 | Đăng nhập, token giả, khoá tài khoản, nhập Excel |

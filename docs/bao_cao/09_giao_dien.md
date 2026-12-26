@@ -30,7 +30,7 @@ Trang đọc hiện hình giống bản gốc, có thể chuyển sang văn bả
 
 ![Trợ lý trả lời kèm nguồn](anh/hoi_dap.png)
 
-Khung bên phải hiện nguyên văn đoạn đã dùng, tên tài liệu và số trang, để người học đối chiếu.
+Câu trả lời hiện dần từng câu. Bấm vào số nguồn thì khung bên phải hiện nguyên văn đoạn đã dùng, tên tài liệu và số trang, để người học đối chiếu. Cột bên trái là lịch sử trò chuyện, chỉ chính người đó xem được. Khi bắt đầu, trang gợi ý vài câu hỏi có trong học liệu của học phần đang chọn.
 
 ![Trợ lý từ chối khi học liệu không có thông tin](anh/hoi_dap_tu_choi.png)
 

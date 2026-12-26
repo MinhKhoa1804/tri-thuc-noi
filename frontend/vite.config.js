@@ -12,10 +12,13 @@ function explainBackendDown(proxy) {
   });
 }
 
+// Chạy thử với máy chủ ở cổng khác 8000 (CSDL tạm): đặt biến môi trường API_URL
+const API_URL = process.env.API_URL || "http://127.0.0.1:8000";
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { "/api": { target: "http://127.0.0.1:8000", configure: explainBackendDown } },
+    proxy: { "/api": { target: API_URL, configure: explainBackendDown } },
   },
 });

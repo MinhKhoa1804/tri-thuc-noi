@@ -44,9 +44,10 @@ export const MOCK_SEARCH_HITS = [
 
 export const MOCK_ANSWERS = [
   {
+    course_id: 1,
     keywords: ["quicksort", "sắp xếp nhanh", "sap xep nhanh"],
     question: "Quicksort có độ phức tạp bao nhiêu?",
-    text: "Sắp xếp nhanh (Quicksort) có độ phức tạp thời gian trung bình là O(n log n) và trường hợp xấu nhất là O(n²) khi phần tử chốt luôn rơi vào giá trị cực biên [1][2].",
+    text: "Sắp xếp nhanh (Quicksort) có độ phức tạp thời gian trung bình là O(n log n) và trường hợp xấu nhất là O(n²) khi phần tử chốt luôn rơi vào giá trị cực biên. Thuật toán chia mảng quanh phần tử chốt rồi đệ quy trên hai nửa mảng con [1][2].",
     found: true,
     citations: [
       {
@@ -64,6 +65,7 @@ export const MOCK_ANSWERS = [
     ],
   },
   {
+    course_id: 2,
     keywords: ["ngăn xếp", "ngan xep", "stack", "lifo"],
     question: "Ngăn xếp hoạt động theo nguyên lý nào?",
     text: "Ngăn xếp (Stack) hoạt động theo nguyên lý LIFO (Last In, First Out — vào sau ra trước), hỗ trợ thêm phần tử ở đỉnh (push) và lấy phần tử ở đỉnh (pop) [1].",
@@ -78,6 +80,7 @@ export const MOCK_ANSWERS = [
     ],
   },
   {
+    course_id: 3,
     keywords: ["join", "sql", "liên kết bảng"],
     question: "Câu lệnh JOIN trong SQL dùng để làm gì?",
     text: "JOIN dùng để kết hợp các bản ghi từ hai hoặc nhiều bảng dựa trên điều kiện liên kết giữa các cột (thường là khóa chính và khóa ngoại) [1].",

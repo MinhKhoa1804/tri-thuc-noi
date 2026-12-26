@@ -161,7 +161,7 @@ Khi khởi động hoặc khi có thay đổi, hệ thống so tập phiên bả
 | Học liệu chứa lời lẽ điều khiển mô hình AI | Mô hình chỉ sinh chữ, không gọi được chức năng nào; câu trả lời vẫn qua các bước lọc |
 | Lộ bí mật trong mã nguồn | Khoá ký token đọc từ tệp `.env`, không đưa lên Git |
 
-Phần chưa làm: giới hạn số lần đăng nhập sai, quét virus, mã hoá bản sao lưu.
+Phần chưa làm: quét virus, mã hoá bản sao lưu.
 
 ## 8. Giao diện lập trình (API)
 

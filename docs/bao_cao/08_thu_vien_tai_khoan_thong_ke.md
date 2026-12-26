@@ -78,6 +78,6 @@ Chụp CSDL trước, chép tệp sau, nên bản sao lưu không bao giờ nh�
 
 ## 6. Hạn chế và hướng phát triển
 
-- Chưa giới hạn số lần đăng nhập sai; chưa quét virus tệp tải lên.
+- Chưa quét virus tệp tải lên.
 - Sao lưu chưa tự chạy theo lịch, và bản sao lưu chưa được mã hoá.
 - Hướng phát triển: đăng nhập bằng tài khoản chung của Học viện, liên kết với hệ thống LMS qua API.

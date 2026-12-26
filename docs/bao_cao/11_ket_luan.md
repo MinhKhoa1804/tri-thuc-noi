@@ -31,14 +31,13 @@ Phần cốt lõi do nhóm tự xây dựng, không dùng thư viện tìm kiế
 | Bộ đo nhỏ, câu hỏi soạn từ chính học liệu | Chất lượng với câu hỏi thật có thể thấp hơn |
 | Chưa thử tải với nhiều người dùng đồng thời | Chưa biết giới hạn thật của hệ thống |
 | OCR kém với công thức và bảng nhiều cột | Tìm và hỏi về công thức trong bản scan dễ sai |
-| Chưa giới hạn số lần đăng nhập sai, chưa sao lưu tự động | Cần bổ sung trước khi dùng thật |
+| Chưa sao lưu tự động | Cần bổ sung trước khi dùng thật |
 
 ## 4. Hướng phát triển
 
 **Gần, làm được với kiến trúc hiện tại**
 
 - Đặt lịch sao lưu tự động và mã hoá bản sao lưu.
-- Giới hạn số lần đăng nhập sai.
 - Cho giảng viên sửa chữ trên thẻ ghi nhớ, không chỉ xoá.
 - Lưu kết quả tự ôn của học viên và nhắc ôn lại theo lịch giãn cách.
 

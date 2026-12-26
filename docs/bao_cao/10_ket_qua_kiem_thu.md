@@ -14,7 +14,7 @@ Mọi đáp án và trang đúng được chốt trước khi chạy đo. Cách 
 
 ## 2. Kiểm thử tự động
 
-Bộ kiểm thử viết bằng `pytest`, gồm 284 trường hợp, tất cả đều đạt (chạy ngày 26/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
+Bộ kiểm thử viết bằng `pytest`, gồm 293 trường hợp, tất cả đều đạt (chạy ngày 26/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
 
 | Tệp kiểm thử | Số trường hợp | Kiểm tra |
 |---|---|---|

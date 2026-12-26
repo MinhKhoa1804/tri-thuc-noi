@@ -13,6 +13,8 @@
   --border: #dce4f2;
   --text: var(--brand-navy);
   --muted: #52627e;
+  --link: var(--brand-blue);
+  --hover: rgba(15, 28, 58, 0.05);
   --primary: var(--brand-blue);
   --primary-hover: #2150c2;
   --primary-soft: #eaf0fd;
@@ -35,6 +37,46 @@
   --backdrop: rgba(15, 28, 58, 0.45);
   --radius: 10px;
   --shadow: 0 2px 6px rgba(15, 28, 58, 0.06), 0 1px 2px rgba(15, 28, 58, 0.04);
+}
+
+/* Chế độ tối: chỉ đổi biến ngữ nghĩa, màu thương hiệu giữ nguyên. Vì vậy chữ và nền phải dùng --text, --link,
+   --surface...; --brand-* chỉ dành cho chỗ không đổi theo chế độ (thanh đầu trang, nút xanh, trang giấy). */
+[data-theme="dark"] {
+  color-scheme: dark; /* ô nhập, thanh cuộn của trình duyệt */
+  --bg: #0b1220;
+  --surface: #151f33;
+  --border: #2b3a56;
+  --text: #e4ebf7;
+  --muted: #9fb0cb;
+  --link: #86acff;
+  --hover: rgba(255, 255, 255, 0.07);
+  --primary-soft: #1c2f57;
+  --accent-soft: #123e4b;
+  --warn-bg: #42300f;
+  --warn-text: #fcd68a;
+  --success-bg: #0f3529;
+  --success-border: #1f6b50;
+  --success-text: #86e5bd;
+  --neutral-bg: #22304a;
+  --error-bg: #42191d;
+  --error-border: #7c2d33;
+  --error-text: #fdb0b0;
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* Ô nhập nào không đặt màu riêng cũng phải theo chế độ sáng/tối */
+input,
+select,
+textarea {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Logo có nét xanh đậm nên cần nền trắng phía sau */
+[data-theme="dark"] :is(.login-logo, .ask-empty-logo, .chat-avatar) {
+  background: var(--brand-white);
+  border-radius: 50%;
 }
 
 *,
@@ -69,21 +111,21 @@ p {
 h1,
 h2,
 h3 {
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
   background: var(--primary-soft);
-  color: var(--brand-navy);
+  color: var(--text);
   padding: 1px 5px;
   border-radius: 4px;
 }
 
 mark {
   background: var(--accent-soft);
-  color: var(--brand-navy);
+  color: var(--text);
   padding: 0 3px;
   border-radius: 4px;
   box-shadow: inset 0 -2px 0 var(--brand-cyan);
@@ -194,39 +236,166 @@ mark {
   color: var(--brand-white);
 }
 
-.user-bar {
+/* ---------- Menu tài khoản ---------- */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  color: var(--brand-white);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.avatar-large {
+  width: 64px;
+  height: 64px;
+  font-size: 1.4rem;
+}
+
+.user-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.user-menu-button {
   display: flex;
   align-items: center;
-  gap: 12px;
-  white-space: nowrap;
+  gap: 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--brand-white);
+  padding: 4px 8px 4px 4px;
+  font: inherit;
+  cursor: pointer;
 }
 
-.user-info {
+.user-menu-button:hover,
+.user-menu-button[aria-expanded="true"] {
+  background: var(--nav-hover-bg);
+}
+
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 270px;
+  max-width: calc(100vw - 24px);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.25;
+  padding: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
 }
 
-.user-name {
-  font-size: 0.88rem;
+.user-menu-head {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.user-menu-head .muted {
+  font-size: 0.85rem;
+}
+
+.user-menu-item {
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 0.94rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.user-menu-item:hover {
+  background: var(--hover);
+}
+
+.theme-choice {
+  display: flex;
+  gap: 4px;
+  margin: 4px 10px 12px;
+  padding: 0;
+  border: none;
+}
+
+.theme-choice legend {
+  padding: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.theme-choice label {
+  flex: 1;
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.theme-choice label.active {
+  border-color: var(--link);
+  background: var(--primary-soft);
   font-weight: 600;
-  color: var(--brand-white);
 }
 
-.user-role {
-  font-size: 0.78rem;
-  color: var(--nav-text);
+/* Ẩn nút tròn nhưng vẫn chọn được bằng bàn phím */
+.theme-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.topbar .btn-secondary {
-  background: transparent;
-  border-color: var(--nav-border);
-  color: var(--brand-white);
+.theme-choice label:focus-within,
+.user-menu-button:focus-visible {
+  outline: 2px solid var(--brand-cyan);
+  outline-offset: 1px;
 }
 
-.topbar .btn-secondary:hover:not(:disabled) {
-  background: var(--nav-hover-bg);
+.user-menu-split {
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+}
+
+/* ---------- Hồ sơ ---------- */
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-card h2 {
+  font-size: 1.1rem;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .main-content {
@@ -277,13 +446,13 @@ mark {
   font-size: 0.75rem;
   font-weight: 600;
   background: var(--primary-soft);
-  color: var(--brand-blue);
+  color: var(--link);
   white-space: nowrap;
 }
 
 .badge-accent {
   background: var(--accent-soft);
-  color: var(--brand-navy);
+  color: var(--text);
   border: 1px solid var(--brand-cyan);
 }
 
@@ -350,7 +519,7 @@ mark {
 .form-group label {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 .form-group input,
@@ -401,7 +570,7 @@ mark {
   align-items: center;
   justify-content: center;
   padding: 20px 16px;
-  background: var(--brand-bg);
+  background: var(--bg);
 }
 
 .login-card {
@@ -430,7 +599,7 @@ mark {
 
 .login-header h1 {
   font-size: 1.5rem;
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 .login-form {
@@ -499,7 +668,7 @@ mark {
 .alert-info {
   background: var(--accent-soft);
   border: 1px solid var(--brand-cyan);
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 .badge-neutral {
@@ -607,7 +776,7 @@ mark {
 
 .tree-toggle:hover {
   background: var(--bg);
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 .tree-node {
@@ -633,7 +802,7 @@ mark {
 
 .tree-node.active {
   background: var(--primary-soft);
-  color: var(--brand-blue);
+  color: var(--link);
   font-weight: 600;
 }
 
@@ -647,7 +816,7 @@ mark {
   padding: 1px 6px;
   border-radius: 5px;
   background: var(--neutral-bg);
-  color: var(--brand-navy);
+  color: var(--text);
   flex-shrink: 0;
 }
 
@@ -762,11 +931,11 @@ mark {
 .doc-title-link {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 .doc-title-link:hover {
-  color: var(--brand-blue);
+  color: var(--link);
   text-decoration: underline;
 }
 
@@ -795,7 +964,7 @@ mark {
 }
 
 .breadcrumb-link {
-  color: var(--brand-blue);
+  color: var(--link);
   font-weight: 600;
   font-size: 0.92rem;
 }
@@ -1071,7 +1240,7 @@ mark {
 .suggestion-chip {
   border: 1px solid var(--border);
   background: var(--bg);
-  color: var(--brand-navy);
+  color: var(--text);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 0.82rem;
@@ -1112,7 +1281,7 @@ mark {
 
 .search-hit-title {
   font-size: 1.02rem;
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 .search-hit-meta {
@@ -1454,7 +1623,7 @@ mark {
   justify-content: center;
   border: 1px solid var(--brand-cyan);
   background: var(--accent-soft);
-  color: var(--brand-navy);
+  color: var(--text);
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 700;
@@ -1485,7 +1654,7 @@ mark {
 .citation-chip {
   border: 1px solid var(--border);
   background: var(--bg);
-  color: var(--brand-navy);
+  color: var(--text);
   border-radius: 6px;
   padding: 3px 8px;
   font-size: 0.8rem;
@@ -1615,7 +1784,7 @@ mark {
 
 .citation-doc-title {
   font-size: 0.98rem;
-  color: var(--brand-navy);
+  color: var(--text);
 }
 
 .citation-quote {
@@ -1688,7 +1857,7 @@ mark {
 
 .qa-question {
   font-size: 1rem;
-  color: var(--brand-navy);
+  color: var(--text);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -1800,7 +1969,7 @@ mark {
 
 .kpi-value {
   font-size: 1.7rem;
-  color: var(--brand-navy);
+  color: var(--text);
   line-height: 1.2;
 }
 
@@ -2055,7 +2224,7 @@ mark {
 .search-hit-open {
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--brand-blue);
+  color: var(--link);
 }
 
 .citation-actions {
@@ -2064,18 +2233,8 @@ mark {
 }
 
 /* ---------- Đáp ứng điện thoại ---------- */
-/* Quản trị viên có 7 mục: chưa đủ rộng thì bỏ tên (vẫn có trong menu thu gọn), hẹp hơn nữa thì thu gọn menu */
-@media (min-width: 1121px) and (max-width: 1340px) {
-  .user-info {
-    display: none;
-  }
-
-  .nav-link {
-    padding: 8px;
-  }
-}
-
-@media (max-width: 1120px) {
+/* Quản trị viên có 7 mục, hẹp hơn mức này thì không đủ chỗ */
+@media (max-width: 1040px) {
   .topbar-inner {
     flex-wrap: wrap;
     padding: 10px 14px;
@@ -2083,11 +2242,22 @@ mark {
 
   .menu-toggle {
     display: inline-flex;
+    order: 1;
     align-items: center;
+  }
+
+  .user-menu {
+    margin-left: auto;
+    position: static; /* bảng chọn căn theo thanh đầu trang để không lệch khỏi màn hình hẹp */
+  }
+
+  .user-menu-panel {
+    right: 12px;
   }
 
   .nav-links {
     display: none;
+    order: 2; /* xuống dưới avatar và nút Menu */
     width: 100%;
     flex-direction: column;
     align-items: stretch;
@@ -2107,16 +2277,6 @@ mark {
 
   .nav-link {
     padding: 10px 12px;
-  }
-
-  .user-bar {
-    justify-content: space-between;
-    padding-top: 10px;
-    border-top: 1px solid var(--nav-border);
-  }
-
-  .user-info {
-    align-items: flex-start;
   }
 }
 
@@ -2146,6 +2306,7 @@ mark {
     justify-content: flex-end;
   }
 
+  .profile-layout,
   .meta-grid,
   .form-grid-2 {
     grid-template-columns: 1fr;

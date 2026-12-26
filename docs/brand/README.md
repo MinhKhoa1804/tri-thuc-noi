@@ -19,3 +19,4 @@
 - Thanh điều hướng: logo cao 32–36px cùng chữ "Tri Thức Nội" màu trắng, trên nền `--brand-navy`.
 - Trang đăng nhập: logo lớn khoảng 120px ở giữa, dưới là tên và khẩu hiệu.
 - Khai báo bảng màu thành biến CSS trong `:root` của `styles.css`; không viết cứng mã màu trong component.
+- Chế độ tối (`[data-theme="dark"]` trong `styles.css`) chỉ đổi các biến ngữ nghĩa. Vì vậy chữ và nền trong trang dùng `--text`, `--link`, `--surface`, `--bg`; `--brand-*` chỉ dùng cho chỗ giữ nguyên màu ở cả hai chế độ (thanh điều hướng, nút chính).

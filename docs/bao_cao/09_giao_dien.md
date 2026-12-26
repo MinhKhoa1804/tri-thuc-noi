@@ -50,6 +50,8 @@ Số liệu trong hình thống kê là các câu hỏi của bộ đo chất l�
 
 ![Quản trị tài khoản, lớp, học phần](anh/quan_tri.png)
 
+Mọi trang có menu tài khoản ở góc phải thanh đầu trang: hồ sơ, đổi mật khẩu, đổi tài khoản, đăng xuất và chọn giao diện sáng, tối hoặc theo máy. Trình duyệt nhớ lựa chọn này.
+
 ## 6. Trên điện thoại
 
 ![Trang tìm kiếm trên màn hình rộng 390 điểm ảnh](anh/dien_thoai.png)

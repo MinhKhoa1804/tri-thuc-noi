@@ -110,6 +110,11 @@ Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` 
 - **Lỗi thấy khi kiểm tra:** cửa sổ rộng khoảng 1200 px, nhãn "Chế độ mock" đè lên mục "Thư viện" trên thanh đầu trang (bản demo).
 - **Cần Khoa góp ý thêm** sau khi dùng bản thật.
 
+### G-07 · Menu tài khoản, chế độ sáng/tối, hồ sơ — `review`
+Đã xong trên nhánh `feat/hung-menu-tai-khoan`, chờ xem lại. Ảnh đại diện ở góc phải thanh đầu trang mở ra: hồ sơ, đổi mật khẩu, giao diện (Sáng, Tối, Theo máy), đổi tài khoản, đăng xuất.
+- **Đã quyết:** người dùng chỉ tự sửa email, điện thoại, giới thiệu; họ tên, vai trò, lớp do quản trị viên quản lý. Trang Quản trị chưa hiện email, điện thoại.
+- **Chưa làm:** tải ảnh đại diện lên. Ảnh minh hoạ trong báo cáo và slide vẫn chụp thanh đầu trang cũ, cần chụp lại trước khi nộp.
+
 ### G-06 · Thông báo và giao nhiệm vụ gấp
 - **Hiện có:** chưa có.
 - **Người gửi:** tiêu đề, yêu cầu cụ thể, tệp đính kèm, hạn xử lý, mức độ khẩn, người nhận (cá nhân, lớp, khoa/phòng). Thiếu yêu cầu hoặc hạn thì không cho gửi; có bước xem lại trước khi gửi.

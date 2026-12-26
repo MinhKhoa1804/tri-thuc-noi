@@ -37,3 +37,14 @@ class ClassGroup(Base):
     name: Mapped[str] = mapped_column(String(128))
 
     members: Mapped[list[User]] = relationship(secondary=class_members, back_populates="classes")
+
+
+class UserProfile(Base):
+    """Thông tin phụ do chính người dùng điền. Bảng riêng nên CSDL đang dùng không phải thêm cột."""
+
+    __tablename__ = "user_profiles"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), default="")
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    bio: Mapped[str] = mapped_column(String(300), default="")

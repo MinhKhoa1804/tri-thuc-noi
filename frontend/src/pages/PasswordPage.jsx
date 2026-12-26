@@ -3,7 +3,7 @@ import { useState } from "react";
 import * as api from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
 
-export default function AccountPage() {
+export default function PasswordPage() {
   const { user } = useAuth();
   const [form, setForm] = useState({ current: "", next: "", again: "" });
   const [message, setMessage] = useState(null); // { ok, text }

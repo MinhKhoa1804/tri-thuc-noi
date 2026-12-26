@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+import re
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import AfterValidator, BaseModel
+from pydantic import AfterValidator, BaseModel, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.security import create_access_token, hash_password, verify_password
 from app.modules.auth.deps import CurrentUser
-from app.modules.auth.models import User
+from app.modules.auth.models import User, UserProfile
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -53,6 +54,36 @@ class MeOut(BaseModel):
     class_ids: list[int]
 
 
+def _check_email(value: str) -> str:
+    if value and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@.]+", value):
+        raise ValueError("Email không đúng dạng, ví dụ: ten@example.com")
+    return value
+
+
+def _check_phone(value: str) -> str:
+    if value and not (re.fullmatch(r"\+?[\d .-]+", value) and 8 <= len(re.sub(r"\D", "", value)) <= 15):
+        raise ValueError("Số điện thoại phải có từ 8 đến 15 chữ số")
+    return value
+
+
+class ProfileIn(BaseModel):
+    """Để chuỗi rỗng là xoá thông tin đó."""
+
+    email: Annotated[str, StringConstraints(strip_whitespace=True, max_length=254), AfterValidator(_check_email)]
+    phone: Annotated[str, StringConstraints(strip_whitespace=True, max_length=20), AfterValidator(_check_phone)]
+    bio: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
+
+
+class ProfileOut(BaseModel):
+    username: str
+    full_name: str
+    role: str
+    classes: list[str]  # tên các lớp
+    email: str
+    phone: str
+    bio: str
+
+
 @router.post("/login", response_model=TokenOut)
 def login(body: LoginIn, db: Annotated[Session, Depends(get_db)]) -> TokenOut:
     user = db.scalar(select(User).where(User.username == body.username.strip()))
@@ -83,3 +114,32 @@ def me(user: CurrentUser) -> MeOut:
         role=user.role,
         class_ids=[c.id for c in user.classes],
     )
+
+
+def _profile_out(user: User, profile: UserProfile | None) -> ProfileOut:
+    return ProfileOut(
+        username=user.username,
+        full_name=user.full_name,
+        role=user.role,
+        classes=[c.name for c in user.classes],
+        email=profile.email if profile else "",
+        phone=profile.phone if profile else "",
+        bio=profile.bio if profile else "",
+    )
+
+
+@router.get("/profile")
+def get_profile(user: CurrentUser, db: Annotated[Session, Depends(get_db)]) -> ProfileOut:
+    return _profile_out(user, db.get(UserProfile, user.id))
+
+
+@router.put("/profile")
+def save_profile(body: ProfileIn, user: CurrentUser, db: Annotated[Session, Depends(get_db)]) -> ProfileOut:
+    """Chỉ sửa thông tin phụ của chính mình.
+
+    Họ tên, vai trò, lớp do quản trị viên quản lý: họ tên hiện trong nhật ký hỏi đáp mà giảng viên xem lại,
+    tự đổi được thì có thể giả tên người khác.
+    """
+    profile = db.merge(UserProfile(user_id=user.id, **body.model_dump()))
+    db.commit()
+    return _profile_out(user, profile)

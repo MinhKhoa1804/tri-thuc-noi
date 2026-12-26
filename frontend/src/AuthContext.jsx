@@ -15,6 +15,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sessionError, setSessionError] = useState("");
+  const [returnTo, setReturnTo] = useState(null); // trang mở sau lần đăng nhập tới; null là trang đang đứng
 
   const hydrateSession = useCallback(async () => {
     if (!api.getToken()) {
@@ -54,19 +55,22 @@ export function AuthProvider({ children }) {
     await api.login(username, password);
     const profile = await api.me();
     setSessionError("");
+    setReturnTo(null);
     setUser(profile);
     return profile;
   }, []);
 
-  const logout = useCallback(() => {
+  /** ProtectedRoute tự chuyển sang trang đăng nhập; `nextPath` là nơi mở ra sau lần đăng nhập tới. */
+  const logout = useCallback((nextPath = "/") => {
     api.logout();
     setSessionError("");
+    setReturnTo(nextPath);
     setUser(null);
   }, []);
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, sessionError, retrySession: hydrateSession, login, logout }}
+      value={{ user, loading, sessionError, returnTo, retrySession: hydrateSession, login, logout }}
     >
       {children}
     </AuthContext.Provider>
@@ -82,7 +86,7 @@ export function useAuth() {
 }
 
 export function ProtectedRoute({ roles, children }) {
-  const { user, loading, sessionError, retrySession } = useAuth();
+  const { user, loading, sessionError, returnTo, retrySession } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -109,7 +113,7 @@ export function ProtectedRoute({ roles, children }) {
   }
 
   if (!user) {
-    const from = `${location.pathname}${location.search}${location.hash}`;
+    const from = returnTo ?? `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to="/login" state={{ from }} replace />;
   }
 

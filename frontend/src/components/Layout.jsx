@@ -1,8 +1,9 @@
 // Bố cục chung: thanh điều hướng, ẩn mục theo vai trò, hỗ trợ thu gọn trên điện thoại.
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
+import { NavLink, Outlet } from "react-router-dom";
+import { useAuth } from "../AuthContext.jsx";
 import { USE_MOCK } from "../api.js";
+import UserMenu from "./UserMenu.jsx";
 
 const NAV_ITEMS = [
   { to: "/", label: "Thư viện", end: true },
@@ -15,19 +16,12 @@ const NAV_ITEMS = [
 ];
 
 export default function Layout() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => !item.roles || (user && item.roles.includes(user.role))
   );
-
-  function handleLogout() {
-    setMenuOpen(false);
-    logout();
-    navigate("/login", { replace: true });
-  }
 
   return (
     <div className="app-shell">
@@ -71,28 +65,9 @@ export default function Layout() {
                 </NavLink>
               ))}
             </div>
-
-            {user && (
-              <div className="user-bar">
-                <div className="user-info">
-                  <span className="user-name">{user.full_name}</span>
-                  <span className="user-role">
-                    {ROLE_LABELS[user.role] || user.role}
-                  </span>
-                </div>
-                <NavLink to="/account" className="btn btn-secondary btn-sm" onClick={() => setMenuOpen(false)}>
-                  Đổi mật khẩu
-                </NavLink>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleLogout}
-                >
-                  Đăng xuất
-                </button>
-              </div>
-            )}
           </nav>
+
+          <UserMenu onOpen={() => setMenuOpen(false)} />
         </div>
       </header>
 

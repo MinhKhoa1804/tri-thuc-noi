@@ -17,10 +17,20 @@ import * as api from "../api.js";
 
 const DAY_OPTIONS = [7, 14, 30, 90];
 
-function readThemeColor(varName) {
-  if (typeof window === "undefined") return "";
-  return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-}
+// Biến CSS chứ không phải mã màu, nên biểu đồ tự đổi khi chuyển chế độ sáng/tối
+const chartColors = {
+  strong: "var(--text)",
+  blue: "var(--link)",
+  cyan: "var(--brand-cyan)",
+  muted: "var(--muted)",
+  border: "var(--border)",
+};
+const tooltipStyle = {
+  contentStyle: { background: "var(--surface)", borderColor: "var(--border)" },
+  labelStyle: { color: "var(--text)" },
+  itemStyle: { color: "var(--text)" },
+  cursor: { fill: "var(--hover)", stroke: "var(--border)" },
+};
 
 function formatShortDate(isoDate) {
   if (!isoDate) return "";
@@ -41,17 +51,6 @@ export default function StatsPage() {
   const [error, setError] = useState("");
 
   const latestFetch = useRef(0);
-
-  const chartColors = useMemo(
-    () => ({
-      navy: readThemeColor("--brand-navy"),
-      blue: readThemeColor("--brand-blue"),
-      cyan: readThemeColor("--brand-cyan"),
-      muted: readThemeColor("--muted"),
-      border: readThemeColor("--border"),
-    }),
-    []
-  );
 
   useEffect(() => {
     let active = true;
@@ -212,7 +211,7 @@ export default function StatsPage() {
                       stroke={chartColors.muted}
                       fontSize={12}
                     />
-                    <Tooltip
+                    <Tooltip {...tooltipStyle}
                       labelFormatter={(_label, payload) =>
                         payload?.[0]?.payload?.date || ""
                       }
@@ -258,10 +257,10 @@ export default function StatsPage() {
                         type="category"
                         dataKey="shortTitle"
                         width={120}
-                        stroke={chartColors.navy}
+                        stroke={chartColors.strong}
                         fontSize={11}
                       />
-                      <Tooltip
+                      <Tooltip {...tooltipStyle}
                         labelFormatter={(_label, payload) =>
                           payload?.[0]?.payload?.title || ""
                         }
@@ -325,7 +324,7 @@ export default function StatsPage() {
                           type="category"
                           dataKey="topic"
                           width={120}
-                          stroke={chartColors.navy}
+                          stroke={chartColors.strong}
                           fontSize={11}
                           interval={0}
                           tickFormatter={(value) =>
@@ -334,11 +333,11 @@ export default function StatsPage() {
                               : value
                           }
                         />
-                        <Tooltip />
+                        <Tooltip {...tooltipStyle} />
                         <Bar
                           dataKey="count"
                           name="Số câu hỏi"
-                          fill={chartColors.navy}
+                          fill={chartColors.strong}
                           radius={[0, 4, 4, 0]}
                         />
                       </BarChart>

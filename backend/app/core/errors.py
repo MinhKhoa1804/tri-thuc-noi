@@ -16,6 +16,10 @@ def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
     Mặc định FastAPI trả `detail` là danh sách, giao diện sẽ hiện "[object Object]".
     Chỉ nêu tên trường, không trả lại giá trị người dùng nhập (có thể là mật khẩu).
     """
+    # Bộ kiểm tra của nhóm (raise ValueError) đã viết sẵn câu giải thích, dùng luôn câu đó
+    if all(e["type"] == "value_error" for e in exc.errors()):
+        detail = ". ".join(dict.fromkeys(str(e["ctx"]["error"]) for e in exc.errors()))
+        return JSONResponse({"detail": detail}, status_code=422)
     # loc có dạng ("body", "username") hoặc ("query", "q"); bỏ phần đầu
     fields = dict.fromkeys(".".join(map(str, e["loc"][1:])) for e in exc.errors())
     names = ", ".join(name for name in fields if name)

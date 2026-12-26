@@ -14,6 +14,7 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/modules/
 | Bảng | Vai trò |
 |---|---|
 | `users`, `class_groups`, bảng nối lớp – thành viên | Tài khoản, ba vai trò, lớp |
+| `user_profiles` | Email, điện thoại, giới thiệu do người dùng tự điền |
 | `courses`, `chapters` | Học phần và chương có thứ tự |
 | `documents`, `document_versions` | Tài liệu và các phiên bản, kèm mã băm SHA-256, trạng thái xử lý |
 | `document_access` | Quyền xem, tải theo vai trò hoặc theo lớp |
@@ -41,6 +42,8 @@ Tệp gốc lưu trên đĩa với tên ngẫu nhiên; CSDL chỉ giữ đườn
 ### 3.3. Đăng nhập
 
 Mật khẩu băm bằng bcrypt có muối. Sau khi đăng nhập, máy chủ cấp JWT có chữ ký. Token mang dấu vết của mật khẩu, nên đổi mật khẩu hoặc khoá tài khoản thì mọi phiên cũ hết hiệu lực ngay.
+
+Ở trang hồ sơ, mỗi người chỉ sửa được email, điện thoại và giới thiệu của mình. Họ tên, vai trò và lớp do quản trị viên quản lý, vì họ tên hiện trong nhật ký hỏi đáp mà giảng viên xem lại.
 
 ### 3.4. Nhập danh sách lớp từ Excel
 

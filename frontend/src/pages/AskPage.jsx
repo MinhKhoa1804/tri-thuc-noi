@@ -1,8 +1,10 @@
 // Trang Hỏi trợ lý (RAG): lịch sử trò chuyện, câu trả lời hiện dần, nguồn [i] bấm được.
-// Cuộc trò chuyện đang mở nằm trong địa chỉ (?c=12) nên tải lại trang vẫn còn.
-import { useCallback, useEffect, useRef, useState } from "react";
+// Cuộc trò chuyện đang mở nằm trong địa chỉ (?c=12) nên tải lại trang vẫn còn; nội dung của nó nằm ở AskContext
+// nên sang trang khác rồi quay lại cũng còn.
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import * as api from "../api.js";
+import { useAsk } from "../AskContext.jsx";
 import ChatTurn from "../components/ChatTurn.jsx";
 import CitationPanel from "../components/CitationPanel.jsx";
 import ConversationList from "../components/ConversationList.jsx";
@@ -10,53 +12,28 @@ import ConversationList from "../components/ConversationList.jsx";
 const MAX_QUESTION_LEN = 500;
 const NO_SOURCE = { turnKey: null, index: null };
 
-function toTurn({ id, question, course_id, answer, found, citations }) {
-  return { key: `log-${id}`, question, courseId: course_id, text: answer, found, citations, pending: false };
-}
-
 export default function AskPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const openId = Number(searchParams.get("c")) || null;
 
-  const [courses, setCourses] = useState([]);
-  const [courseId, setCourseId] = useState("");
-  const [suggestions, setSuggestions] = useState([]);
-  const [history, setHistory] = useState(null);
-  const [historyError, setHistoryError] = useState("");
+  const {
+    turns, conversationId, shownId, loading, asking, input, setInput, courseId, setCourseId,
+    error, setError, history, historyError, reloadHistory, showConversation, submit, removeConversation,
+  } = useAsk(); // prettier-ignore
 
-  const [turns, setTurns] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [input, setInput] = useState("");
-  const [error, setError] = useState("");
+  const [courses, setCourses] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [source, setSource] = useState(NO_SOURCE);
 
-  // Mỗi lần mở cuộc trò chuyện khác thì tăng `view`; kết quả về trễ của lần mở trước sẽ bị bỏ qua.
-  const view = useRef(0);
-  const shownId = useRef(null); // cuộc trò chuyện mà `turns` đang chứa
-  const turnSeq = useRef(0);
-  const leave = useRef(null); // huỷ mọi luồng đang nghe khi rời trang
+  const lastOpenId = useRef(null);
   const threadRef = useRef(null);
   const inputRef = useRef(null);
   const panelRef = useRef(null);
 
-  const asking = turns.some((turn) => turn.pending);
-
-  const reloadHistory = useCallback(async () => {
-    try {
-      setHistory(await api.listConversations());
-      setHistoryError("");
-    } catch (err) {
-      setHistoryError(err.message);
-    }
-  }, []);
-
   useEffect(() => {
-    leave.current = new AbortController();
-    const controller = leave.current;
     reloadHistory();
     api.listCourses().then(setCourses, (err) => setError(err.message));
-    return () => controller.abort();
-  }, [reloadHistory]);
+  }, [reloadHistory, setError]);
 
   useEffect(() => {
     let active = true;
@@ -70,27 +47,20 @@ export default function AskPage() {
     };
   }, [courseId]);
 
-  const showConversation = useCallback(async (id) => {
-    const mine = ++view.current;
-    shownId.current = id;
-    setTurns([]);
-    setError("");
-    setSource(NO_SOURCE);
-    setLoading(id !== null);
-    if (id === null) return;
-    try {
-      const detail = await api.getConversation(id);
-      if (mine === view.current) setTurns(detail.turns.map(toTurn));
-    } catch (err) {
-      if (mine === view.current) setError(err.message);
-    } finally {
-      if (mine === view.current) setLoading(false);
-    }
-  }, []);
-
+  // Giữ địa chỉ và cuộc trò chuyện đang mở khớp nhau
   useEffect(() => {
-    if (openId !== shownId.current) showConversation(openId);
-  }, [openId, showConversation]);
+    const addressChanged = openId !== lastOpenId.current;
+    lastOpenId.current = openId;
+    if (openId === shownId.current) return;
+    if (addressChanged && openId !== null) {
+      showConversation(openId);
+    } else {
+      // Quay lại từ trang khác (địa chỉ chưa có số), hoặc cuộc mới vừa được máy chủ cấp số
+      setSearchParams(shownId.current === null ? {} : { c: String(shownId.current) }, { replace: true });
+    }
+  }, [openId, conversationId, shownId, showConversation, setSearchParams]);
+
+  useEffect(() => setSource(NO_SOURCE), [openId]);
 
   // Luôn thấy phần mới nhất của hội thoại
   useEffect(() => {
@@ -112,70 +82,11 @@ export default function AskPage() {
     box.style.height = `${box.scrollHeight}px`;
   }, [input]);
 
-  async function submit(rawText) {
-    const question = rawText.trim();
-    if (!question || asking || loading) return;
-
-    const mine = view.current;
-    const conversationId = shownId.current;
-    const { signal } = leave.current;
-    const scope = courseId ? Number(courseId) : null;
-    const key = `new-${++turnSeq.current}`;
-    const update = (changes) => {
-      if (mine !== view.current) return;
-      setTurns((prev) => prev.map((turn) => (turn.key === key ? { ...turn, ...changes } : turn)));
-    };
-
-    setError("");
-    setInput("");
-    setTurns((prev) => [
-      ...prev,
-      { key, question, courseId: scope, text: "", found: true, citations: [], pages: null, pending: true },
-    ]);
-
-    try {
-      const done = await api.askStream(question, {
-        course_id: scope,
-        conversation_id: conversationId,
-        signal,
-        onEvent: (event) => update(event.type === "reading" ? { pages: event.pages } : { text: event.text }),
-      });
-      if (signal.aborted) return;
-      const { text, found, citations } = done.answer;
-      update({ text, found, citations, pending: false });
-      if (mine === view.current) {
-        if (done.conversation_id !== conversationId) {
-          shownId.current = done.conversation_id; // đổi trước địa chỉ, để không tải lại thứ đang hiện
-          setSearchParams(done.conversation_id ? { c: String(done.conversation_id) } : {}, { replace: true });
-        }
-      } else if (done.conversation_id === shownId.current) {
-        // Người dùng đã sang chỗ khác rồi quay lại trước khi có câu trả lời
-        showConversation(done.conversation_id);
-      }
-      reloadHistory();
-    } catch (err) {
-      if (signal.aborted || mine !== view.current) return;
-      // Bỏ lượt hỏng và trả câu hỏi về ô nhập để gửi lại, trừ khi người dùng đã gõ câu khác
-      setTurns((prev) => prev.filter((turn) => turn.key !== key));
-      setInput((current) => current || question);
-      setError(err.message);
-    }
-  }
-
   function startNew() {
-    if (openId === null) showConversation(null);
-    else setSearchParams({});
+    showConversation(null);
+    setSource(NO_SOURCE);
+    if (openId !== null) setSearchParams({});
     inputRef.current?.focus();
-  }
-
-  async function removeConversation(id) {
-    try {
-      await api.deleteConversation(id);
-      if (id === shownId.current) startNew();
-      reloadHistory();
-    } catch (err) {
-      setHistoryError(err.message);
-    }
   }
 
   function handleKeyDown(event) {
@@ -189,6 +100,13 @@ export default function AskPage() {
   const courseCodes = Object.fromEntries(courses.map((course) => [course.id, course.code]));
   const sourceTurn = turns.find((turn) => turn.key === source.turnKey);
   const showSource = Boolean(sourceTurn) && source.index !== null;
+
+  let note = "Trợ lý có thể sai, hãy đối chiếu với nguồn. Mỗi câu hỏi được trả lời riêng, hãy viết đủ ý.";
+  if (turns.some((turn) => turn.pending)) {
+    note = "Bạn có thể rời trang này, câu trả lời vẫn được lưu vào lịch sử.";
+  } else if (asking) {
+    note = "Trợ lý đang trả lời câu bạn hỏi ở cuộc trò chuyện khác, xong mới hỏi tiếp được.";
+  }
 
   return (
     <div className="ask-page">
@@ -223,7 +141,7 @@ export default function AskPage() {
                     <p className="muted">Thử một câu có trong học liệu:</p>
                     <div className="ask-samples">
                       {suggestions.map((sample) => (
-                        <button key={sample} type="button" className="ask-sample" onClick={() => submit(sample)}>
+                        <button key={sample} type="button" className="ask-sample" disabled={asking} onClick={() => submit(sample)}>
                           {sample}
                         </button>
                       ))}
@@ -293,9 +211,7 @@ export default function AskPage() {
             </div>
           </form>
           <p className="muted ask-note">
-            {asking
-              ? "Bạn có thể rời trang này, câu trả lời vẫn được lưu vào lịch sử."
-              : "Trợ lý có thể sai, hãy đối chiếu với nguồn. Mỗi câu hỏi được trả lời riêng, hãy viết đủ ý."}
+            {note}
           </p>
         </section>
 

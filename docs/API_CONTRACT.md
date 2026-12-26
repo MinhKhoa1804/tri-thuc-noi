@@ -85,8 +85,8 @@ Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có
 | GET | `/ingest/versions/{id}/pages/{page_no}/image` | mọi (có quyền xem) | → ảnh PNG/JPEG của trang, giống bản gốc; `404` khi `has_image` là `false` |
 | POST | `/ingest/versions/{id}/reprocess` | người tải lên, admin | → `202 {status:"pending"}`; đang xử lý thì `409` |
 | GET | `/search?q&course_id&k=10` | mọi | → `SearchHit[]`, chỉ trong tài liệu được xem; `q` tối đa 200 ký tự, trống thì trả `[]`; `k` từ 1 đến 50 |
-| POST | `/ask` | mọi | `{question,course_id?}` → `Answer`; `question` từ 1 đến 500 ký tự. Có thể mất hàng chục giây. `[i]` trong `text` ứng với `citations[i-1]`; `text`, `quote` là văn bản thuần. `503` khi trợ lý bận hoặc chưa bật |
-| POST | `/ask/stream` | mọi | `{question,course_id?,conversation_id?}` → trả lời dần và lưu vào lịch sử, xem mục "Trả lời dần". Không có `conversation_id` thì mở cuộc trò chuyện mới. `404` nếu cuộc trò chuyện không phải của mình; `503` khi trợ lý bận |
+| POST | `/ask` | mọi | `{question,course_id?}` → `Answer`; `question` từ 1 đến 500 ký tự. Có thể mất hàng chục giây. `[i]` trong `text` ứng với `citations[i-1]`; `text`, `quote` là văn bản thuần. `409` khi câu trước của chính người gọi chưa trả lời xong; `503` khi trợ lý bận hoặc chưa bật |
+| POST | `/ask/stream` | mọi | `{question,course_id?,conversation_id?}` → trả lời dần và lưu vào lịch sử, xem mục "Trả lời dần". Không có `conversation_id` thì mở cuộc trò chuyện mới. `404` nếu cuộc trò chuyện không phải của mình; `409` khi câu trước của chính người gọi chưa trả lời xong, kể cả câu đã rời trang; `503` khi trợ lý bận |
 | GET | `/ask/suggestions?course_id` | mọi | → `string[]`, tối đa 4 câu hỏi, chọn ngẫu nhiên từ tài liệu người gọi được xem; có thể rỗng |
 | GET | `/conversations` | mọi | → `[{id,title,updated_at}]`, 50 cuộc trò chuyện gần nhất của chính mình |
 | GET | `/conversations/{id}` | chủ cuộc trò chuyện | → `{id,title,updated_at,turns:[{id,course_id,question,answer,found,citations,created_at}]}`, cũ trước. `answer` là `null` và `citations` rỗng khi không còn quyền xem nguồn. Người khác, kể cả admin, nhận `404` |

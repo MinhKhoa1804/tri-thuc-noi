@@ -507,6 +507,12 @@ mark {
   }
 }
 
+.user-menu-hint {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
 /* ---------- Hồ sơ ---------- */
 .profile-layout {
   display: grid;

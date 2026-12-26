@@ -74,6 +74,7 @@ def test_old_names_are_dropped_when_table_is_full(guard, clock, monkeypatch):
 def site(tmp_path):
     (tmp_path / "assets").mkdir()
     (tmp_path / "index.html").write_text("<p>trang chính</p>", encoding="utf-8")
+    (tmp_path / "ung-dung.webmanifest").write_text("{}", encoding="utf-8")
     (tmp_path / "assets" / "a.js").write_text("1", encoding="utf-8")
     app = FastAPI()
 
@@ -97,6 +98,7 @@ def test_react_addresses_return_main_page(site, path):
 def test_files_and_api_still_work(site):
     assert site.get("/api/health").json() == {"status": "ok"}
     assert site.get("/assets/a.js").headers["content-type"].startswith("text/javascript")
+    assert site.get("/ung-dung.webmanifest").headers["content-type"].startswith("application/manifest+json")
 
 
 @pytest.mark.parametrize("path", ["/api/khong-co", "/assets/khong-co.js", "/..%2f..%2fbi-mat.txt"])

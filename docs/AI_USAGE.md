@@ -40,3 +40,4 @@
 | 2026-12-26 | Claude Code | Khoa | Thử trang Hỏi trợ lý (G-05) với `qwen2.5:3b` thật, chạy lại 295 kiểm thử, cập nhật số liệu trong báo cáo và slide | (Khoa điền sau khi đọc lại) |
 | 2026-12-26 | Claude Code | Khoa | Xem lại G-07, sửa lỗi đổi tài khoản và màu chữ ở chế độ tối; ghi lại ai làm việc nào trong `docs/TASKS.md` | (Khoa điền sau khi đọc lại) |
 | 2026-12-26 | Claude Code | Hưng | Chuẩn bị mở máy chủ ra Internet (G-01): phục vụ giao diện, chặn dò mật khẩu, đổi mật khẩu mẫu, tập lệnh bật máy chủ, kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Cho cài web như ứng dụng (G-01): tệp khai báo, biểu tượng từ logo của nhóm, nút cài | (Người dùng điền sau khi đọc lại mã) |

@@ -25,6 +25,13 @@ Lệnh từ chối mở ra Internet nếu còn tài khoản dùng mật khẩu m
 
 **Tắt:** nhấn Ctrl+C, đường link đóng theo. Nếu đóng ngang cửa sổ thì chạy thêm `tailscale funnel --https=443 off`.
 
+## Cài như ứng dụng
+Mở link bằng trình duyệt, không mở trong Zalo hay Messenger.
+- **Android, máy tính (Chrome, Edge):** đăng nhập, bấm ảnh đại diện, chọn **Cài ứng dụng**.
+- **iPhone, iPad:** mở bằng Safari, bấm nút Chia sẻ, chọn **Thêm vào Màn hình chính**.
+
+Ứng dụng vẫn lấy dữ liệu từ máy chủ, nên máy chủ tắt thì không dùng được. Khi có bản mới, ứng dụng tự dùng bản mới, không phải cài lại.
+
 ## Cần nhớ
 - Máy tắt, ngủ hoặc mất mạng thì không ai vào được. Nên cắm sạc và không gập máy.
 - Ai có link cũng thấy trang đăng nhập; tài khoản do quản trị viên cấp, không có tự đăng ký.

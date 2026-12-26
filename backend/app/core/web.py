@@ -13,6 +13,7 @@ from starlette.types import Scope
 
 # Windows lấy kiểu tệp từ registry, có máy ghi .js là text/plain và trình duyệt sẽ không chạy
 mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 _PAGE_HEADERS = {
     "Cache-Control": "no-cache",  # luôn hỏi lại trang chính, để có bản mới là dùng ngay

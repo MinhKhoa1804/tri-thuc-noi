@@ -23,10 +23,12 @@ Bộ kiểm thử viết bằng `pytest`, gồm 309 trường hợp, tất cả 
 | `test_bm25`, `test_search` | 30 | Công thức tính tay, không dấu, đoạn trích, lọc quyền, dựng lại chỉ mục |
 | `test_chunking`, `test_rag_index` | 21 | Chia đoạn, tìm vector, đồng bộ kho vector |
 | `test_ask` | 29 | Trộn hạng, đánh số nguồn, từ chối, lọc câu không căn cứ, quyền xem nhật ký |
-| `test_ask_stream` | 29 | Chỉ hiện câu đã kiểm tra, lịch sử riêng từng người, rút quyền, rời trang giữa chừng, gợi ý |
+| `test_ask_stream` | 31 | Chỉ hiện câu đã kiểm tra, lịch sử riêng từng người, rút quyền, rời trang giữa chừng, gợi ý |
 | `test_study` | 31 | Chia mục, TextRank, kiểm tra thẻ, ghép trắc nghiệm, bộ bị xoá khi đang sinh |
 | `test_library` | 31 | Tải lên, phiên bản, quyền xem và tải, tệp giả định dạng |
 | `test_auth`, `test_admin`, `test_roster` | 32 | Đăng nhập, token giả, khoá tài khoản, nhập Excel |
+| `test_profile` | 9 | Chỉ sửa được hồ sơ của mình, dữ liệu nhập sai bị từ chối |
+| `test_co_admin` | 14 | Đồng quản trị viên không động được tới quản trị viên khác, chuyển quyền tối cao |
 | `test_analytics` | 16 | Đếm theo ngày, gom chủ đề |
 | `test_backup` | 21 | Phục hồi đúng trạng thái cũ, bản sao lưu hỏng bị từ chối |
 

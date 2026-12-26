@@ -127,6 +127,7 @@ export function ProtectedRoute({ roles, children }) {
   }
 
   if (roles && !hasRole(user, roles)) {
+    if (location.state?.afterLogin) return <Navigate to="/" replace />;
     return (
       <div className="card state-card">
         <h2>Không có quyền truy cập</h2>

@@ -25,11 +25,11 @@ Phiên trò chuyện cũ nằm lại ở máy cũ. Đọc `CLAUDE.md`, tệp nà
 
 **Đã xong:** mọi chức năng của đề (M-01 đến M-15), báo cáo, slide, 309 kiểm thử đều đạt. Dữ liệu có 24 tài khoản giả lập và 19 tài liệu, trong đó 18 học liệu mẫu.
 
-**Đang chờ:** G-06 (thông báo, giao việc) đã chốt yêu cầu, làm tiếp theo. G-01 chờ chốt nơi đặt máy chủ. G-02, G-03, G-05, G-07, G-08 chờ xem lại. G-04 không làm. Chi tiết ở `docs/TASKS.md`.
+**Đang chờ:** G-02 và G-08 (Hưng) đã làm, chờ Khoa xem lại. G-01, G-06 và phần còn lại của G-03, G-07 giao cho Hải ngày 2026-12-26; G-04 cũng giao cho Hải nhưng Hưng đề nghị bỏ, chờ Khoa chốt. G-05 (Hưng, Đức Anh) và G-07 (Hưng) đã xong. Bảng ai làm việc nào ở đầu `docs/TASKS.md`.
 
 **Cách làm việc Khoa đã thống nhất:**
 - Trả lời bằng tiếng Việt, tránh thuật ngữ, lệnh nào cần chạy thì đưa nguyên lệnh.
-- Chỉ có Khoa và Claude Code làm; không giao việc cho ba thành viên còn lại.
+- Cả nhóm cùng làm, việc của ai ghi ở đầu `docs/TASKS.md`. Không làm thay mục đã giao cho người khác, trừ khi Khoa bảo.
 - Commit trên máy sau mỗi việc; chỉ đẩy lên GitHub hoặc gộp nhánh `ag/*` khi Khoa bảo.
 - Dữ liệu trong `backend/data` là dữ liệu thật của Khoa: thử nghiệm thì dùng CSDL tạm và cổng khác 8000, 5173.
 - CSDL tạo bằng `create_all`, chưa có công cụ nâng cấp: thêm bảng thì được, thêm cột vào bảng cũ thì phải viết bước chuyển đổi.

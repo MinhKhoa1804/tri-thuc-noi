@@ -111,7 +111,7 @@ Khoa giao lại cho Hưng ngày 2026-12-26: đặt máy chủ ở máy của Hư
 - **Còn lại:** nếu quản trị viên tối cao quên mật khẩu thì chưa có cách lấy lại trong ứng dụng. Ảnh trang Quản trị trong báo cáo chưa chụp lại.
 
 ### G-03 · Giao diện tài liệu PDF, Word, PowerPoint sau khi tải lên — phần chính `done` (Khoa, ở M-11), phần còn lại `todo` · người làm: Hải
-- **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì.
+- **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì. Máy chủ của Hưng có Word và PowerPoint (Office Professional Retail), đã thử chuyển thật một tệp mỗi loại ngày 2026-12-27.
 - **Còn lại:** máy chủ không có Office (ví dụ Linux) thì chỉ hiện chữ; nếu G-01 chọn máy như vậy thì cần thêm LibreOffice. Khoa xem lại trên bản thật, chỗ nào chưa ổn thì ghi vào đây.
 
 ### G-04 · Lấy tài liệu từ trang học liệu khác — bỏ, không làm
@@ -142,7 +142,7 @@ Dưới đây là góp ý ban đầu:
 
 ### G-08 · Hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập — `review` · người làm: Hưng
 Đã gộp vào `main` (yêu cầu gộp số 4). Claude Code đã xem lại, nút hiện mật khẩu và thông báo chạy đúng.
-- **Cần sửa ở khung hướng dẫn:** (1) bước "Hỏi trợ lý", khung che nút Gửi và phần lớn ô nhập câu hỏi; (2) đang xem mà mở trang khác rồi bấm "Bỏ qua" thì bị đưa về trang cũ; (3) viền và bóng của khung không hiện, vì trong `styles.css` quy tắc `.card` nằm sau `.guide` nên ghi đè.
+- **Đã sửa ở khung hướng dẫn** (nhánh `feat/hung-sua-huong-dan`): (1) ở trang Hỏi trợ lý, khung chuyển lên trên nên không che ô nhập và nút Gửi; (2) đã tự sang trang khác thì "Bỏ qua" hoặc "Kết thúc" giữ nguyên trang đang mở; (3) viền và bóng đã hiện. Đã đo trên các cỡ màn hình máy tính và điện thoại.
 - **Hướng dẫn** (`components/Guide.jsx`): mỗi bước mở đúng trang đang nói tới, nút "Đã rõ" sang bước sau, bước cuối là "Kết thúc". Học viên 6 bước, giảng viên 8, quản trị viên 9. Tự hiện một lần cho mỗi tài khoản trên mỗi trình duyệt; mở lại từ menu tài khoản. Thêm hoặc đổi tên trang thì sửa danh sách `STEPS`.
 - **Thông báo** (`components/StudyNotifier.jsx`): chỉ báo cho người tạo, trên trình duyệt đã tạo, ở bất kỳ trang nào.
 - **Chưa làm:** video hướng dẫn.

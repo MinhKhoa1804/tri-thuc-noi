@@ -448,7 +448,8 @@ mark {
 }
 
 /* ---------- Hướng dẫn sử dụng ---------- */
-.guide {
+/* Viết .card.guide để viền và bóng không bị quy tắc .card ở phía dưới ghi đè */
+.card.guide {
   position: fixed;
   right: 20px;
   bottom: 20px;
@@ -460,6 +461,12 @@ mark {
   gap: 10px;
   border: 2px solid var(--link);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+}
+
+.card.guide-top {
+  top: 84px;
+  bottom: auto;
+  max-height: 45vh;
 }
 
 .guide-head {
@@ -501,9 +508,13 @@ mark {
 }
 
 @media (max-width: 768px) {
-  .guide {
+  .card.guide {
     right: 12px;
     bottom: 12px;
+  }
+
+  .card.guide-top {
+    bottom: auto;
   }
 }
 

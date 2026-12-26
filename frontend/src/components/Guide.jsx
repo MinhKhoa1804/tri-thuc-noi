@@ -104,12 +104,16 @@ export default function Guide({ user, onClose }) {
     } catch {
       // xem guideDone
     }
-    navigate(startedAt.current, { replace: true });
+    // Về trang lúc mở hướng dẫn. Người dùng đã tự sang trang khác giữa chừng thì ở lại trang đó
+    if (`${location.pathname}${location.search}` === step.path) navigate(startedAt.current, { replace: true });
     onClose();
   }
 
+  // Ô nhập của trang Hỏi trợ lý nằm ở cuối màn hình, nên ở đó khung hướng dẫn chuyển lên trên
+  const place = location.pathname === "/ask" ? "guide-top" : "";
+
   return (
-    <section className="card guide" role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text">
+    <section className={`card guide ${place}`} role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text">
       <div className="guide-head">
         <span className="muted">
           Hướng dẫn · {index + 1}/{steps.length}

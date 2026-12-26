@@ -9,13 +9,13 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
 | Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | 3 lỗi ở khung hướng dẫn (xem G-08) |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | |
 | Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ; G-06: thông báo và giao việc | |
-| Ngô Đức Hải | Chưa có việc nào được ghi nhận | Phần còn lại của G-03 và G-07 |
+| Ngô Đức Hải | Chưa có việc nào được ghi nhận | Phần còn lại của G-07 |
 
 Người làm khác với người *trình bày* mô-đun khi bảo vệ; người trình bày ghi ở từng mục `M-xx`. Bảng tự đánh giá đóng góp ở chương 12 của báo cáo do từng người tự điền.
 
-**Thứ tự nên làm cho Hải:** phần còn lại của G-07 → phần còn lại của G-03. Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
+**Thứ tự nên làm cho Hải:** tải ảnh đại diện lên → chụp lại ảnh minh hoạ (đều ở G-07). Mỗi việc làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
 
 ## Mốc
 | Mốc | Tuần | Cần có |
@@ -110,9 +110,9 @@ Khoa giao lại cho Hưng ngày 2026-12-26: đặt máy chủ ở máy của Hư
 - **Mật khẩu:** chỉ lưu dạng băm nên không ai xem lại được, kể cả quản trị viên tối cao; chỉ đặt lại mật khẩu mới.
 - **Còn lại:** nếu quản trị viên tối cao quên mật khẩu thì chưa có cách lấy lại trong ứng dụng. Ảnh trang Quản trị trong báo cáo chưa chụp lại.
 
-### G-03 · Giao diện tài liệu PDF, Word, PowerPoint sau khi tải lên — phần chính `done` (Khoa, ở M-11), phần còn lại `todo` · người làm: Hải
-- **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì.
-- **Còn lại:** máy chủ không có Office (ví dụ Linux) thì chỉ hiện chữ; nếu G-01 chọn máy như vậy thì cần thêm LibreOffice. Khoa xem lại trên bản thật, chỗ nào chưa ổn thì ghi vào đây.
+### G-03 · Giao diện tài liệu PDF, Word, PowerPoint sau khi tải lên — `done` (Khoa, ở M-11)
+- **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì. Máy chủ của Hưng có Word và PowerPoint (Office Professional Retail), đã thử chuyển thật một tệp mỗi loại ngày 2026-12-27.
+- **Chưa cần làm:** máy chủ không có Office (ví dụ Linux) thì chỉ hiện chữ. Chỉ khi chuyển sang máy như vậy mới phải thêm LibreOffice. Khoa xem lại trên bản thật, chỗ nào chưa ổn thì ghi vào đây.
 
 ### G-04 · Lấy tài liệu từ trang học liệu khác — bỏ, không làm
 **Khoa đã chốt ngày 2026-12-27:** bỏ mục này, giảng viên tự tải tài liệu lên như hiện nay. Nội dung dưới đây giữ lại để tham khảo.
@@ -140,9 +140,9 @@ Dưới đây là góp ý ban đầu:
 - **Khoa xem lại ngày 2026-12-26 và sửa 2 lỗi:** đổi sang tài khoản không được vào trang đang mở (ví dụ từ Quản trị sang học viên) thì về Thư viện thay vì báo "Không có quyền truy cập"; dòng dẫn số trang ở Ôn tập khó đọc khi bật chế độ tối.
 - **Còn lại (`todo`, Hải):** tải ảnh đại diện lên; chụp lại ảnh minh hoạ trong báo cáo và slide vì thanh đầu trang đã đổi. Chụp ở chế độ Sáng, sau khi các mục khác đã xong.
 
-### G-08 · Hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập — `review` · người làm: Hưng
+### G-08 · Hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập — `done` · người làm: Hưng
 Đã gộp vào `main` (yêu cầu gộp số 4). Claude Code đã xem lại, nút hiện mật khẩu và thông báo chạy đúng.
-- **Cần sửa ở khung hướng dẫn:** (1) bước "Hỏi trợ lý", khung che nút Gửi và phần lớn ô nhập câu hỏi; (2) đang xem mà mở trang khác rồi bấm "Bỏ qua" thì bị đưa về trang cũ; (3) viền và bóng của khung không hiện, vì trong `styles.css` quy tắc `.card` nằm sau `.guide` nên ghi đè.
+- **Đã sửa ở khung hướng dẫn** (yêu cầu gộp số 6, gộp ngày 2026-12-27): (1) ở trang Hỏi trợ lý, khung chuyển lên trên nên không che ô nhập và nút Gửi; (2) đã tự sang trang khác thì "Bỏ qua" hoặc "Kết thúc" giữ nguyên trang đang mở; (3) viền và bóng đã hiện. Đã đo trên các cỡ màn hình máy tính và điện thoại; Claude Code thử lại trên trình duyệt, đều đúng.
 - **Hướng dẫn** (`components/Guide.jsx`): mỗi bước mở đúng trang đang nói tới, nút "Đã rõ" sang bước sau, bước cuối là "Kết thúc". Học viên 6 bước, giảng viên 8, quản trị viên 9. Tự hiện một lần cho mỗi tài khoản trên mỗi trình duyệt; mở lại từ menu tài khoản. Thêm hoặc đổi tên trang thì sửa danh sách `STEPS`.
 - **Thông báo** (`components/StudyNotifier.jsx`): chỉ báo cho người tạo, trên trình duyệt đã tạo, ở bất kỳ trang nào.
 - **Chưa làm:** video hướng dẫn.

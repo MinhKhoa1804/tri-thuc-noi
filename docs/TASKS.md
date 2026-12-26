@@ -96,14 +96,15 @@ Mỗi bộ ôn tập mới có thêm bản tóm tắt theo mục, dẫn số tra
 
 Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` nếu có liên quan.
 
-### G-01 · Dùng được từ máy khác (web thật, rồi tới app) — `review` · người làm: Hưng
-Khoa giao lại cho Hưng ngày 2026-12-26: đặt máy chủ ở máy của Hưng, mở qua Internet. Nhánh `feat/hung-may-chu`. Cách dùng: `docs/MAY_CHU.md`.
+### G-01 · Dùng được từ máy khác (web thật, rồi tới app) — `done` · người làm: Hưng
+Khoa giao lại cho Hưng ngày 2026-12-26: đặt máy chủ ở máy của Hưng, mở qua Internet. Đã gộp vào `main` (yêu cầu gộp số 5). Cách dùng: `docs/MAY_CHU.md`.
 - **Đã làm:** máy chủ phục vụ luôn giao diện (một địa chỉ); một lệnh để bật, `chay_may_chu.ps1`; chặn dò mật khẩu; tìm và đổi mật khẩu mẫu. Mật khẩu mẫu đã đổi trên dữ liệu thật. Hưng đã mở qua Tailscale và dùng được từ điện thoại bằng 4G ngày 2026-12-26.
 - **Cài như ứng dụng** (nhánh `feat/hung-cai-ung-dung`): tên, biểu tượng ở `frontend/public/ung-dung.webmanifest`; nút "Cài ứng dụng" trong menu tài khoản (`frontend/src/install.js`). Chrome xác nhận đủ điều kiện cài. Mất mạng hoặc máy chủ tắt thì không mở được; chưa làm phần dùng ngoại tuyến.
-- **Còn lại:** thử khi nhiều người dùng cùng lúc. Hưng đã cài được trên điện thoại thật ngày 2026-12-26.
+- **Claude Code xem lại ngày 2026-12-26** trên bản sao dữ liệu: gửi 20 lần sai cùng lúc chỉ lọt 10, các cách đọc trộm tệp đã thử đều không được, đổi đủ 24 mật khẩu mẫu.
+- **Còn lại:** thử khi nhiều người dùng cùng lúc, nên làm trước buổi bảo vệ. Hưng đã cài được trên điện thoại thật ngày 2026-12-26.
 
-### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên — `review` · người làm: Hưng
-Đã xong trên nhánh `feat/hung-bon-vai-tro`, chờ xem lại. Giải thích: mục 3 của `docs/giai_thich/auth.md`.
+### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên — `done` · người làm: Hưng
+Đã gộp vào `main` (yêu cầu gộp số 4). Claude Code đã thử phân quyền, chuyển quyền và dữ liệu cũ có 3 quản trị viên, đều đúng. Giải thích: mục 3 của `docs/giai_thich/auth.md`.
 - **Đã chốt:** đồng quản trị viên (`co_admin`) làm được mọi việc như quản trị viên tối cao (`admin`), trừ thêm, sửa, khoá, xoá, đổi vai trò của quản trị viên khác và chuyển quyền tối cao.
 - **Chuyển quyền:** chỉ cho đồng quản trị viên đang hoạt động, phải nhập lại mật khẩu; người chuyển thành đồng quản trị viên.
 - **Mật khẩu:** chỉ lưu dạng băm nên không ai xem lại được, kể cả quản trị viên tối cao; chỉ đặt lại mật khẩu mới.
@@ -139,7 +140,8 @@ Dưới đây là góp ý ban đầu:
 - **Còn lại (`todo`, Hải):** tải ảnh đại diện lên; chụp lại ảnh minh hoạ trong báo cáo và slide vì thanh đầu trang đã đổi. Chụp ở chế độ Sáng, sau khi các mục khác đã xong.
 
 ### G-08 · Hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập — `review` · người làm: Hưng
-Đã xong trên nhánh `feat/hung-huong-dan` (tách từ `feat/hung-bon-vai-tro`), chờ xem lại.
+Đã gộp vào `main` (yêu cầu gộp số 4). Claude Code đã xem lại, nút hiện mật khẩu và thông báo chạy đúng.
+- **Cần sửa ở khung hướng dẫn:** (1) bước "Hỏi trợ lý", khung che nút Gửi và phần lớn ô nhập câu hỏi; (2) đang xem mà mở trang khác rồi bấm "Bỏ qua" thì bị đưa về trang cũ; (3) viền và bóng của khung không hiện, vì trong `styles.css` quy tắc `.card` nằm sau `.guide` nên ghi đè.
 - **Hướng dẫn** (`components/Guide.jsx`): mỗi bước mở đúng trang đang nói tới, nút "Đã rõ" sang bước sau, bước cuối là "Kết thúc". Học viên 5 bước, giảng viên 7, quản trị viên 8. Tự hiện một lần cho mỗi tài khoản trên mỗi trình duyệt; mở lại từ menu tài khoản. Thêm hoặc đổi tên trang thì sửa danh sách `STEPS`.
 - **Thông báo** (`components/StudyNotifier.jsx`): chỉ báo cho người tạo, trên trình duyệt đã tạo, ở bất kỳ trang nào.
 - **Chưa làm:** video hướng dẫn.

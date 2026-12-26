@@ -42,12 +42,12 @@ def ask(db: Session, user: User, question: str, course_id: int | None) -> Answer
 
 def ask_in_conversation(
     db: Session, user: User, question: str, course_id: int | None, conversation_id: int | None, emit: Emit
-) -> None:
-    """Như ask, nhưng báo tiến độ qua emit và lưu lượt hỏi vào hội thoại."""
+) -> dict:
+    """Như ask, nhưng báo tiến độ qua emit và lưu lượt hỏi vào hội thoại. Trả về sự kiện kết thúc."""
     answer, log = _answer(db, user, question, course_id, emit)
     conversation = conversations.append(db, log, conversation_id)
     db.commit()
-    emit({"type": "done", "answer": asdict(answer), "conversation_id": conversation and conversation.id})
+    return {"type": "done", "answer": asdict(answer), "conversation_id": conversation and conversation.id}
 
 
 def _answer(

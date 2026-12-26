@@ -22,6 +22,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.ingest import jobs
 from app.modules.ingest.router import router as ingest_router
 from app.modules.library.router import router as library_router
+from app.modules.notices.router import router as notices_router
 from app.modules.rag.router import router as rag_router
 from app.modules.search.router import router as search_router
 from app.modules.study import jobs as study_jobs
@@ -63,7 +64,7 @@ app.add_middleware(
 
 for r in (
     auth_router, admin_router, library_router, ingest_router, search_router, rag_router, study_router,
-    analytics_router,
+    analytics_router, notices_router,
 ):  # fmt: skip
     app.include_router(r, prefix="/api")
 

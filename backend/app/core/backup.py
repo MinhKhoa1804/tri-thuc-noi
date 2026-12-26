@@ -4,7 +4,8 @@ Giải thích chi tiết: docs/giai_thich/sao_luu.md
 
 Một bản sao lưu là một tệp .zip gồm:
     app.db          bản chụp CSDL SQLite
-    files/ab/...    tệp học liệu mà CSDL đó nhắc tới, kèm bản PDF để xem của DOCX và PPTX (nếu có)
+    files/ab/...    tệp học liệu và tệp đính kèm thông báo mà CSDL đó nhắc tới, kèm bản PDF để xem của
+                    DOCX và PPTX (nếu có)
     manifest.json   thời điểm sao lưu, mã băm SHA-256 của từng tệp ở trên
 Không gồm chỉ mục tìm kiếm và kho vector (dựng lại được), mô hình AI (tải lại được), tệp .env (bí mật).
 """
@@ -87,7 +88,7 @@ def _free_name(folder: Path, stem: str, suffix: str) -> Path:
 
 
 def _snapshot(database: Path, target: Path) -> tuple[dict[str, str], dict[str, int]]:
-    """Chụp CSDL ra `target`. Trả về {đường dẫn tệp học liệu: mã băm lúc tải lên} và số dòng các bảng chính.
+    """Chụp CSDL ra `target`. Trả về {đường dẫn tệp đã tải lên: mã băm lúc tải lên} và số dòng các bảng chính.
 
     Dùng API sao lưu của SQLite chứ không chép tệp: chép tệp lúc máy chủ đang ghi có thể được một
     bản nửa cũ nửa mới.
@@ -95,6 +96,9 @@ def _snapshot(database: Path, target: Path) -> tuple[dict[str, str], dict[str, i
     with closing(sqlite3.connect(database)) as source, closing(sqlite3.connect(target)) as copy:
         source.backup(copy)
         files = dict(copy.execute("SELECT file_path, sha256 FROM document_versions"))
+        # CSDL phục hồi từ bản cũ chưa có bảng này cho tới khi máy chủ khởi động
+        if copy.execute("SELECT 1 FROM sqlite_master WHERE name = 'notices'").fetchone():
+            files |= dict(copy.execute("SELECT file_path, file_sha256 FROM notices WHERE file_path IS NOT NULL"))
         counts = {
             table: copy.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
             for table in ("users", "documents", "qa_logs")
@@ -125,12 +129,12 @@ def create_backup(paths: DataPaths, prefix: str = "sao-luu") -> Backup:
             _add(output, backup, _DB, snapshot, zipfile.ZIP_DEFLATED)
             for name, uploaded_hash in sorted(files.items()):
                 if not (paths.files / name).is_file():
-                    backup.warnings.append(f"Thiếu tệp học liệu {name}")
+                    backup.warnings.append(f"Thiếu tệp {name}")
                     continue
                 # PDF, DOCX, PPTX đã nén sẵn, nén nữa chỉ tốn thời gian
                 _add(output, backup, f"files/{name}", paths.files / name, zipfile.ZIP_STORED)
                 if backup.hashes[f"files/{name}"] != uploaded_hash:
-                    backup.warnings.append(f"Tệp học liệu {name} đã khác lúc tải lên, có thể bị hỏng")
+                    backup.warnings.append(f"Tệp {name} đã khác lúc tải lên, có thể bị hỏng")
                 # Kèm bản xem trước, để máy phục hồi không có Word vẫn hiện được trang gốc
                 if not name.endswith(".pdf") and (paths.files / f"{name}.pdf").is_file():
                     _add(output, backup, f"files/{name}.pdf", paths.files / f"{name}.pdf", zipfile.ZIP_STORED)

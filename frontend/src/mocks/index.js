@@ -19,3 +19,4 @@ export {
   buildMockPageText,
 } from "./pages.js";
 export { MOCK_STUDY_SETS } from "./study.js";
+export { MOCK_NOTICES, MOCK_SENT_NOTICE } from "./notices.js";

@@ -54,6 +54,13 @@ Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_a
 { "summary": [{ "id": 1, "page_no": 5, "heading": "Tên mục, có thể rỗng", "text": "..." }],
   "cards": [{ "id": 1, "page_no": 45, "term": "Array", "description": "..." }],
   "quiz": [{ "card_id": 1, "page_no": 45, "text": "...", "options": ["...4 lựa chọn"], "correct": 0 }] }
+
+// Notice, phía người nhận. Ba mốc cuối là null khi chưa tới bước đó
+{ "id": 1, "title": "Nộp lại danh sách nhóm", "body": "...", "due_at": "2026-12-30T10:00:00Z", "urgent": true,
+  "file_name": null, "created_at": "2026-12-26T09:00:00Z", "sender": "Giảng viên A",
+  "read_at": null, "received_at": null, "done_at": null }
+// SentNotice, phía người gửi: không có sender và ba mốc, thay bằng số người đã tới từng bước
+{ "audience": "KTLT-01, 2 người chọn riêng", "recipients": 7, "read": 5, "received": 4, "done": 2 }
 ```
 
 ## Endpoint
@@ -109,6 +116,14 @@ Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_a
 | GET | `/stats/overview?days=30` | lecturer, admin | → `{visits_by_day:[{date,count}],documents,questions,unanswered_rate}`. `days` từ 1 đến 365, tính cả hôm nay, theo ngày Việt Nam; ngày trống có `count` 0. Tính trên toàn thư viện. `unanswered_rate` từ 0 đến 1, `null` khi chưa có câu hỏi |
 | GET | `/stats/top-documents?days&limit` | lecturer, admin | → `[{document_id,title,views,downloads}]`, chỉ tài liệu người gọi được xem; `limit` từ 1 đến 50 |
 | GET | `/stats/top-topics?days&limit&course_id` | lecturer, admin | → `[{topic,count,sample_questions:[]}]`, gom từ những câu người gọi được xem (như `/qa-logs`), chủ đề có từ 2 câu hỏi, tối đa 3 câu mẫu khác nhau |
+| GET | `/notices?page` | mọi | → `{items:Notice[],total}`, 50 tin mỗi trang. Khẩn chưa hoàn thành đứng trước (hạn gần trước), còn lại mới nhất trước |
+| GET | `/notices/unread` | mọi | → `{unread,urgent}`: số tin chưa đọc, số việc khẩn chưa hoàn thành |
+| POST | `/notices/{id}/step` | người nhận | `{step}` là `read`, `received` hoặc `done` → `204`; ghi luôn các bước trước, bấm lại thì giữ mốc cũ. Không phải người nhận thì `404` |
+| GET | `/notices/{id}/file` | người gửi, người nhận | → tệp đính kèm |
+| GET | `/notices/targets` | lecturer, admin | → `{can_send_all,classes:Class[],people:[{id,username,full_name,class_ids}]}`: những nơi mình gửi được |
+| POST | `/notices` (multipart) | lecturer, admin | `title,body,due_at,urgent?,to_all?,class_ids*,user_ids*,file?` → `201 SentNotice`. `due_at` phải kèm múi giờ và ở tương lai; thiếu mục bắt buộc, không có người nhận, hoặc giảng viên chọn người ngoài học viên lớp mình thì `422`; giảng viên gửi `to_all` thì `403` |
+| GET | `/notices/sent?page` | lecturer, admin | → `{items:SentNotice[],total}`, chỉ tin mình gửi |
+| GET | `/notices/{id}/recipients` | người gửi | → `[{username,full_name,read_at,received_at,done_at}]`, ai chưa xong đứng trước |
 
 ## Trả lời dần (`POST /ask/stream`)
 

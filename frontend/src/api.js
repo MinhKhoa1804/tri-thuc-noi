@@ -4,9 +4,11 @@ import {
   MOCK_CLASSES,
   MOCK_COURSES,
   MOCK_DOCUMENTS,
+  MOCK_NOTICES,
   MOCK_NOT_FOUND_ANSWER,
   MOCK_QA_LOGS,
   MOCK_SEARCH_HITS,
+  MOCK_SENT_NOTICE,
   MOCK_SPECIAL_PAGES,
   MOCK_STATS_OVERVIEW,
   MOCK_STUDY_SETS,
@@ -39,6 +41,7 @@ let mockDocuments = MOCK_DOCUMENTS.map((doc) => ({
 let mockQaLogs = MOCK_QA_LOGS.map((log) => ({ ...log }));
 let mockConversations = []; // mất khi tải lại trang, như mọi dữ liệu giả khác
 let mockConversationSeq = 0;
+const mockNotices = MOCK_NOTICES.map((notice) => ({ ...notice }));
 const mockVersionMeta = new Map(
   Object.entries(MOCK_VERSION_STATUS_META).map(([k, v]) => [Number(k), { ...v, pollCount: 0 }])
 );
@@ -1148,6 +1151,96 @@ export async function deleteStudyCard(setId, cardId) {
 export async function deleteStudyPoint(setId, pointId) {
   if (USE_MOCK) return rejectInMock();
   return request(`/study/sets/${setId}/points/${pointId}`, { method: "DELETE" });
+}
+
+// ---------- Thông báo ----------
+
+// Bản dùng thử chỉ học viên có tin nhận, giảng viên và quản trị viên có một tin đã gửi.
+function mockInbox() {
+  if (requireMockUser().role !== "student") return [];
+  // Cùng quy tắc với máy chủ: khẩn chưa xong trước (hạn gần trước), còn lại mới nhất trước
+  const pending = (n) => n.urgent && !n.done_at;
+  return [...mockNotices].sort((a, b) => {
+    if (pending(a) !== pending(b)) return pending(a) ? -1 : 1;
+    return pending(a) ? new Date(a.due_at) - new Date(b.due_at) : new Date(b.created_at) - new Date(a.created_at);
+  });
+}
+
+export async function countNotices() {
+  if (USE_MOCK) {
+    const list = mockInbox();
+    return { unread: list.filter((n) => !n.read_at).length, urgent: list.filter((n) => n.urgent && !n.done_at).length };
+  }
+  return request("/notices/unread");
+}
+
+export async function listNotices(page = 1) {
+  if (USE_MOCK) {
+    await delay();
+    const items = mockInbox();
+    return { items, total: items.length };
+  }
+  return request(`/notices${buildQuery({ page })}`);
+}
+
+/** `step`: "read" (đã đọc), "received" (đã nhận) hoặc "done" (đã hoàn thành). */
+export async function markNotice(id, step) {
+  if (USE_MOCK) {
+    const steps = ["read", "received", "done"];
+    const index = mockNotices.findIndex((n) => n.id === id);
+    const updated = { ...mockNotices[index] };
+    steps.slice(0, steps.indexOf(step) + 1).forEach((name) => {
+      updated[`${name}_at`] ||= new Date().toISOString();
+    });
+    mockNotices[index] = updated;
+    return null;
+  }
+  return request(`/notices/${id}/step`, { method: "POST", body: JSON.stringify({ step }) });
+}
+
+export async function downloadNoticeFile(notice) {
+  if (USE_MOCK) return rejectChange();
+  const res = await open(`/notices/${notice.id}/file`);
+  return triggerBrowserDownload(await res.blob(), notice.file_name);
+}
+
+export async function listNoticeTargets() {
+  if (USE_MOCK) {
+    await delay();
+    const user = requireMockRole(["lecturer", "admin"]);
+    const isAdmin = user.role === "admin";
+    const mine = (item) => isAdmin || item.class_ids.some((id) => user.class_ids.includes(id));
+    return {
+      can_send_all: isAdmin,
+      classes: MOCK_CLASSES.filter((c) => isAdmin || user.class_ids.includes(c.id)),
+      people: MOCK_USERS.filter((u) => u.id !== user.id && mine(u)).map(stripPassword),
+    };
+  }
+  return request("/notices/targets");
+}
+
+/** `form` là FormData: title, body, due_at, urgent, to_all, class_ids, user_ids, file. */
+export async function sendNotice(form) {
+  if (USE_MOCK) return rejectChange();
+  return request("/notices", { method: "POST", body: form });
+}
+
+export async function listSentNotices(page = 1) {
+  if (USE_MOCK) {
+    await delay();
+    requireMockRole(["lecturer", "admin"]);
+    return { items: [MOCK_SENT_NOTICE], total: 1 };
+  }
+  return request(`/notices/sent${buildQuery({ page })}`);
+}
+
+export async function listNoticeRecipients(id) {
+  if (USE_MOCK) {
+    await delay();
+    const { username, full_name } = MOCK_USERS.find((u) => u.role === "student");
+    return [{ username, full_name, read_at: null, received_at: null, done_at: null }];
+  }
+  return request(`/notices/${id}/recipients`);
 }
 
 // ---------- Tài khoản và quản trị ----------

@@ -5,6 +5,7 @@ import json
 import sqlite3
 import zipfile
 from dataclasses import replace
+from datetime import datetime
 
 import pytest
 from sqlalchemy import create_engine, select
@@ -16,6 +17,7 @@ from app.core.init_db import create_tables
 from app.core.instance_lock import AlreadyRunning, instance_lock
 from app.modules.auth.models import User
 from app.modules.library.models import Course, Document, DocumentVersion
+from app.modules.notices.models import Notice
 
 
 @pytest.fixture
@@ -96,6 +98,34 @@ def rewrite(archive, change):
 
 
 # ---------- Sao lưu rồi phục hồi ----------
+
+
+def test_notice_attachment_is_backed_up(paths):
+    file = paths.files / file_name("c")
+    file.parent.mkdir(parents=True)
+    file.write_bytes(b"dinh kem")
+    with session(paths) as db:
+        db.add(
+            Notice(
+                sender_id=1, title="T", body="B", due_at=datetime(2030, 1, 1), urgent=False, audience="KTLT-01",
+                file_name="a.pdf", file_path=file_name("c"), file_sha256=hashlib.sha256(b"dinh kem").hexdigest(),
+            )
+        )
+        db.commit()
+    saved = create_backup(paths)
+    assert saved.warnings == []
+    file.unlink()
+    restore_backup(saved.path, paths)
+    assert file.read_bytes() == b"dinh kem"
+
+
+def test_backup_works_before_notices_table_exists(paths):
+    with session(paths) as db:
+        Notice.metadata.tables["notice_recipients"].drop(db.get_bind())
+        Notice.metadata.tables["notices"].drop(db.get_bind())
+    saved = create_backup(paths)
+    restore_backup(saved.path, paths)
+    assert titles(paths) == {"Giáo trình"}
 
 
 def test_restore_brings_back_exactly_the_old_state(paths):

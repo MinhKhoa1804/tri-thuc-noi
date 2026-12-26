@@ -56,6 +56,13 @@ const STEPS = [
     tips: ["Mục Lớp nhập được cả danh sách học viên từ tệp Excel.", "Khoá tài khoản thì người đó bị đăng xuất ngay."],
   },
   {
+    path: "/notices",
+    title: "Thông báo",
+    text: "Bấm chuông ở góc trên bên phải để xem việc được giao. Việc có nhãn “Khẩn” cần làm ngay và luôn nằm trên cùng.",
+    tips: ["Mở thông báo để đọc yêu cầu, rồi bấm Đã nhận hoặc Đã hoàn thành."],
+    staffTips: ["Bấm Soạn thông báo để giao việc. Mục Đã gửi cho biết ai chưa đọc, ai chưa xong."],
+  },
+  {
     path: "/account",
     title: "Tài khoản của bạn",
     text: "Bấm ảnh đại diện ở góc trên bên phải để sửa hồ sơ, đổi mật khẩu, chọn giao diện sáng hoặc tối, đăng xuất.",

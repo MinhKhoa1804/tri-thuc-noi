@@ -9,6 +9,7 @@ import Layout from "./components/Layout.jsx";
 import LibraryDetailPage from "./pages/LibraryDetailPage.jsx";
 import LibraryPage from "./pages/LibraryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import NoticesPage from "./pages/NoticesPage.jsx";
 import PasswordPage from "./pages/PasswordPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import ReaderPage from "./pages/ReaderPage.jsx";
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/ask" element={<AskPage />} />
           <Route path="/study" element={<StudyPage />} />
           <Route path="/study/:id" element={<StudySetPage />} />
+          <Route path="/notices" element={<NoticesPage />} />
           <Route path="/account" element={<ProfilePage />} />
           <Route path="/account/password" element={<PasswordPage />} />
           <Route

@@ -1,7 +1,7 @@
 // Trang Ôn tập: danh sách bộ thẻ. Giảng viên tạo bộ mới từ một chương hoặc khoảng trang của tài liệu.
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../AuthContext.jsx";
+import { hasRole, useAuth } from "../AuthContext.jsx";
 import * as api from "../api.js";
 
 const POLL_MS = 4000;
@@ -204,7 +204,7 @@ function CreateForm({ onCreated }) {
 
 export default function StudyPage() {
   const { user } = useAuth();
-  const isStaff = user?.role === "lecturer" || user?.role === "admin";
+  const isStaff = hasRole(user, ["lecturer", "admin"]);
   const [sets, setSets] = useState(null);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);

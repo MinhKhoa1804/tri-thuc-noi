@@ -18,7 +18,7 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/core/sec
 | Vẫn băm khi tài khoản không tồn tại | Thời gian phản hồi như nhau, tránh dò tài khoản theo thời gian |
 | Token mang dấu vết của mật khẩu (`password_stamp`) | Đổi mật khẩu hoặc khoá tài khoản thì mọi phiên cũ hết hiệu lực ngay |
 | Khoá thay vì xoá tài khoản đã có hoạt động | Nhật ký và tài liệu không bị mất chủ |
-| Quản trị viên không tự khoá, xoá, hạ quyền mình | Hệ thống luôn còn ít nhất một quản trị viên |
+| Không ai tự khoá, xoá, đổi vai trò của mình | Hệ thống luôn còn đúng một quản trị viên tối cao |
 | `JWT_SECRET` lấy từ `.env`, thiếu thì sinh ngẫu nhiên | Không để khoá bí mật trong mã nguồn |
 
 ## 3. Quản trị tài khoản và lớp
@@ -28,6 +28,17 @@ Mã nguồn: `auth/admin.py`, chỉ quản trị viên gọi được. Trang **Q
 - **Xoá tài khoản:** khoá ngoại trong CSDL chặn việc xoá người đã có tài liệu hoặc nhật ký.
 - **Giảng viên đang có tài liệu** không chuyển thành học viên được, vì người tải lên luôn quản lý được tài liệu của mình.
 - **Xoá lớp** chỉ gỡ thành viên khỏi lớp. Lớp đang được cấp quyền xem tài liệu thì phải gỡ quyền trước.
+
+### Bốn vai trò
+| Việc | Tối cao (`admin`) | Đồng quản trị (`co_admin`) |
+|---|---|---|
+| Quản lý giảng viên, học viên, lớp, học phần, tài liệu; xem thống kê, nhật ký | Có | Có |
+| Thêm, sửa, khoá, xoá, đổi vai trò, đặt lại mật khẩu của quản trị viên khác | Có | Không |
+| Chuyển quyền tối cao | Có, nhập lại mật khẩu | Không |
+
+- `User.is_admin` đúng với cả hai loại. Các mô-đun khác chỉ hỏi thuộc tính này; khác biệt giữa hai loại nằm gọn trong `_check_target` và `_check_new_role` của `auth/admin.py`.
+- **Chuyển quyền** là hai lệnh `UPDATE ... WHERE role = ...` trong một giao dịch: hạ quyền người chuyển, nâng quyền người nhận. Lệnh nào không khớp đúng một dòng thì huỷ cả hai. Nhờ vậy, hai yêu cầu cùng lúc cũng không tạo ra hai người tối cao. Thời gian O(log n) vì tìm theo khoá chính.
+- **CSDL cũ** có nhiều quản trị viên ngang quyền: khi máy chủ khởi động, `keep_one_admin` giữ người tạo sớm nhất chưa bị khoá, những người còn lại thành đồng quản trị viên.
 
 ### Hồ sơ cá nhân
 `GET` và `PUT /auth/profile` trong `auth/router.py`. Không nhận mã người dùng từ bên ngoài mà lấy từ token, nên không ai sửa được hồ sơ người khác.
@@ -58,3 +69,5 @@ Giới hạn: 300 học viên và 2 MB mỗi tệp, chỉ nhận `.xlsx`. Nhập
 7. **Vì sao nhập sai mật khẩu hiện tại lại trả 422 chứ không phải 401?** Phiên đăng nhập vẫn hợp lệ. Trả 401 thì giao diện hiểu là hết phiên và đẩy người dùng ra trang đăng nhập.
 8. **Vì sao không lấy ngày sinh hay mã học viên làm mật khẩu ban đầu?** Người khác trong lớp đoán được. Mật khẩu ngẫu nhiên lấy từ `secrets`, không dùng `random` vì `random` đoán được chuỗi tiếp theo.
 9. **Tệp Excel độc hại thì sao?** Giới hạn cả kích thước tệp lẫn kích thước sau khi giải nén (`.xlsx` là tệp nén, có thể nhỏ mà bung ra rất lớn). Khi ghi tệp tài khoản, mọi ô đều là chữ nên họ tên bắt đầu bằng `=` không thành công thức.
+10. **Vì sao chỉ có một quản trị viên tối cao?** Để luôn rõ ai chịu trách nhiệm cuối, và để một tài khoản quản trị bị lộ không khoá được những quản trị viên khác.
+11. **Vì sao chuyển quyền phải nhập lại mật khẩu?** Người chuyển không tự lấy lại được. Ai đó dùng máy đang đăng nhập sẵn cũng không chuyển được nếu không biết mật khẩu.

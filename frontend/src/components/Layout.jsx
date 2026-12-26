@@ -1,7 +1,7 @@
 // Bố cục chung: thanh điều hướng, ẩn mục theo vai trò, hỗ trợ thu gọn trên điện thoại.
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { useAuth } from "../AuthContext.jsx";
+import { hasRole, useAuth } from "../AuthContext.jsx";
 import { USE_MOCK } from "../api.js";
 import UserMenu from "./UserMenu.jsx";
 
@@ -20,7 +20,7 @@ export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const visibleItems = NAV_ITEMS.filter(
-    (item) => !item.roles || (user && item.roles.includes(user.role))
+    (item) => !item.roles || hasRole(user, item.roles)
   );
 
   return (

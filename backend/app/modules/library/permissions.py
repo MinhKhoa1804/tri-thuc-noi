@@ -27,7 +27,7 @@ def _granted(user: User, flag: ColumnElement[bool]) -> ColumnElement[bool]:
     `flag` là DocumentAccess.can_view hoặc DocumentAccess.can_download.
     Lọc ngay trong CSDL, nên tài liệu không được phép không bao giờ được đọc ra.
     """
-    if user.role == Role.ADMIN.value:
+    if user.is_admin:
         return true()
     class_ids = [c.id for c in user.classes]
     rule = exists().where(
@@ -52,7 +52,7 @@ def downloadable_ids(db: Session, user: User) -> set[int]:
 
 def can_manage(user: User, document: Document) -> bool:
     """Sửa, xoá, thêm phiên bản, cấp quyền."""
-    if user.role == Role.ADMIN.value:
+    if user.is_admin:
         return True
     return user.role == Role.LECTURER.value and document.created_by == user.id
 

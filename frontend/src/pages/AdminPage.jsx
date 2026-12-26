@@ -1,7 +1,7 @@
 // Trang Quản trị: người dùng, lớp, học phần. Chỉ quản trị viên vào được.
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as api from "../api.js";
-import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
+import { ROLE_LABELS, isAdmin, useAuth } from "../AuthContext.jsx";
 import DeleteButton from "../components/DeleteButton.jsx";
 import RosterImport from "../components/RosterImport.jsx";
 
@@ -109,7 +109,7 @@ function FormButtons({ busy, onCancel }) {
 
 // ---------- Người dùng ----------
 
-function UserForm({ initial, isSelf, classes, busy, onSave, onCancel }) {
+function UserForm({ initial, isSelf, canAddAdmin, classes, busy, onSave, onCancel }) {
   const [form, setForm] = useState({
     username: initial?.username || "",
     full_name: initial?.full_name || "",
@@ -117,6 +117,10 @@ function UserForm({ initial, isSelf, classes, busy, onSave, onCancel }) {
     class_ids: initial?.class_ids || [],
     password: "",
   });
+  // Quyền tối cao chỉ đổi qua nút Chuyển quyền, nên không nằm trong danh sách, trừ khi đang sửa chính người đó
+  const roles = Object.keys(ROLE_LABELS).filter(
+    (role) => role === initial?.role || (role !== "admin" && (role !== "co_admin" || canAddAdmin))
+  );
   const set = (name) => (event) => setForm({ ...form, [name]: event.target.value });
 
   function handleSubmit() {
@@ -157,9 +161,9 @@ function UserForm({ initial, isSelf, classes, busy, onSave, onCancel }) {
         <div className="form-group">
           <label htmlFor="user-role">Vai trò *</label>
           <select id="user-role" value={form.role} onChange={set("role")} disabled={isSelf}>
-            {Object.entries(ROLE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
+            {roles.map((role) => (
+              <option key={role} value={role}>
+                {ROLE_LABELS[role]}
               </option>
             ))}
           </select>
@@ -197,13 +201,44 @@ function UserForm({ initial, isSelf, classes, busy, onSave, onCancel }) {
   );
 }
 
+function TransferForm({ target, busy, onSave, onCancel }) {
+  const [password, setPassword] = useState("");
+  return (
+    <EditForm title={`Chuyển quyền tối cao cho ${target.full_name} (${target.username})`} onSubmit={() => onSave(password)}>
+      <p>
+        Bạn sẽ thành đồng quản trị viên và không tự lấy lại quyền được. Chỉ {target.username} mới chuyển lại được cho
+        bạn.
+      </p>
+      <Field
+        id="transfer-password"
+        label="Mật khẩu của bạn *"
+        type="password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        autoComplete="current-password"
+        required
+      />
+      <div className="form-actions">
+        <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={busy}>
+          Huỷ
+        </button>
+        <button type="submit" className="btn btn-danger" disabled={busy}>
+          {busy ? "Đang chuyển..." : "Chuyển quyền"}
+        </button>
+      </div>
+    </EditForm>
+  );
+}
+
 function UsersTab() {
-  const { user: me } = useAuth();
+  const { user: me, refreshUser } = useAuth();
+  const isTop = me.role === "admin";
   const [filters, setFilters] = useState({ q: "", role: "", class_id: "", page: 1 });
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [classes, setClasses] = useState([]);
   const [editing, setEditing] = useState(null); // null | "new" | người dùng đang sửa
+  const [transferTo, setTransferTo] = useState(null); // đồng quản trị viên sắp nhận quyền tối cao
   const { busy, run, notice } = useAction();
   const latestFetch = useRef(0);
 
@@ -243,6 +278,22 @@ function UsersTab() {
       setEditing(null);
       load();
     }
+  }
+
+  async function transfer(password) {
+    const done = await run(async () => {
+      await api.transferAdmin(transferTo.id, password);
+      await refreshUser();
+    }, `Đã chuyển quyền tối cao cho ${transferTo.username}. Bạn hiện là đồng quản trị viên.`);
+    if (done) {
+      setTransferTo(null);
+      load();
+    }
+  }
+
+  function open(item) {
+    setTransferTo(null);
+    setEditing(item);
   }
 
   async function act(action, success) {
@@ -286,7 +337,7 @@ function UsersTab() {
             ))}
           </select>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+        <button type="button" className="btn btn-primary" onClick={() => open("new")}>
           Thêm người dùng
         </button>
       </div>
@@ -296,10 +347,20 @@ function UsersTab() {
           key={editing.id ?? "new"}
           initial={editing === "new" ? undefined : editing}
           isSelf={editing.id === me.id}
+          canAddAdmin={isTop}
           classes={classes}
           busy={busy}
           onSave={save}
           onCancel={() => setEditing(null)}
+        />
+      )}
+      {transferTo && (
+        <TransferForm
+          key={transferTo.id}
+          target={transferTo}
+          busy={busy}
+          onSave={transfer}
+          onCancel={() => setTransferTo(null)}
         />
       )}
       {error && (
@@ -335,40 +396,57 @@ function UsersTab() {
                     <td>{ROLE_LABELS[item.role]}</td>
                     <td>{item.class_ids.map(classCode).join(", ") || "—"}</td>
                     <td>
-                      <div className="admin-actions">
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          disabled={busy}
-                          onClick={() => setEditing(item)}
-                        >
-                          Sửa
-                        </button>
-                        {item.id !== me.id && (
-                          <>
-                            {!item.locked && (
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
+                      {isTop || item.id === me.id || !isAdmin(item) ? (
+                        <div className="admin-actions">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            disabled={busy}
+                            onClick={() => open(item)}
+                          >
+                            Sửa
+                          </button>
+                          {item.id !== me.id && (
+                            <>
+                              {!item.locked && (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    act(
+                                      () => api.updateUser(item.id, { locked: true }),
+                                      `Đã khoá ${item.username}. Muốn mở khoá thì bấm Sửa và đặt mật khẩu mới.`
+                                    )
+                                  }
+                                >
+                                  Khoá
+                                </button>
+                              )}
+                              {isTop && item.role === "co_admin" && !item.locked && (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setEditing(null);
+                                    setTransferTo(item);
+                                  }}
+                                >
+                                  Chuyển quyền
+                                </button>
+                              )}
+                              <DeleteButton
+                                label="Xoá"
                                 disabled={busy}
-                                onClick={() =>
-                                  act(
-                                    () => api.updateUser(item.id, { locked: true }),
-                                    `Đã khoá ${item.username}. Muốn mở khoá thì bấm Sửa và đặt mật khẩu mới.`
-                                  )
-                                }
-                              >
-                                Khoá
-                              </button>
-                            )}
-                            <DeleteButton
-                              label="Xoá"
-                              disabled={busy}
-                              onDelete={() => act(() => api.deleteUser(item.id), `Đã xoá ${item.username}.`)}
-                            />
-                          </>
-                        )}
-                      </div>
+                                onDelete={() => act(() => api.deleteUser(item.id), `Đã xoá ${item.username}.`)}
+                              />
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="muted">Chỉ xem</span>
+                      )}
                     </td>
                   </tr>
                 ))}

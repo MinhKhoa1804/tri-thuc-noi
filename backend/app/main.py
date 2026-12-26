@@ -9,11 +9,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.core.db import engine
+from app.core.db import SessionLocal, engine
 from app.core.errors import register_error_handlers
 from app.core.init_db import create_tables
 from app.core.instance_lock import instance_lock
 from app.modules.analytics.router import router as analytics_router
+from app.modules.auth.admin import keep_one_admin
 from app.modules.auth.admin import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.ingest import jobs
@@ -31,6 +32,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     settings.index_dir.mkdir(parents=True, exist_ok=True)
     with instance_lock(settings.index_dir):  # không cho phục hồi dữ liệu trong lúc máy chủ chạy
         create_tables(engine)
+        with SessionLocal() as db:
+            keep_one_admin(db)
         jobs.start()
         study_jobs.start()
         yield

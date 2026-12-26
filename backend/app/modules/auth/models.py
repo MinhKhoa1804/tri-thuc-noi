@@ -5,6 +5,7 @@ from __future__ import annotations
 from sqlalchemy import Column, ForeignKey, Integer, String, Table
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.contracts import Role
 from app.core.db import Base
 
 class_members = Table(
@@ -25,6 +26,11 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(16))  # giá trị của contracts.Role
 
     classes: Mapped[list["ClassGroup"]] = relationship(secondary=class_members, back_populates="members")
+
+    @property
+    def is_admin(self) -> bool:
+        """Quản trị viên tối cao hoặc đồng quản trị viên. Hai vai trò chỉ khác nhau ở `auth/admin.py`."""
+        return self.role in (Role.ADMIN.value, Role.CO_ADMIN.value)
 
 
 class ClassGroup(Base):

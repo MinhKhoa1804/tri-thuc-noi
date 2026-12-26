@@ -19,7 +19,8 @@ from enum import Enum
 class Role(str, Enum):
     """Vai trò người dùng (phục vụ phân quyền)."""
 
-    ADMIN = "admin"
+    ADMIN = "admin"  # quản trị viên tối cao, luôn chỉ có một người
+    CO_ADMIN = "co_admin"  # đồng quản trị viên
     LECTURER = "lecturer"  # giảng viên
     STUDENT = "student"  # học viên
 

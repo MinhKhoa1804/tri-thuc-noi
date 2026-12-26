@@ -58,11 +58,11 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def require_role(*roles: Role) -> Callable[[User], User]:
-    """Chỉ cho phép các vai trò được liệt kê; admin luôn được phép."""
-    allowed = {r.value for r in roles} | {Role.ADMIN.value}
+    """Chỉ cho phép các vai trò được liệt kê; hai loại quản trị viên luôn được phép."""
+    allowed = {r.value for r in roles}
 
     def checker(user: CurrentUser) -> User:
-        if user.role not in allowed:
+        if not user.is_admin and user.role not in allowed:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Bạn không có quyền thực hiện thao tác này")
         return user
 

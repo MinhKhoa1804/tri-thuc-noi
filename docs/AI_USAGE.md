@@ -35,3 +35,4 @@
 | 2026-12-26 | Claude Code | Hưng | Làm lại trang Hỏi trợ lý (G-05): trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Hưng | Thêm menu tài khoản, chế độ sáng/tối, trang hồ sơ (G-07), kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |
 | 2026-12-26 | Claude Code | Đức Anh | Trang Hỏi trợ lý (G-05): giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ, kèm kiểm thử | (Người dùng điền sau khi đọc lại mã) |
+| 2026-12-26 | Claude Code | Hưng | Thêm vai trò đồng quản trị viên và chức năng chuyển quyền tối cao (G-02), kèm kiểm thử và tài liệu | (Người dùng điền sau khi đọc lại mã) |

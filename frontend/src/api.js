@@ -1190,6 +1190,9 @@ export async function listUsers({ q, role, class_id, page = 1 } = {}) {
 
 export const createUser = (body) => change("POST", "/admin/users", body);
 export const updateUser = (id, changes) => change("PATCH", `/admin/users/${id}`, changes);
+/** Chuyển quyền tối cao cho một đồng quản trị viên; `password` là mật khẩu của người đang chuyển. */
+export const transferAdmin = (userId, password) =>
+  change("POST", "/admin/transfer", { user_id: userId, password });
 export const deleteUser = (id) => change("DELETE", `/admin/users/${id}`);
 
 export async function listClassDetails() {

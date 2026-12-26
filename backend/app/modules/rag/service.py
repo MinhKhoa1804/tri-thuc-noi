@@ -14,7 +14,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.contracts import Answer, Role
+from app.contracts import Answer
 from app.modules.auth.models import User
 from app.modules.library.models import Course, Document, DocumentVersion
 from app.modules.library.permissions import allowed_version_ids, can_view_clause
@@ -118,7 +118,7 @@ def _can_review(user: User, citations: list[dict], visible: set[int]) -> bool:
 
     Tài liệu đã xoá không còn trong `visible`, nên chỉ admin xem được nhật ký trích từ tài liệu đó.
     """
-    return user.role == Role.ADMIN.value or all(c["version_id"] in visible for c in citations)
+    return user.is_admin or all(c["version_id"] in visible for c in citations)
 
 
 def list_logs(

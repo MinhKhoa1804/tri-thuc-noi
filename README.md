@@ -54,5 +54,8 @@ Bỏ `--out` thì lưu vào `backend\data\backups`. Tệp sao lưu chứa toàn 
 - `docs/AI_USAGE.md`: ghi nhận sử dụng AI
 - `docs/bao_cao/`: báo cáo · `docs/slide/`: slide bảo vệ
 
+## Cho người khác dùng qua Internet
+Xem `docs/MAY_CHU.md`.
+
 ## Bản demo giao diện trên Render
 `render.yaml` khai báo một Static Site chỉ gồm giao diện với dữ liệu giả. Không có backend: tải lên, tìm kiếm và hỏi đáp trên đó chỉ là mô phỏng. Bản đầy đủ chạy trên máy theo hướng dẫn ở trên; `npm run build:real` tạo bản giao diện dùng máy chủ thật.

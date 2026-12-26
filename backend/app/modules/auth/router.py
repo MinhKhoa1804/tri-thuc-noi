@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import create_access_token, hash_password, verify_password
 from app.modules.auth.deps import CurrentUser
+from app.modules.auth.login_guard import guard
 from app.modules.auth.models import User, UserProfile
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -37,7 +38,7 @@ class PasswordChange(BaseModel):
 
 
 class LoginIn(BaseModel):
-    username: str
+    username: Annotated[str, StringConstraints(max_length=100)]
     password: str
 
 
@@ -86,11 +87,19 @@ class ProfileOut(BaseModel):
 
 @router.post("/login", response_model=TokenOut)
 def login(body: LoginIn, db: Annotated[Session, Depends(get_db)]) -> TokenOut:
-    user = db.scalar(select(User).where(User.username == body.username.strip()))
+    username = body.username.strip()
+    if wait := guard.try_enter(username):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            f"Sai mật khẩu quá nhiều lần. Hãy thử lại sau {(wait + 59) // 60} phút.",
+            headers={"Retry-After": str(wait)},
+        )
+    user = db.scalar(select(User).where(User.username == username))
     password_ok = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)
     if user is None or not password_ok:
         # Cùng một thông báo cho cả hai trường hợp, không tiết lộ tài khoản có tồn tại hay không
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sai tên đăng nhập hoặc mật khẩu")
+    guard.succeeded(username)
     return TokenOut(access_token=create_access_token(user.id, user.role, user.password_hash))
 
 

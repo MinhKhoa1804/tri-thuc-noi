@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
+import { useInstall } from "../install.js";
 import { THEMES, useTheme } from "../theme.js";
 import Avatar from "./Avatar.jsx";
 
@@ -10,6 +11,7 @@ export default function UserMenu({ onOpen, onGuide }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useTheme();
+  const { install, showAppleHint } = useInstall();
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
 
@@ -79,6 +81,23 @@ export default function UserMenu({ onOpen, onGuide }) {
           >
             Hướng dẫn sử dụng
           </button>
+          {install && (
+            <button
+              type="button"
+              className="user-menu-item"
+              onClick={() => {
+                setOpen(false);
+                install();
+              }}
+            >
+              Cài ứng dụng
+            </button>
+          )}
+          {showAppleHint && (
+            <p className="user-menu-hint muted">
+              Cài ứng dụng: mở bằng Safari, bấm nút Chia sẻ rồi chọn Thêm vào Màn hình chính.
+            </p>
+          )}
           <fieldset className="theme-choice">
             <legend>Giao diện</legend>
             {THEMES.map(({ value, label }) => (

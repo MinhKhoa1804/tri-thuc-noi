@@ -64,10 +64,13 @@ Giới hạn: 300 học viên và 2 MB mỗi tệp, chỉ nhận `.xlsx`. Nhập
 2. **Sửa vai trò trong token được không?** Không. Sửa nội dung thì chữ ký sai. Hơn nữa server lấy vai trò từ CSDL, không lấy từ token.
 3. **JWT có được mã hoá không?** Không, chỉ được ký. Ai có token cũng đọc được nội dung, nên không đặt thông tin mật vào đó.
 4. **Vì sao mật khẩu tối đa 72 byte?** Đó là giới hạn của bcrypt.
-5. **Hạn chế?** Chưa giới hạn số lần đăng nhập sai và chưa thu hồi được riêng một token (chỉ thu hồi được tất cả phiên của một người, bằng cách đổi mật khẩu).
+5. **Hạn chế?** Chưa thu hồi được riêng một token (chỉ thu hồi được tất cả phiên của một người, bằng cách đổi mật khẩu).
 6. **Dấu vết mật khẩu trong token có làm lộ mật khẩu không?** Không. Đó là 16 ký tự đầu của SHA-256 tính trên bản băm bcrypt có muối, không suy ngược ra mật khẩu được.
 7. **Vì sao nhập sai mật khẩu hiện tại lại trả 422 chứ không phải 401?** Phiên đăng nhập vẫn hợp lệ. Trả 401 thì giao diện hiểu là hết phiên và đẩy người dùng ra trang đăng nhập.
 8. **Vì sao không lấy ngày sinh hay mã học viên làm mật khẩu ban đầu?** Người khác trong lớp đoán được. Mật khẩu ngẫu nhiên lấy từ `secrets`, không dùng `random` vì `random` đoán được chuỗi tiếp theo.
 9. **Tệp Excel độc hại thì sao?** Giới hạn cả kích thước tệp lẫn kích thước sau khi giải nén (`.xlsx` là tệp nén, có thể nhỏ mà bung ra rất lớn). Khi ghi tệp tài khoản, mọi ô đều là chữ nên họ tên bắt đầu bằng `=` không thành công thức.
 10. **Vì sao chỉ có một quản trị viên tối cao?** Để luôn rõ ai chịu trách nhiệm cuối, và để một tài khoản quản trị bị lộ không khoá được những quản trị viên khác.
 11. **Vì sao chuyển quyền phải nhập lại mật khẩu?** Người chuyển không tự lấy lại được. Ai đó dùng máy đang đăng nhập sẵn cũng không chuyển được nếu không biết mật khẩu.
+12. **Chặn dò mật khẩu thế nào?** (`login_guard.py`) Mỗi tên đăng nhập có một hàng đợi giờ của các lần thử. Mỗi lần thử, bỏ các mốc cũ hơn 15 phút ở đầu hàng đợi; còn đủ 10 mốc thì trả 429. Đăng nhập đúng thì xoá hàng đợi. Mỗi mốc vào và ra đúng một lần nên trung bình tốn O(1).
+13. **Vì sao không đếm theo địa chỉ máy?** Cả lớp chung một Wi-Fi thường có chung địa chỉ, một người gõ sai sẽ chặn cả lớp. Đổi lại, người lạ có thể cố tình gõ sai để tạm chặn một tài khoản.
+14. **Tên không có thật có bị chặn không?** Có, y như tên thật. Nếu không, kẻ dò sẽ biết tên nào có thật.

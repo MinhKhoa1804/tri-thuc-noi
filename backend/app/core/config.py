@@ -27,6 +27,9 @@ class Settings:
     jwt_secret: str = os.getenv("JWT_SECRET") or secrets.token_hex(32)
     jwt_expire_minutes: int = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))
 
+    # Thư mục giao diện đã đóng gói. Để trống khi phát triển (dùng Vite); scripts/chay_may_chu.ps1 tự đặt
+    frontend_dir: str = os.getenv("FRONTEND_DIR", "")
+
     # Trợ lý RAG
     llm_model: str = os.getenv("LLM_MODEL", "qwen2.5:3b")
     ollama_url: str = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")

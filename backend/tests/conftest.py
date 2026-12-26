@@ -22,6 +22,8 @@ from app.core.db import get_db
 from app.core.init_db import create_tables
 from app.core.security import hash_password
 from app.main import app
+from app.modules.auth import router as auth_router
+from app.modules.auth.login_guard import LoginGuard
 from app.modules.auth.models import ClassGroup, User
 from app.modules.ingest import jobs
 from app.modules.library import storage
@@ -31,6 +33,12 @@ from app.modules.search import service as search_service
 from app.modules.search.bm25 import BM25Index
 
 PASSWORD = "mat-khau-test"
+
+
+@pytest.fixture(autouse=True)
+def login_guard(monkeypatch):
+    """Bộ đếm lần đăng nhập mới cho từng test, để test này không làm test khác bị chặn."""
+    monkeypatch.setattr(auth_router, "guard", LoginGuard())
 
 
 @pytest.fixture(autouse=True)

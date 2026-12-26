@@ -98,8 +98,8 @@ Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` 
 
 ### G-01 · Dùng được từ máy khác (web thật, rồi tới app) — `doing` · người làm: Hưng
 Khoa giao lại cho Hưng ngày 2026-12-26: đặt máy chủ ở máy của Hưng, mở qua Internet. Nhánh `feat/hung-may-chu`. Cách dùng: `docs/MAY_CHU.md`.
-- **Đã làm:** máy chủ phục vụ luôn giao diện (một địa chỉ); một lệnh để bật, `chay_may_chu.ps1`; chặn dò mật khẩu; tìm và đổi mật khẩu mẫu. Đã thử trên dữ liệu tạm với chương trình Tailscale giả.
-- **Còn lại:** Hưng đổi mật khẩu mẫu trên dữ liệu thật, cài và đăng nhập Tailscale, rồi thử từ máy và điện thoại ở mạng khác. Sau đó mới làm app cài từ trình duyệt.
+- **Đã làm:** máy chủ phục vụ luôn giao diện (một địa chỉ); một lệnh để bật, `chay_may_chu.ps1`; chặn dò mật khẩu; tìm và đổi mật khẩu mẫu. Mật khẩu mẫu đã đổi trên dữ liệu thật. Hưng đã mở qua Tailscale và dùng được từ điện thoại bằng 4G ngày 2026-12-26.
+- **Còn lại:** cài web như ứng dụng trên điện thoại và máy tính (PWA); thử khi nhiều người dùng cùng lúc.
 
 ### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên — `review` · người làm: Hưng
 Đã xong trên nhánh `feat/hung-bon-vai-tro`, chờ xem lại. Giải thích: mục 3 của `docs/giai_thich/auth.md`.

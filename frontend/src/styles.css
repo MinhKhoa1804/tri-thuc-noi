@@ -2640,7 +2640,7 @@ mark {
 }
 
 .study-source {
-  color: var(--primary);
+  color: var(--link);
   font-size: 0.9rem;
 }
 

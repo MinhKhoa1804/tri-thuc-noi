@@ -5,6 +5,10 @@ import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
 import { USE_MOCK } from "../api.js";
 import { MOCK_USERS } from "../mocks/index.js";
 
+// Đánh dấu trang mở ra ngay sau khi đăng nhập, để ProtectedRoute biết đường đưa về Thư viện nếu tài khoản
+// này không được vào (ví dụ đang ở Quản trị thì đổi sang tài khoản học viên).
+const AFTER_LOGIN = { afterLogin: true };
+
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
   const navigate = useNavigate();
@@ -17,7 +21,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   if (!loading && user) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={redirectTo} state={AFTER_LOGIN} replace />;
   }
 
   async function handleSubmit(event) {
@@ -31,7 +35,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(username.trim(), password);
-      navigate(redirectTo, { replace: true });
+      navigate(redirectTo, { replace: true, state: AFTER_LOGIN });
     } catch (err) {
       setError(err.message || "Đăng nhập thất bại. Vui lòng thử lại.");
     } finally {

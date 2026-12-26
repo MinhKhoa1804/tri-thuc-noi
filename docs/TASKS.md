@@ -1,7 +1,21 @@
 # Bảng việc — Nhóm 3
 
 Trạng thái: `todo` → `doing` → `review` → `done`. Chỉ nhóm trưởng (cùng Claude Code review) đổi sang `done` và merge.
-Mã `M-xx`: thành viên tự làm (phần được chấm). Mã `AG-xx`: giao cho Antigravity.
+Mã `M-xx`: chức năng. `W-xx`: dữ liệu, báo cáo, slide. `G-xx`: góp ý sau khi dùng thử. `AG-xx`: giao cho Antigravity.
+
+## Ai làm việc nào
+Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Khoa, Hưng, Đức Anh đều làm cùng Claude Code.
+
+| Người làm | Đã làm | Còn phải làm |
+|---|---|---|
+| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1; chốt các câu hỏi ở G-01, G-02, G-04, G-06 |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ | |
+| Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ | |
+| Ngô Đức Hải | Chưa có việc nào được ghi nhận | G-01, G-02, G-04, G-06; phần còn lại của G-03 và G-07 |
+
+Người làm khác với người *trình bày* mô-đun khi bảo vệ; người trình bày ghi ở từng mục `M-xx`. Bảng tự đánh giá đóng góp ở chương 12 của báo cáo do từng người tự điền.
+
+**Thứ tự nên làm cho Hải:** G-02 → G-06 (cần vai trò của G-02) → G-04 → phần còn lại của G-07 → G-01 → phần còn lại của G-03 (tuỳ máy chủ chọn ở G-01). Mỗi mục làm trên một nhánh `feat/hai-<việc>`, xong thì mở yêu cầu gộp để Khoa xem lại.
 
 ## Mốc
 | Mốc | Tuần | Cần có |
@@ -63,7 +77,6 @@ Mỗi bộ ôn tập mới có thêm bản tóm tắt theo mục, dẫn số tra
 ---
 
 ## Dữ liệu thử nghiệm và báo cáo — Khoa + Claude Code
-Ba thành viên còn lại góp ý sau; có góp ý thì bổ sung hoặc chỉnh sửa.
 
 ### W-01 · Thu thập 10–20 học liệu công khai (PDF, DOCX, PPTX, có ít nhất 2 bản scan) kèm nguồn và giấy phép — `review`
 ### W-02 · 30 truy vấn tìm kiếm mẫu (có dấu và không dấu) kèm tài liệu/trang mong đợi — `review`
@@ -79,36 +92,36 @@ Ba thành viên còn lại góp ý sau; có góp ý thì bổ sung hoặc chỉn
 
 ---
 
-## Góp ý của Khoa ngày 2026-12-26 — `todo`, Khoa báo thì mới làm
+## Góp ý ngày 2026-12-26
 
 Làm mục nào cũng phải sửa theo báo cáo, slide và `docs/giai_thich/` nếu có liên quan (hiện đang ghi 3 vai trò).
 
-### G-01 · Dùng được từ máy khác (web thật, rồi tới app)
+### G-01 · Dùng được từ máy khác (web thật, rồi tới app) — `todo` · người làm: Hải
 - **Hiện có:** chỉ có bản web. Bản đầy đủ chạy trên máy Khoa (`localhost`); Render chỉ có giao diện với dữ liệu giả. Chưa có tệp `.exe`.
 - **Hướng làm:** đưa backend lên một máy chủ dùng chung trước, rồi mới làm app cài từ trình duyệt (PWA) hoặc `.exe`. App chỉ là lớp vỏ, vẫn cần máy chủ đó.
 - **Cần Khoa chốt:** đặt máy chủ ở đâu (một máy trong mạng nội bộ, hay thuê).
 
-### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên
+### G-02 · Bốn vai trò: quản trị viên tối cao, đồng quản trị viên, giảng viên, học viên — `todo` · người làm: Hải
 - **Hiện có:** 3 vai trò `admin`, `lecturer`, `student`; mọi quản trị viên ngang quyền nhau.
 - **Hướng làm:** chỉ có 1 quản trị viên tối cao; đồng quản trị viên không sửa, khoá, đổi vai trò của quản trị viên khác. Có cách chuyển quyền tối cao cho người khác.
 - **Mật khẩu:** chỉ lưu dạng băm nên không ai xem lại được, kể cả quản trị viên tối cao; chỉ đặt lại mật khẩu mới.
 - **Cần Khoa chốt:** đồng quản trị viên được làm những gì.
 
-### G-03 · Giao diện tài liệu PDF, Word, PowerPoint sau khi tải lên
+### G-03 · Giao diện tài liệu PDF, Word, PowerPoint sau khi tải lên — phần chính `done` (Khoa, ở M-11), phần còn lại `todo` · người làm: Hải
 - **Hiện có:** đã làm ở M-11, trang đọc hiện đúng trang gốc. Word và PowerPoint cần Microsoft Office trên máy chủ Windows; người xem không cần cài gì.
 - **Còn lại:** máy chủ không có Office (ví dụ Linux) thì chỉ hiện chữ; nếu G-01 chọn máy như vậy thì cần thêm LibreOffice. Khoa xem lại trên bản thật, chỗ nào chưa ổn thì ghi vào đây.
 
-### G-04 · Lấy tài liệu từ trang học liệu khác
+### G-04 · Lấy tài liệu từ trang học liệu khác — `todo` · người làm: Hải
 - **Hiện có:** chỉ nhận tệp tải lên từ máy, có ô ghi giấy phép và nguồn.
 - **Hướng làm:** thêm "Nhập từ đường link" cho nguồn mở, tự ghi nguồn và giấy phép; trang cần đăng nhập hoặc có bản quyền thì chỉ lưu đường link. Phải chặn link trỏ vào mạng nội bộ của máy chủ.
 - **Cần Khoa chốt:** danh sách trang muốn lấy.
 
-### G-05 · Trang Hỏi trợ lý còn đơn điệu — `done`
-Đã gộp vào `main` từ nhánh `feat/hung-hoi-tro-ly`. Câu trả lời hiện dần từng câu đã kiểm tra; lịch sử trò chuyện riêng từng người; gợi ý theo học phần; làm lại phần nhìn; sửa nhãn "Chế độ mock". Giải thích: mục 6–7 của `docs/giai_thich/rag_tra_loi.md`.
+### G-05 · Trang Hỏi trợ lý còn đơn điệu — `done` · người làm: Hưng, Đức Anh
+**Hưng:** đã gộp vào `main` từ nhánh `feat/hung-hoi-tro-ly`. Câu trả lời hiện dần từng câu đã kiểm tra; lịch sử trò chuyện riêng từng người; gợi ý theo học phần; làm lại phần nhìn; sửa nhãn "Chế độ mock". Giải thích: mục 6–7 của `docs/giai_thich/rag_tra_loi.md`.
 
-Sửa tiếp trên nhánh `feat/ducanh-hoi-tro-ly`, cũng đã gộp: sang trang khác rồi quay lại vẫn còn cuộc trò chuyện; mỗi người chỉ có một câu đang chờ. Đã thử với `qwen2.5:3b` thật khi ghép vào nhánh menu tài khoản: 2 câu trong học liệu trả lời đúng nguồn, 1 câu ngoài học liệu bị từ chối.
+**Đức Anh:** sửa tiếp trên nhánh `feat/ducanh-hoi-tro-ly`, cũng đã gộp: sang trang khác rồi quay lại vẫn còn cuộc trò chuyện; mỗi người chỉ có một câu đang chờ. Đã thử với `qwen2.5:3b` thật khi ghép vào nhánh menu tài khoản: 2 câu trong học liệu trả lời đúng nguồn, 1 câu ngoài học liệu bị từ chối.
 
-Thử lại trên máy của Khoa ngày 2026-12-26, cũng với `qwen2.5:3b`: chữ hiện dần theo câu, rời trang rồi quay lại vẫn còn cuộc trò chuyện, hỏi tiếp khi câu trước chưa xong thì được báo đợi. Còn lại, không do phần này: câu "Sắp xếp nhanh là gì?" (có trong danh sách gợi ý) bị mô hình dừng giữa câu, gọi theo cách cũ cũng vậy.
+**Khoa:** thử lại trên máy của mình ngày 2026-12-26, cũng với `qwen2.5:3b`: chữ hiện dần theo câu, rời trang rồi quay lại vẫn còn cuộc trò chuyện, hỏi tiếp khi câu trước chưa xong thì được báo đợi. Còn lại, không do phần này: câu "Sắp xếp nhanh là gì?" (có trong danh sách gợi ý) bị mô hình dừng giữa câu, gọi theo cách cũ cũng vậy.
 
 Dưới đây là góp ý ban đầu:
 - **Hiện có:** khung chat, 4 câu gợi ý cố định, trích dẫn bấm được. Rời trang là mất hội thoại; phải chờ xong cả câu mới hiện chữ.
@@ -116,12 +129,13 @@ Dưới đây là góp ý ban đầu:
 - **Lỗi thấy khi kiểm tra:** cửa sổ rộng khoảng 1200 px, nhãn "Chế độ mock" đè lên mục "Thư viện" trên thanh đầu trang (bản demo).
 - **Cần Khoa góp ý thêm** sau khi dùng bản thật.
 
-### G-07 · Menu tài khoản, chế độ sáng/tối, hồ sơ — `review`
-Đã xong trên nhánh `feat/hung-menu-tai-khoan`, chờ xem lại. Ảnh đại diện ở góc phải thanh đầu trang mở ra: hồ sơ, đổi mật khẩu, giao diện (Sáng, Tối, Theo máy), đổi tài khoản, đăng xuất.
+### G-07 · Menu tài khoản, chế độ sáng/tối, hồ sơ — `done` · người làm: Hưng, phần còn lại: Hải
+**Hưng:** đã gộp vào `main` từ nhánh `feat/hung-menu-tai-khoan`. Ảnh đại diện ở góc phải thanh đầu trang mở ra: hồ sơ, đổi mật khẩu, giao diện (Sáng, Tối, Theo máy), đổi tài khoản, đăng xuất.
 - **Đã quyết:** người dùng chỉ tự sửa email, điện thoại, giới thiệu; họ tên, vai trò, lớp do quản trị viên quản lý. Trang Quản trị chưa hiện email, điện thoại.
-- **Chưa làm:** tải ảnh đại diện lên. Ảnh minh hoạ trong báo cáo và slide vẫn chụp thanh đầu trang cũ, cần chụp lại trước khi nộp.
+- **Khoa xem lại ngày 2026-12-26 và sửa 2 lỗi:** đổi sang tài khoản không được vào trang đang mở (ví dụ từ Quản trị sang học viên) thì về Thư viện thay vì báo "Không có quyền truy cập"; dòng dẫn số trang ở Ôn tập khó đọc khi bật chế độ tối.
+- **Còn lại (`todo`, Hải):** tải ảnh đại diện lên; chụp lại ảnh minh hoạ trong báo cáo và slide vì thanh đầu trang đã đổi. Chụp ở chế độ Sáng, sau khi các mục khác đã xong.
 
-### G-06 · Thông báo và giao nhiệm vụ gấp
+### G-06 · Thông báo và giao nhiệm vụ gấp — `todo` · người làm: Hải
 - **Hiện có:** chưa có.
 - **Người gửi:** tiêu đề, yêu cầu cụ thể, tệp đính kèm, hạn xử lý, mức độ khẩn, người nhận (cá nhân, lớp, khoa/phòng). Thiếu yêu cầu hoặc hạn thì không cho gửi; có bước xem lại trước khi gửi.
 - **Người nhận:** chuông báo số tin chưa đọc, tin gấp nằm trên cùng, nút "Đã nhận" và "Đã hoàn thành". Người gửi xem được ai chưa đọc, ai chưa xong.
@@ -130,7 +144,7 @@ Dưới đây là góp ý ban đầu:
 
 ---
 
-## Việc của Antigravity
+## Việc của Antigravity — Khoa điều phối, Claude Code xem lại
 
 ### AG-01 · Khung giao diện, lớp gọi API, dữ liệu giả, trang đăng nhập — `done`
 - **Được sửa:** `frontend/**`

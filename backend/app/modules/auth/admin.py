@@ -20,11 +20,11 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.contracts import Role
 from app.core.db import get_db
-from app.core.security import LOCKED, hash_password, verify_password
+from app.core.security import LOCKED, hash_password
 from app.modules.auth import roster
 from app.modules.auth.deps import CurrentUser, require_role
 from app.modules.auth.models import ClassGroup, User, class_members
-from app.modules.auth.router import Password
+from app.modules.auth.router import Password, confirm_password
 from app.modules.ingest.vn_text import search_key
 from app.modules.library.models import Document, DocumentAccess
 
@@ -129,8 +129,7 @@ def transfer_admin(body: TransferIn, db: Db, admin: CurrentUser) -> None:
     """Chuyển quyền tối cao cho một đồng quản trị viên; người chuyển thành đồng quản trị viên."""
     if admin.role != Role.ADMIN.value:
         raise _forbidden("Chỉ quản trị viên tối cao được chuyển quyền")
-    if not verify_password(body.password, admin.password_hash):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Mật khẩu của bạn không đúng")
+    confirm_password(admin, body.password, "Mật khẩu của bạn không đúng")
     # Hai lệnh UPDATE có điều kiện trong một giao dịch: hai yêu cầu cùng lúc thì yêu cầu đến sau
     # không khớp điều kiện nữa, nên không bao giờ có hai người cùng giữ quyền hoặc không ai giữ.
     gave = db.execute(

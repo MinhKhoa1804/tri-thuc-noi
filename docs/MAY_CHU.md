@@ -25,6 +25,16 @@ Lệnh từ chối mở ra Internet nếu còn tài khoản dùng mật khẩu m
 
 **Tắt:** nhấn Ctrl+C, đường link đóng theo. Nếu đóng ngang cửa sổ thì chạy thêm `tailscale funnel --https=443 off`.
 
+## Quên mật khẩu
+- **Người dùng và đồng quản trị viên:** quản trị viên đặt lại ở trang Quản trị.
+- **Quản trị viên tối cao:** không ai đặt lại được trên trang web, phải làm trên máy đặt máy chủ. Chạy trong thư mục `backend`, máy chủ đang chạy cũng được:
+  ```powershell
+  .venv\Scripts\python.exe scripts\dat_lai_admin.py
+  ```
+  Gõ mật khẩu mới hai lần; chữ gõ vào không hiện ra. Các máy đang đăng nhập tài khoản này phải đăng nhập lại.
+
+Ai dùng được máy này đều chạy được lệnh trên, nên khoá màn hình khi rời máy.
+
 ## Cài như ứng dụng
 Mở link bằng trình duyệt, không mở trong Zalo hay Messenger.
 - **Android, máy tính (Chrome, Edge):** đăng nhập, bấm ảnh đại diện, chọn **Cài ứng dụng**.
@@ -35,7 +45,7 @@ Mở link bằng trình duyệt, không mở trong Zalo hay Messenger.
 ## Cần nhớ
 - Máy tắt, ngủ hoặc mất mạng thì không ai vào được. Nên cắm sạc và không gập máy.
 - Ai có link cũng thấy trang đăng nhập; tài khoản do quản trị viên cấp, không có tự đăng ký.
-- Một tên đăng nhập gõ sai 10 lần trong 15 phút thì phải chờ. Người đang đăng nhập không bị ảnh hưởng. Khởi động lại máy chủ là đếm lại.
+- Một tên đăng nhập gõ sai 10 lần trong 15 phút thì phải chờ. Người đang đăng nhập không bị ảnh hưởng. Trang Đổi mật khẩu và chức năng chuyển quyền cũng giới hạn như vậy, nhưng đếm riêng. Khởi động lại máy chủ là đếm lại.
 - Tailscale giới hạn băng thông của Funnel và không công bố con số, nên tải tệp lớn có thể chậm.
 - Trợ lý chạy trên máy này, nhiều người hỏi cùng lúc thì phải chờ lâu hơn.
 - Sao lưu đều đặn; cách phục hồi xem `docs/giai_thich/sao_luu.md`.

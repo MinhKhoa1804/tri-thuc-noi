@@ -1,11 +1,16 @@
-"""Chặn dò mật khẩu: một tên đăng nhập chỉ được thử một số lần trong một khoảng thời gian.
+"""Chặn dò mật khẩu: một tài khoản chỉ được thử một số lần trong một khoảng thời gian.
 
-Cấu trúc dữ liệu: bảng băm `tên đăng nhập -> hàng đợi các lần thử`. Mỗi lần thử bỏ các mốc đã quá hạn ở đầu
+Cấu trúc dữ liệu: bảng băm `tài khoản -> hàng đợi các lần thử`. Mỗi lần thử bỏ các mốc đã quá hạn ở đầu
 hàng đợi (cửa sổ trượt), nên trung bình tốn O(1).
 
 Đếm theo tên đăng nhập chứ không theo địa chỉ máy, vì cả lớp chung một Wi-Fi thường có chung địa chỉ.
 Đổi lại, người lạ có thể cố tình gõ sai để một tài khoản tạm thời không đăng nhập được; ai đang đăng nhập
-thì không bị ảnh hưởng. Số đếm nằm trong bộ nhớ, khởi động lại máy chủ là đếm lại từ đầu.
+thì không bị ảnh hưởng.
+
+Đổi mật khẩu và chuyển quyền tối cao cũng hỏi mật khẩu, nên có bộ đếm riêng (`password_guard`), tính theo mã
+người dùng. Tách khỏi bộ đếm đăng nhập để người lạ gõ sai ở trang đăng nhập không khoá được hai chức năng này.
+
+Số đếm nằm trong bộ nhớ, khởi động lại máy chủ là đếm lại từ đầu.
 """
 
 from __future__ import annotations
@@ -50,4 +55,5 @@ class LoginGuard:
             self._attempts.pop(username, None)
 
 
-guard = LoginGuard()
+guard = LoginGuard()  # trang đăng nhập
+password_guard = LoginGuard()  # người đang đăng nhập nhập lại mật khẩu của mình

@@ -39,6 +39,7 @@ PASSWORD = "mat-khau-test"
 def login_guard(monkeypatch):
     """Bộ đếm lần đăng nhập mới cho từng test, để test này không làm test khác bị chặn."""
     monkeypatch.setattr(auth_router, "guard", LoginGuard())
+    monkeypatch.setattr(auth_router, "password_guard", LoginGuard())
 
 
 @pytest.fixture(autouse=True)

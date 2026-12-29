@@ -86,6 +86,11 @@ def remove_accents(text: str) -> str:
     return unicodedata.normalize("NFC", stripped)
 
 
+def search_key(text: str) -> str:
+    """Dạng để lọc tên theo từ khoá: chữ thường, không dấu. "Đức Anh" và "duc anh" cho cùng kết quả. O(n)."""
+    return remove_accents(normalize(text))
+
+
 @lru_cache(maxsize=1)
 def _word_tokenizer():
     """Nạp underthesea lần đầu khi cần (mất vài giây), các lần sau dùng lại."""

@@ -165,6 +165,15 @@ async function readJson(res) {
   return contentType.includes("application/json") ? res.json() : null;
 }
 
+/** Đọc tệp trong phản hồi; mạng đứt giữa chừng thì báo bằng tiếng Việt. */
+async function readBlob(res) {
+  try {
+    return await res.blob();
+  } catch {
+    throw createError("Mất kết nối khi đang tải, bạn thử lại.", 0);
+  }
+}
+
 async function request(path, options) {
   return readJson(await open(path, options));
 }
@@ -641,7 +650,7 @@ export async function downloadDocument(id, versionNo) {
     throw createError(detail, res.status);
   }
 
-  const blob = await res.blob();
+  const blob = await readBlob(res);
   const cd = res.headers.get("content-disposition");
   const filename = parseFilenameFromContentDisposition(cd, `tai-lieu-${id}`);
   triggerBrowserDownload(blob, filename);
@@ -814,7 +823,7 @@ export async function getPageImage(versionId, pageNo) {
     }
     throw createError("Không tải được ảnh trang.", res.status);
   }
-  return res.blob();
+  return readBlob(res);
 }
 
 export async function reprocess(versionId) {
@@ -1201,7 +1210,7 @@ export async function markNotice(id, step) {
 export async function downloadNoticeFile(notice) {
   if (USE_MOCK) return rejectChange();
   const res = await open(`/notices/${notice.id}/file`);
-  return triggerBrowserDownload(await res.blob(), notice.file_name);
+  return triggerBrowserDownload(await readBlob(res), notice.file_name);
 }
 
 export async function listNoticeTargets() {

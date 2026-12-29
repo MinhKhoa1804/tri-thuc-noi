@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.modules.analytics.models import AccessLog
 from app.modules.auth.models import ClassGroup, User
-from app.modules.ingest.vn_text import normalize, remove_accents
+from app.modules.ingest.vn_text import search_key
 from app.modules.library import storage
 from app.modules.library.models import Chapter, Course, Document, DocumentAccess, DocumentVersion
 from app.modules.library.permissions import can_manage, can_view_clause, downloadable_ids
@@ -132,15 +132,11 @@ def list_documents(
 
     if q and q.strip():
         # Lọc nhanh theo tên và tác giả, không phân biệt dấu. Tìm trong nội dung là việc của search.
-        keyword = _searchable(q)
-        documents = [d for d in documents if keyword in _searchable(f"{d.title} {d.author}")]
+        keyword = search_key(q)
+        documents = [d for d in documents if keyword in search_key(f"{d.title} {d.author}")]
 
     downloadable = downloadable_ids(db, user)
     return [_to_out(d, user, d.id in downloadable) for d in documents]
-
-
-def _searchable(text: str) -> str:
-    return remove_accents(normalize(text))
 
 
 def get_visible(db: Session, user: User, document_id: int) -> Document:

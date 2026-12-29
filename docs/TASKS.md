@@ -158,6 +158,23 @@ Trước đây giao cho Hải; Đức Anh nhận làm ngày 2026-12-26. Khoa xá
 
 ---
 
+## Rà soát toàn bộ ngày 2026-12-29 — `review` · Khoa + Claude Code
+Thử trên bản sao dữ liệu: 6.238 yêu cầu sai kiểu cho 4 loại người dùng, tệp hỏng, mất mạng, hết phiên, 21 địa chỉ trang ở 5 bề ngang màn hình, mô hình thật. Phần lớn lỗi cũ ở AG-01 đến AG-07, G-05, G-07, G-08 được thử lại qua giao diện hoặc kiểm thử tự động, chưa thấy lỗi nào tái diễn. Chưa thử được: điện thoại thật, nhiều người hỏi trợ lý cùng lúc với mô hình thật.
+
+**Đã sửa ở máy chủ** (kiểm thử: `tests/test_robustness.py`):
+1. Số quá lớn trong địa chỉ và ký tự hỏng trong dữ liệu gửi lên gây lỗi 500; nay báo `422`.
+2. Bấm lưu hồ sơ lần đầu hai lần liền thì lỗi 500.
+3. Gõ `HV03` hoặc `Hv03` không đăng nhập được; đổi hoa thường còn được thêm lượt thử mật khẩu.
+4. Tìm người dùng ở trang Quản trị không nhận tên gõ không dấu.
+5. Chép dự án sang thư mục hoặc máy khác thì phải nhúng lại cả thư viện, tài liệu mới tải lên phải chờ.
+6. Câu hỏi không có chữ nào (chỉ `?`, biểu tượng) vẫn chiếm mô hình 30–60 giây.
+
+**Đã sửa ở giao diện:** bấm nhanh "Trang sau" chỉ sang một trang; xoá người dùng, lớp, học phần đang mở form thì form còn lại; mất mạng khi đang tải tệp hiện lỗi tiếng Anh; "Tải lên thành công" hiện lại khi tải lại trang; hộp tải lên có thể xoá phần đã nhập; điện thoại tự viết hoa tên đăng nhập; thanh đầu trang xuống dòng ở màn hình hẹp 320px.
+
+**Logo Học viện:** vẽ lại bằng nét vector, đặt ở thanh đầu trang và trang đăng nhập (`docs/brand/README.md`).
+
+---
+
 ## Việc của Antigravity — Khoa điều phối, Claude Code xem lại
 
 ### AG-01 · Khung giao diện, lớp gọi API, dữ liệu giả, trang đăng nhập — `done`

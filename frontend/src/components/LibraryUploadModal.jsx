@@ -23,9 +23,7 @@ export default function LibraryUploadModal({
 
   useEffect(() => {
     if (!open) return;
-    const initialCourse =
-      defaultCourseId || (courses?.[0] ? String(courses[0].id) : "");
-    setCourseId(String(initialCourse));
+    setCourseId(defaultCourseId ? String(defaultCourseId) : "");
     setChapterId(defaultChapterId ? String(defaultChapterId) : "");
     setTitle("");
     setAuthor("");
@@ -33,7 +31,12 @@ export default function LibraryUploadModal({
     setLicenseNote("");
     setFile(null);
     setError("");
-  }, [open, courses, defaultCourseId, defaultChapterId]);
+  }, [open, defaultCourseId, defaultChapterId]);
+
+  // Danh sách học phần có thể tải xong sau khi hộp này mở: chỉ điền học phần, không đụng tới phần đã nhập
+  useEffect(() => {
+    if (open && !courseId && courses?.[0]) setCourseId(String(courses[0].id));
+  }, [open, courseId, courses]);
 
   if (!open) return null;
 

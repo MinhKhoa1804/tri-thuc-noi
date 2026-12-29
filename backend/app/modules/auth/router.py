@@ -7,7 +7,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import AfterValidator, BaseModel, StringConstraints
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -87,14 +88,16 @@ class ProfileOut(BaseModel):
 
 @router.post("/login", response_model=TokenOut)
 def login(body: LoginIn, db: Annotated[Session, Depends(get_db)]) -> TokenOut:
-    username = body.username.strip()
+    # Không phân biệt hoa thường, vì bàn phím điện thoại hay tự viết hoa chữ đầu ("Hv01"). Bộ đếm lần sai cũng dùng
+    # tên viết thường, nếu không thì mỗi kiểu viết hoa lại được thêm một lượt thử.
+    username = body.username.strip().lower()
     if wait := guard.try_enter(username):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
             f"Sai mật khẩu quá nhiều lần. Hãy thử lại sau {(wait + 59) // 60} phút.",
             headers={"Retry-After": str(wait)},
         )
-    user = db.scalar(select(User).where(User.username == username))
+    user = db.scalar(select(User).where(func.lower(User.username) == username))
     password_ok = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)
     if user is None or not password_ok:
         # Cùng một thông báo cho cả hai trường hợp, không tiết lộ tài khoản có tồn tại hay không
@@ -149,6 +152,12 @@ def save_profile(body: ProfileIn, user: CurrentUser, db: Annotated[Session, Depe
     Họ tên, vai trò, lớp do quản trị viên quản lý: họ tên hiện trong nhật ký hỏi đáp mà giảng viên xem lại,
     tự đổi được thì có thể giả tên người khác.
     """
-    profile = db.merge(UserProfile(user_id=user.id, **body.model_dump()))
-    db.commit()
+    user_id = user.id
+    try:
+        profile = db.merge(UserProfile(user_id=user_id, **body.model_dump()))
+        db.commit()
+    except IntegrityError:  # lần lưu đầu tiên mà gửi hai yêu cầu cùng lúc: hồ sơ vừa được tạo, giờ chỉ việc sửa
+        db.rollback()
+        profile = db.merge(UserProfile(user_id=user_id, **body.model_dump()))
+        db.commit()
     return _profile_out(user, profile)

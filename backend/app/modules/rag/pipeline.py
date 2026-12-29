@@ -92,6 +92,8 @@ def fuse(vector_chunks: list[Chunk], bm25_pages: list[tuple[int, int]], k: int) 
 
 def retrieve(question: str, allowed_versions: set[int]) -> list[Chunk]:
     """Các đoạn dùng làm ngữ cảnh. Trả về rỗng nếu không đoạn nào đủ gần câu hỏi."""
+    if not any(ch.isalnum() for ch in question):  # chỉ có dấu câu, biểu tượng: đừng bắt LLM chạy vô ích
+        return []
     by_meaning = index.retrieve(question, _CANDIDATES, allowed_versions)
     if not by_meaning or by_meaning[0][1] < settings.rag_min_score:
         return []

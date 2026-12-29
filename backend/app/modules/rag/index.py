@@ -9,7 +9,9 @@ mô hình nhúng thì tệp vẫn xử lý xong và tìm từ khoá vẫn chạy
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 from sqlalchemy.orm import Session, sessionmaker
@@ -41,7 +43,8 @@ def warm_up() -> None:
 
 
 def _signature() -> str:
-    return f"{settings.embedding_model}|{settings.chunk_size}|{settings.chunk_overlap}"
+    """Mô hình và cách chia đoạn đã dùng. Chỉ lấy tên mô hình, vì đường dẫn khác nhau giữa các máy."""
+    return f"{Path(settings.embedding_model).name}|{settings.chunk_size}|{settings.chunk_overlap}"
 
 
 def load() -> None:
@@ -52,7 +55,11 @@ def load() -> None:
     except ValueError as exc:
         logger.warning("%s; sẽ nhúng lại", exc)
         _store = VectorStore()
-    if _store.signature != _signature():
+    # Kho ghi trước đây có cả đường dẫn ("D:\\...\\multilingual-e5-small|800|150"): bỏ phần đường dẫn rồi mới so, để
+    # chuyển dự án sang thư mục hay máy khác không phải nhúng lại cả thư viện
+    if re.split(r"[\\/]", _store.signature)[-1] == _signature():
+        _store.signature = _signature()
+    else:
         _store = VectorStore(_signature())
 
 

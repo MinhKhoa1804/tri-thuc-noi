@@ -11,6 +11,7 @@ Máy so sánh chuỗi theo mã ký tự, không theo hình dạng chữ. Văn b�
 | `fix_unicode` | `Thủy  Lợi` → `Thuỷ  Lợi` | Làm sạch nhưng giữ hoa/thường để hiển thị |
 | `normalize` | `Kỹ Thuật  Lập` → `kỹ thuật lập` | So sánh chuỗi |
 | `remove_accents` | `Đường đi` → `Duong di` | Tìm kiếm không dấu |
+| `search_key` | `Nguyễn  An` → `nguyen an` | Lọc tài liệu, người dùng theo tên, gõ có dấu hay không đều được |
 | `tokenize` | `Kỹ thuật lập trình!` → `[kỹ_thuật, lập_trình]` | Lập chỉ mục |
 | `syllables` | `lập_trình` → `[lập, trình]` | Khớp theo âm tiết |
 

@@ -55,11 +55,15 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="card login-card">
         <div className="login-header">
-          <img
-            src="/logo.webp"
-            alt="Logo Tri Thức Nội"
-            className="login-logo"
-          />
+          <div className="login-logos">
+            <img
+              src="/hoc-vien.svg"
+              alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
+              className="login-logo"
+            />
+            <img src="/logo.webp" alt="Logo Tri Thức Nội" className="login-logo" />
+          </div>
+          <p className="login-school">Học viện Kỹ thuật và Công nghệ An ninh</p>
           <h1>Tri Thức Nội</h1>
           <p className="muted">Thư viện học liệu số &amp; trợ lý học tập</p>
         </div>
@@ -72,6 +76,9 @@ export default function LoginPage() {
               name="username"
               type="text"
               autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="Ví dụ: gv01"
               value={username}
               onChange={(e) => setUsername(e.target.value)}

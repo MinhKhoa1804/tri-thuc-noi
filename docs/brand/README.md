@@ -4,6 +4,11 @@
 - **Khẩu hiệu (gợi ý):** Thư viện học liệu số & trợ lý học tập
 - **Logo:** `logo.webp`. Hình ảnh: cuốn sách mở trong bong bóng hội thoại, mạch điện tử và ngôi sao AI, tức là học liệu kết hợp hỏi đáp.
 
+## Logo Học viện
+- `hoc-vien.svg` (bản dùng trong giao diện: `frontend/public/hoc-vien.svg`): logo Học viện Kỹ thuật và Công nghệ An ninh, vẽ lại bằng nét vector theo ảnh gốc 960×960 nên phóng to không bị nhoè. Màu xanh `#0C82BA`, đỏ `#EC3238`. Chữ đã chuyển thành nét, máy không cần cài phông.
+- Đặt cạnh logo Tri Thức Nội, không thay thế: thanh điều hướng 38px, trang đăng nhập 120px.
+- Nền trắng hình tròn nằm sẵn trong logo nên dùng được ở cả chế độ sáng và tối. Không đổi màu, không kéo méo, không cắt.
+
 ## Bảng màu (ước lượng từ logo)
 | Tên biến CSS | Mã màu | Dùng cho |
 |---|---|---|

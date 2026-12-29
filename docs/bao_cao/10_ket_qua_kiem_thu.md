@@ -14,7 +14,7 @@ Mọi đáp án và trang đúng được chốt trước khi chạy đo. Cách 
 
 ## 2. Kiểm thử tự động
 
-Bộ kiểm thử viết bằng `pytest`, gồm 344 trường hợp, tất cả đều đạt (chạy ngày 27/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
+Bộ kiểm thử viết bằng `pytest`, gồm 369 trường hợp, tất cả đều đạt (chạy ngày 29/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
 
 | Tệp kiểm thử | Số trường hợp | Kiểm tra |
 |---|---|---|
@@ -33,6 +33,7 @@ Bộ kiểm thử viết bằng `pytest`, gồm 344 trường hợp, tất cả 
 | `test_notices` | 21 | Ai gửi được cho ai, việc khẩn lên đầu, tình trạng từng người nhận |
 | `test_analytics` | 16 | Đếm theo ngày, gom chủ đề |
 | `test_backup` | 23 | Phục hồi đúng trạng thái cũ, bản sao lưu hỏng bị từ chối |
+| `test_robustness` | 25 | Số quá lớn, ký tự hỏng, hai yêu cầu cùng lúc, câu hỏi không có chữ, chuyển sang máy khác |
 
 Một số trường hợp tiêu biểu:
 

@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -25,6 +25,7 @@ from app.modules.auth import roster
 from app.modules.auth.deps import CurrentUser, require_role
 from app.modules.auth.models import ClassGroup, User, class_members
 from app.modules.auth.router import Password
+from app.modules.ingest.vn_text import search_key
 from app.modules.library.models import Document, DocumentAccess
 
 PAGE_SIZE = 50
@@ -193,11 +194,11 @@ def list_users(
     page: Annotated[int, Query(ge=1)] = 1,
 ) -> UserPage:
     query = select(User)
-    if q.strip():
-        # autoescape: dấu % và _ người dùng gõ được hiểu là ký tự thường
-        query = query.where(
-            or_(*(column.icontains(q.strip(), autoescape=True) for column in (User.username, User.full_name)))
-        )
+    if keyword := search_key(q):
+        # So bằng Python vì hàm lower() của SQLite không hiểu chữ có dấu: "đức" sẽ không khớp "Đức". O(số người dùng)
+        names = db.execute(select(User.id, User.username, User.full_name))
+        found = [id_ for id_, *parts in names if keyword in search_key(" ".join(parts))]
+        query = query.where(User.id.in_(found))
     if role is not None:
         query = query.where(User.role == role)
     if class_id is not None:
@@ -276,7 +277,9 @@ def delete_user(user_id: int, db: Db, admin: CurrentUser) -> None:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise _conflict("Tài khoản đã có tài liệu hoặc nhật ký nên không xoá được, hãy khoá tài khoản") from exc
+        raise _conflict(
+            "Tài khoản đã có tài liệu, thông báo đã gửi hoặc nhật ký nên không xoá được, hãy khoá tài khoản"
+        ) from exc
 
 
 # ---------- Lớp ----------

@@ -3,6 +3,7 @@
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 
 def not_implemented(owner: str) -> HTTPException:
@@ -27,5 +28,16 @@ def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse({"detail": detail}, status_code=422)
 
 
+def _unstorable_value(_: Request, _exc: Exception) -> JSONResponse:
+    """Dữ liệu đúng kiểu nhưng CSDL không chứa được. Lỗi ở phía người gửi nên trả 422 thay vì 500.
+
+    Ví dụ: số thứ tự có 20 chữ số trên thanh địa chỉ (SQLite ném OverflowError, PostgreSQL ném DataError), hoặc
+    ký tự hỏng chỉ có một nửa của biểu tượng cảm xúc (UnicodeEncodeError).
+    """
+    return JSONResponse({"detail": "Dữ liệu gửi lên có số quá lớn hoặc ký tự không hợp lệ"}, status_code=422)
+
+
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _validation_error)
+    for error in (OverflowError, UnicodeEncodeError, DataError):
+        app.add_exception_handler(error, _unstorable_value)

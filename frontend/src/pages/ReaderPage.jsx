@@ -167,6 +167,8 @@ export default function ReaderPage() {
 
   const currentPageNo = page?.page_no ?? Number(pageNo);
   const totalPages = page?.total_pages ?? 0;
+  // Trang đang mở theo địa chỉ, có thể chưa tải xong: bấm "Trang sau" hai lần liền thì sang đúng hai trang
+  const openPageNo = Number(pageNo);
 
   // Ảnh lỗi thì tự chuyển sang văn bản, người đọc không bị kẹt
   const image = usePageImage(
@@ -258,8 +260,8 @@ export default function ReaderPage() {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => goToPage(currentPageNo - 1)}
-                disabled={currentPageNo <= 1}
+                onClick={() => goToPage(openPageNo - 1)}
+                disabled={openPageNo <= 1}
               >
                 ← Trang trước
               </button>
@@ -285,8 +287,8 @@ export default function ReaderPage() {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => goToPage(currentPageNo + 1)}
-                disabled={totalPages > 0 && currentPageNo >= totalPages}
+                onClick={() => goToPage(openPageNo + 1)}
+                disabled={totalPages > 0 && openPageNo >= totalPages}
               >
                 Trang sau →
               </button>

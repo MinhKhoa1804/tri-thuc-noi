@@ -36,6 +36,12 @@ export default function Layout() {
           <div className="brand-group">
             <NavLink to="/" className="brand" onClick={() => setMenuOpen(false)}>
               <img
+                src="/hoc-vien.svg"
+                alt="Học viện Kỹ thuật và Công nghệ An ninh"
+                title="Học viện Kỹ thuật và Công nghệ An ninh"
+                className="school-logo"
+              />
+              <img
                 src="/logo.webp"
                 alt="Logo Tri Thức Nội"
                 className="brand-logo"

@@ -439,7 +439,12 @@ function UsersTab() {
                               <DeleteButton
                                 label="Xoá"
                                 disabled={busy}
-                                onDelete={() => act(() => api.deleteUser(item.id), `Đã xoá ${item.username}.`)}
+                                onDelete={() => {
+                                  // Đang mở form của chính người bị xoá thì đóng lại
+                                  if (editing?.id === item.id) setEditing(null);
+                                  if (transferTo?.id === item.id) setTransferTo(null);
+                                  act(() => api.deleteUser(item.id), `Đã xoá ${item.username}.`);
+                                }}
                               />
                             </>
                           )}
@@ -702,6 +707,8 @@ function CatalogTab({ noun, title, fetcher, save, remove, Form, extraTitle, extr
                         label="Xoá"
                         disabled={busy}
                         onDelete={async () => {
+                          if (editing?.id === item.id) setEditing(null);
+                          if (importing?.id === item.id) setImporting(null);
                           if (await run(() => remove(item.id), `Đã xoá ${noun} ${item.code}.`)) reload();
                         }}
                       />

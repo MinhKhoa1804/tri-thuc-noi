@@ -70,7 +70,7 @@ Thêm hoặc gỡ một phiên bản phải chép lại ma trận: O(N·d). Vi�
 
 - CSDL là bản gốc. Kho vector là bản sao, mất thì nhúng lại được. Cách đồng bộ dùng chung với BM25 (`library/index_sync.py`).
 - Phiên bản mới được nhúng **trước** khi chuyển sang `ready`; bản cũ gỡ **sau** đó. Tài liệu không lúc nào biến mất.
-- Tệp ghi kèm tên mô hình và cỡ chunk. Đổi một trong hai thì vector cũ bị bỏ và nhúng lại, vì vector của hai mô hình khác nhau không so được.
+- Tệp ghi kèm tên mô hình và cỡ chunk. Đổi một trong hai thì vector cũ bị bỏ và nhúng lại, vì vector của hai mô hình khác nhau không so được. Chỉ ghi tên thư mục mô hình, không ghi cả đường dẫn, nên chép dự án sang máy khác không phải nhúng lại.
 - Máy chưa có mô hình: tệp vẫn xử lý xong, tìm từ khoá vẫn chạy. Có mô hình rồi khởi động lại thì tự nhúng bù.
 
 ## 6. Số đo

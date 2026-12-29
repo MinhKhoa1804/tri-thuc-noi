@@ -42,7 +42,7 @@ B đứng trên A vì được cả hai cách tìm ra. BM25 xếp hạng theo tr
 
 Nguyên tắc: thà nói "không có thông tin" còn hơn trả lời không có nguồn.
 
-1. **Trước LLM:** đoạn gần nhất vẫn dưới ngưỡng 0,76 thì từ chối ngay. Đây chỉ là chốt chặn thô.
+1. **Trước LLM:** câu hỏi không có chữ hay số nào (chỉ `?`, biểu tượng) thì từ chối ngay; đoạn gần nhất vẫn dưới ngưỡng 0,76 thì từ chối ngay. Đây chỉ là chốt chặn thô.
 2. **Nguồn phải có thật:** LLM không nêu được đoạn nào, hoặc chỉ nêu số không tồn tại, thì bỏ câu trả lời.
 3. **Câu nào cũng phải có căn cứ** (`keep_grounded`): ít nhất 75% số từ của câu phải có trong các đoạn đã nêu hoặc trong câu hỏi, và mọi số từ hai chữ số trở lên phải có đủ. Không đạt thì bỏ câu đó. Câu đầu tiên là câu trả lời chính, nó không đạt thì từ chối luôn.
 4. **Nguồn phải đúng điều được hỏi** (`supports`): tính độ phủ, tức là phần từ khoá của câu hỏi có trong các đoạn đã nêu, từ hiếm tính nặng hơn (IDF). Từ 0,6 trở lên thì nhận. Thấp hơn, có thể do câu hỏi dùng từ đồng nghĩa, thì LLM đọc lại các đoạn rồi quyết định.

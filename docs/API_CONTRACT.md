@@ -2,7 +2,7 @@
 
 Mọi đường dẫn có tiền tố `/api`. Xác thực bằng header `Authorization: Bearer <token>` (trừ `/auth/login`, `/health`).
 Lỗi trả `{ "detail": "<thông báo tiếng Việt>" }`. Thời gian dạng ISO 8601, giờ UTC có đuôi `Z`.
-Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có hoặc không được xem · 409 xung đột (trùng mã, đang được dùng) · 413 tệp quá lớn (mặc định 50 MB) · 415 sai định dạng tệp · 422 dữ liệu không hợp lệ · 429 thử đăng nhập quá nhiều lần.
+Mã lỗi: 401 chưa đăng nhập · 403 không đủ quyền · 404 không có hoặc không được xem · 409 xung đột (trùng mã, đang được dùng) · 413 tệp quá lớn (mặc định 50 MB) · 415 sai định dạng tệp · 422 dữ liệu không hợp lệ (kể cả số quá lớn hoặc ký tự hỏng) · 429 thử đăng nhập quá nhiều lần.
 
 Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_admin` (đồng quản trị viên) · `lecturer` · `student`. Trong bảng dưới, cột vai trò ghi `admin` nghĩa là cả `admin` lẫn `co_admin`, trừ chỗ ghi rõ.
 
@@ -66,7 +66,7 @@ Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_a
 ## Endpoint
 | Phương thức | Đường dẫn | Vai trò | Vào → Ra |
 |---|---|---|---|
-| POST | `/auth/login` | — | `{username,password}` → `{access_token,token_type}`. Một tên thử sai 10 lần trong 15 phút thì `429`, header `Retry-After` là số giây phải chờ |
+| POST | `/auth/login` | — | `{username,password}` → `{access_token,token_type}`. Tên đăng nhập không phân biệt hoa thường. Một tên thử sai 10 lần trong 15 phút thì `429`, header `Retry-After` là số giây phải chờ |
 | GET | `/auth/me` | mọi | → `User` |
 | GET | `/auth/profile` | mọi | → `{username,full_name,role,classes:[tên lớp],email,phone,bio}` của chính mình |
 | PUT | `/auth/profile` | mọi | `{email,phone,bio}` (chuỗi rỗng là xoá) → như trên. Họ tên, vai trò, lớp gửi kèm thì bị bỏ qua. Sai dạng thì `422` |
@@ -75,7 +75,7 @@ Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_a
 | PUT | `/courses/{id}` | admin | `{code,name,chapters:[{id?,order,title}]}` (danh sách chương đầy đủ) → `Course` |
 | DELETE | `/courses/{id}` | admin | → `204`; còn tài liệu thì `409` |
 | POST | `/auth/password` | mọi | `{current_password,new_password}` → `{access_token,token_type}`; token cũ hết hiệu lực, phải lưu token mới. Sai mật khẩu hiện tại thì `422` |
-| GET | `/admin/users?q&role&class_id&page` | admin | → `{items:AdminUser[],total}`, 50 người mỗi trang |
+| GET | `/admin/users?q&role&class_id&page` | admin | → `{items:AdminUser[],total}`, 50 người mỗi trang; `q` tìm trong tên đăng nhập và họ tên, không phân biệt dấu và hoa thường |
 | POST | `/admin/users` | admin | `{username,full_name,role,password,class_ids?}` → `201 AdminUser`; mật khẩu từ 8 ký tự; trùng tên đăng nhập thì `409`. Chỉ `admin` tạo được `co_admin` (`403`); không tạo được `admin` (`409`) |
 | PATCH | `/admin/users/{id}` | admin | `{full_name?,role?,password?,class_ids?,locked?:true}` → `AdminUser`; đặt mật khẩu mới là mở khoá; `409` khi tự khoá, tự đổi vai trò, hoặc đổi thành `admin`; `403` khi `co_admin` sửa quản trị viên khác hoặc thêm `co_admin` |
 | DELETE | `/admin/users/{id}` | admin | → `204`; `409` nếu đã có tài liệu hoặc nhật ký; `403` khi `co_admin` xoá quản trị viên khác |

@@ -47,7 +47,11 @@ export default function LibraryDetailPage() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const justUploaded = Boolean(location.state?.justUploaded);
+  // Lời báo "Tải lên thành công" chỉ hiện một lần: xoá dấu trong lịch sử để tải lại trang thì không hiện nữa
+  const [justUploaded] = useState(() => Boolean(location.state?.justUploaded));
+  useEffect(() => {
+    if (location.state?.justUploaded) navigate(location.pathname, { replace: true });
+  }, [location, navigate]);
 
   const syncEditForm = useCallback((detail) => {
     setEditTitle(detail.title || "");

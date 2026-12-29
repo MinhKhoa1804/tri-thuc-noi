@@ -11,9 +11,10 @@ from sqlalchemy.orm import Session
 
 from app.contracts import Role
 from app.core.db import get_db
-from app.modules.analytics import service
+from app.modules.analytics import service, tracking
 from app.modules.analytics.topics import Topic
 from app.modules.auth.deps import CurrentUser, require_role
+from app.modules.library.schemas import UtcTime
 
 router = APIRouter(
     prefix="/stats",
@@ -62,3 +63,65 @@ def top_topics(
 ) -> list[Topic]:
     """Chủ đề người dùng hỏi trợ lý nhiều nhất, gom theo cụm từ khoá chung."""
     return service.top_topics(db, user, days, limit, course_id)
+
+
+# ---------- Theo dõi học tập ----------
+
+
+class StudySetProgress(BaseModel):
+    id: int
+    title: str
+    document_title: str
+    creator: str
+    created_at: UtcTime
+    published: bool
+    students: int
+    done: int
+    average: float | None
+
+
+class StudentProgress(BaseModel):
+    username: str
+    full_name: str
+    classes: list[str]
+    attempts: int
+    best_correct: int | None
+    best_total: int | None
+    last_at: UtcTime | None
+
+
+class AssignmentOut(BaseModel):
+    id: int
+    title: str
+    sender: str
+    audience: str
+    due_at: UtcTime
+    urgent: bool
+    created_at: UtcTime
+    recipients: int
+    read: int
+    done: int
+
+
+class AssignmentPage(BaseModel):
+    items: list[AssignmentOut]
+    total: int
+
+
+@router.get("/study-sets")
+def study_sets(db: Db, user: CurrentUser) -> list[StudySetProgress]:
+    """Mỗi bộ ôn tập: ai tạo, bao nhiêu học viên đã làm. Giảng viên chỉ thấy bộ mình tạo."""
+    return [StudySetProgress(**row) for row in tracking.study_sets(db, user)]
+
+
+@router.get("/study-sets/{set_id}")
+def study_set_students(set_id: int, db: Db, user: CurrentUser) -> list[StudentProgress]:
+    """Học viên nào đã làm, mấy điểm, ai chưa làm."""
+    return [StudentProgress(**row) for row in tracking.set_students(db, user, set_id)]
+
+
+@router.get("/assignments")
+def assignments(db: Db, user: CurrentUser, page: Annotated[int, Query(ge=1)] = 1) -> AssignmentPage:
+    """Ai đã giao việc gì, bao nhiêu người đã xong. Giảng viên chỉ thấy việc mình giao."""
+    items, total = tracking.assignments(db, user, page)
+    return AssignmentPage(items=[AssignmentOut(**item) for item in items], total=total)

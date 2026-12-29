@@ -9,12 +9,14 @@ from sqlalchemy.exc import DataError
 # Tên hiện cho người dùng của mọi ô nhập, dùng chung cho cả ứng dụng. Thêm ô mới mà quên ghi ở đây thì
 # test_field_labels báo lỗi.
 FIELD_LABELS = {
+    "answers": "Câu trả lời",
     "author": "Tác giả",
     "bio": "Giới thiệu",
     "body": "Nội dung",
     "can_download": "Quyền tải",
     "can_view": "Quyền xem",
     "card_id": "Mã thẻ",
+    "card_ids": "Mã thẻ",
     "chapter_id": "Chương",
     "chapters": "Chương",
     "class_id": "Lớp",

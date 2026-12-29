@@ -48,6 +48,16 @@ class SetPatch(BaseModel):
     published: bool | None = None
 
 
+class AttemptIn(BaseModel):
+    card_ids: Annotated[list[int], Field(max_length=100)]
+    answers: Annotated[list[Annotated[int, Field(ge=0, lt=algorithm.OPTIONS)]], Field(max_length=100)]
+
+
+class AttemptOut(BaseModel):
+    correct: int
+    total: int
+
+
 class SetOut(BaseModel):
     id: int
     title: str
@@ -109,8 +119,7 @@ def _detail(db: Session, user: User, set_id: int) -> SetDetail:
     study_set, document, count = service.get_set(db, user, set_id)
     db.refresh(study_set, ["cards", "points"])
     cards = [CardOut(id=c.id, page_no=c.page_no, term=c.term, description=c.description) for c in study_set.cards]
-    # Câu trắc nghiệm ghép lại mỗi lần đọc, nên giảng viên xoá một thẻ sai là nó biến khỏi mọi đáp án
-    quiz = algorithm.build_quiz([algorithm.Card(c.page_no, c.term, c.description) for c in cards], set_id)
+    quiz = service.quiz_of(study_set)
     return SetDetail(
         **_fields(user, study_set, document, count),
         summary=[PointOut(id=p.id, page_no=p.page_no, heading=p.heading, text=p.text) for p in study_set.points],
@@ -149,6 +158,13 @@ def create_set(body: SetIn, db: Db, user: CurrentUser) -> SetDetail:
 @router.get("/sets/{set_id}")
 def get_set(set_id: int, db: Db, user: CurrentUser) -> SetDetail:
     return _detail(db, user, set_id)
+
+
+@router.post("/sets/{set_id}/attempts", status_code=201)
+def submit_attempt(set_id: int, body: AttemptIn, db: Db, user: CurrentUser) -> AttemptOut:
+    """Học viên làm hết phần trắc nghiệm thì gửi các lựa chọn lên để chấm và lưu."""
+    attempt = service.save_attempt(db, user, set_id, body.card_ids, body.answers)
+    return AttemptOut(correct=attempt.correct, total=attempt.total)
 
 
 @router.patch("/sets/{set_id}", dependencies=staff_only)

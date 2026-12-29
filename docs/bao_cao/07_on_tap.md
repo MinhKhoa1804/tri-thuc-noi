@@ -70,4 +70,4 @@ SQLite cấp lại số của bộ vừa xoá cho bộ tạo sau. Nếu luồng 
 - Kiểm tra theo từ không phát hiện được lỗi về nghĩa, ví dụ gộp hai khái niệm. Vì vậy bắt buộc có bước giảng viên duyệt.
 - Bước chia mục dựa vào dòng có đánh số, nên có thể nhận nhầm một bước của thuật toán ("2. Gán m...") là tiêu đề mục.
 - Giảng viên mới xoá được thẻ sai, chưa sửa được chữ.
-- Hướng phát triển: cho sửa thẻ, lưu kết quả ôn tập của học viên, nhắc ôn theo lịch lặp lại ngắt quãng.
+- Hướng phát triển: cho sửa thẻ, nhắc ôn theo lịch lặp lại ngắt quãng.

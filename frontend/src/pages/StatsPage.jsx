@@ -14,9 +14,17 @@ import {
   YAxis,
 } from "recharts";
 import * as api from "../api.js";
+import { isAdmin, useAuth } from "../AuthContext.jsx";
+import AssignmentTracking from "../components/AssignmentTracking.jsx";
 import LoadError from "../components/LoadError.jsx";
+import StudyTracking from "../components/StudyTracking.jsx";
 
 const DAY_OPTIONS = [7, 14, 30, 90];
+const TABS = [
+  ["overview", "Tổng quan"],
+  ["study", "Kết quả ôn tập"],
+  ["assignments", "Việc đã giao"],
+];
 
 // Biến CSS chứ không phải mã màu, nên biểu đồ tự đổi khi chuyển chế độ sáng/tối
 const chartColors = {
@@ -41,6 +49,50 @@ function formatShortDate(isoDate) {
 }
 
 export default function StatsPage() {
+  const [tab, setTab] = useState("overview");
+  return (
+    <div className="stats-page">
+      <div className="study-tabs" role="group" aria-label="Loại thống kê">
+        {TABS.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "overview" && <Overview />}
+      {tab === "study" && (
+        <>
+          <TabHeader title="Kết quả ôn tập">
+            Học viên nào đã làm hết phần trắc nghiệm của từng bộ. Bấm vào một bộ để xem từng người.
+          </TabHeader>
+          <StudyTracking />
+        </>
+      )}
+      {tab === "assignments" && (
+        <>
+          <TabHeader title="Việc đã giao">Ai đã giao việc gì ở trang Thông báo, và bao nhiêu người đã xong.</TabHeader>
+          <AssignmentTracking />
+        </>
+      )}
+    </div>
+  );
+}
+
+function TabHeader({ title, children }) {
+  const { user } = useAuth();
+  return (
+    <div className="page-header">
+      <div>
+        <h1>{title}</h1>
+        <p className="muted">
+          {children} {!isAdmin(user) && "Bạn chỉ thấy phần của mình."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Overview() {
   const [days, setDays] = useState(30);
   const [courseFilter, setCourseFilter] = useState("");
   const [courses, setCourses] = useState([]);
@@ -129,7 +181,7 @@ export default function StatsPage() {
       : "—";
 
   return (
-    <div className="stats-page">
+    <>
       <div className="page-header">
         <div>
           <h1>Thống kê sử dụng</h1>
@@ -371,6 +423,6 @@ export default function StatsPage() {
           </section>
         </div>
       )}
-    </div>
+    </>
   );
 }

@@ -141,7 +141,7 @@ function Flashcards({ set, userId }) {
   );
 }
 
-function Quiz({ set, userId }) {
+function Quiz({ set, userId, isStudent }) {
   const total = set.quiz.length;
   // Lựa chọn của từng câu đã trả lời, lưu ngay khi chọn: tải lại trang không được chọn lại câu đã thấy đáp án
   const [answers, setAnswers] = useState(() => {
@@ -150,10 +150,29 @@ function Quiz({ set, userId }) {
     return fits && saved.every((pick, i) => isIndexList([pick], set.quiz[i].options.length)) ? saved : [];
   });
   const [reviewing, setReviewing] = useState(false); // đang xem đáp án của câu vừa trả lời
+  // Kết quả của lượt này đã tới máy chủ chưa: "sent" | "sending" | "" (chưa gửi hoặc gửi lỗi)
+  const [delivery, setDelivery] = useState(() => (savedRun(userId, set).sent ? "sent" : ""));
+  const [sendError, setSendError] = useState("");
 
   function changeAnswers(next) {
     setAnswers(next);
-    saveRun(userId, set, { answers: next });
+    setDelivery("");
+    setSendError("");
+    saveRun(userId, set, { answers: next, sent: false });
+    if (isStudent && next.length === total) send(next); // trả lời xong câu cuối là gửi luôn
+  }
+
+  async function send(finished) {
+    setDelivery("sending");
+    setSendError("");
+    try {
+      await api.submitStudyAttempt(set, finished);
+      saveRun(userId, set, { sent: true });
+      setDelivery("sent");
+    } catch (err) {
+      setDelivery("");
+      setSendError(err.message || "Không gửi được kết quả.");
+    }
   }
 
   function restart() {
@@ -189,7 +208,21 @@ function Quiz({ set, userId }) {
             </ul>
           </>
         )}
-        <button type="button" className="btn btn-primary" onClick={restart}>
+        {isStudent && (
+          <div role="status">
+            {delivery === "sent" && <p className="muted">Đã lưu kết quả để giảng viên theo dõi.</p>}
+            {delivery === "sending" && <p className="muted">Đang lưu kết quả...</p>}
+            {delivery === "" && (
+              <div className="alert alert-warning">
+                Kết quả chưa được lưu. {sendError}{" "}
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => send(answers)}>
+                  Lưu kết quả
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        <button type="button" className="btn btn-primary" disabled={delivery === "sending"} onClick={restart}>
           Làm lại
         </button>
       </section>
@@ -205,6 +238,9 @@ function Quiz({ set, userId }) {
       <p className="muted">
         Câu {position + 1}/{total}
       </p>
+      {isStudent && position === 0 && !done && (
+        <p className="muted">Làm hết các câu thì điểm được lưu lại, giảng viên xem được.</p>
+      )}
       <h2>{question.text}</h2>
       <div className="study-options">
         {question.options.map((option, index) => {
@@ -431,7 +467,7 @@ export default function StudySetPage() {
           )}
           {!pending && tab === "summary" && <Summary set={set} />}
           {!pending && tab === "cards" && <Flashcards key={cardsKey} set={set} userId={user.id} />}
-          {!pending && tab === "quiz" && <Quiz key={cardsKey} set={set} userId={user.id} />}
+          {!pending && tab === "quiz" && <Quiz key={cardsKey} set={set} userId={user.id} isStudent={user.role === "student"} />}
           {((!pending && tab === "manage") || (pending && set.can_manage)) && (
             <Manage
               set={set}

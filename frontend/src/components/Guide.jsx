@@ -47,7 +47,10 @@ const STEPS = [
     roles: STAFF,
     title: "Thống kê",
     text: "Cho biết tài liệu nào được dùng nhiều và học viên hay hỏi về chủ đề gì.",
-    tips: ["Chủ đề được hỏi nhiều thường là chỗ học viên chưa hiểu."],
+    tips: [
+      "Chủ đề được hỏi nhiều thường là chỗ học viên chưa hiểu.",
+      "Mục Kết quả ôn tập cho biết ai đã làm trắc nghiệm, mấy điểm. Mục Việc đã giao cho biết ai giao việc gì.",
+    ],
   },
   {
     path: "/admin",

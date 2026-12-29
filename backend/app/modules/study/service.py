@@ -15,7 +15,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.contracts import Page
+from app.contracts import Page, Role
 from app.core.config import settings
 from app.modules.auth.models import User
 from app.modules.library.models import Document, DocumentVersion, PageText
@@ -25,7 +25,7 @@ from app.modules.rag.chunking import chunk_pages
 from app.modules.rag.llm import LlmUnavailable
 from app.modules.study import cards as algorithm
 from app.modules.study import summary
-from app.modules.study.models import StudyCard, StudyPoint, StudySet
+from app.modules.study.models import StudyAttempt, StudyCard, StudyPoint, StudySet
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +74,35 @@ def get_managed(db: Session, user: User, set_id: int) -> StudySet:
     if not can_manage(user, study_set):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ người tạo hoặc quản trị viên được thực hiện")
     return study_set
+
+
+# ---------- Làm trắc nghiệm ----------
+
+
+def quiz_of(study_set: StudySet) -> list[algorithm.Question]:
+    """Câu trắc nghiệm ghép lại mỗi lần đọc, nên giảng viên xoá một thẻ sai là nó biến khỏi mọi đáp án."""
+    cards = [algorithm.Card(card.page_no, card.term, card.description) for card in study_set.cards]
+    return algorithm.build_quiz(cards, study_set.id)
+
+
+def save_attempt(db: Session, user: User, set_id: int, card_ids: list[int], answers: list[int]) -> StudyAttempt:
+    """Chấm và lưu một lần làm. Máy chủ tự chấm từ các lựa chọn, không nhận điểm do trình duyệt báo.
+
+    `card_ids` là các thẻ của bộ lúc học viên mở bài. Khác với hiện tại thì câu hỏi đã đổi, không chấm được.
+    """
+    if user.role != Role.STUDENT.value:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ lưu kết quả của học viên")
+    study_set = get_set(db, user, set_id)[0]
+    if card_ids != [card.id for card in study_set.cards]:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Bộ ôn tập vừa được sửa. Hãy tải lại trang rồi làm lại")
+    quiz = quiz_of(study_set)
+    if not quiz or len(answers) != len(quiz):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Cần trả lời hết các câu trong bộ")
+    correct = sum(pick == question.correct for pick, question in zip(answers, quiz, strict=True))
+    attempt = StudyAttempt(set_id=set_id, user_id=user.id, correct=correct, total=len(quiz))
+    db.add(attempt)
+    db.commit()
+    return attempt
 
 
 # ---------- Tạo và duyệt ----------

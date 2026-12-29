@@ -116,9 +116,13 @@ Vai trò: `admin` (quản trị viên tối cao, đúng một người) · `co_a
 | DELETE | `/study/sets/{id}` | người tạo, admin | → `204` |
 | DELETE | `/study/sets/{id}/cards/{card_id}` | người tạo, admin | → `204`; câu trắc nghiệm tự ghép lại |
 | DELETE | `/study/sets/{id}/points/{point_id}` | người tạo, admin | → `204`; xoá một ý của bản tóm tắt |
+| POST | `/study/sets/{id}/attempts` | học viên | `{card_ids,answers}` → `201 {correct,total}`. `card_ids` là mã các thẻ lúc mở bài, `answers` là lựa chọn (0–3) của từng câu trong `quiz`, đủ mọi câu. Máy chủ tự chấm. Vai trò khác `403`; thẻ đã đổi `409`; thiếu câu `422` |
 | GET | `/stats/overview?days=30` | lecturer, admin | → `{visits_by_day:[{date,count}],documents,questions,unanswered_rate}`. `days` từ 1 đến 365, tính cả hôm nay, theo ngày Việt Nam; ngày trống có `count` 0. Tính trên toàn thư viện. `unanswered_rate` từ 0 đến 1, `null` khi chưa có câu hỏi |
 | GET | `/stats/top-documents?days&limit` | lecturer, admin | → `[{document_id,title,views,downloads}]`, chỉ tài liệu người gọi được xem; `limit` từ 1 đến 50 |
 | GET | `/stats/top-topics?days&limit&course_id` | lecturer, admin | → `[{topic,count,sample_questions:[]}]`, gom từ những câu người gọi được xem (như `/qa-logs`), chủ đề có từ 2 câu hỏi, tối đa 3 câu mẫu khác nhau |
+| GET | `/stats/study-sets` | lecturer, admin | → `[{id,title,document_title,creator,created_at,published,students,done,average}]`; giảng viên chỉ thấy bộ mình tạo. `students` là số học viên cần làm, `done` là số người đã làm, `average` từ 0 đến 1 tính theo lần tốt nhất, `null` khi chưa ai làm |
+| GET | `/stats/study-sets/{id}` | người tạo, admin | → `[{username,full_name,classes,attempts,best_correct,best_total,last_at}]`, ai chưa làm đứng trước |
+| GET | `/stats/assignments?page` | lecturer, admin | → `{items:[{id,title,sender,audience,due_at,urgent,created_at,recipients,read,done}],total}`, 50 việc mỗi trang; giảng viên chỉ thấy việc mình giao. Không kèm nội dung và tên người nhận |
 | GET | `/notices?page` | mọi | → `{items:Notice[],total}`, 50 tin mỗi trang. Khẩn chưa hoàn thành đứng trước (hạn gần trước), còn lại mới nhất trước |
 | GET | `/notices/unread` | mọi | → `{unread,urgent}`: số tin chưa đọc, số việc khẩn chưa hoàn thành |
 | POST | `/notices/{id}/step` | người nhận | `{step}` là `read`, `received` hoặc `done` → `204`; ghi luôn các bước trước, bấm lại thì giữ mốc cũ. Không phải người nhận thì `404` |

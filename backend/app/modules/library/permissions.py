@@ -17,7 +17,8 @@ from sqlalchemy import ColumnElement, Select, and_, exists, func, or_, select, t
 from sqlalchemy.orm import Session
 
 from app.contracts import Role
-from app.modules.auth.models import User
+from app.core.security import LOCKED
+from app.modules.auth.models import User, class_members
 from app.modules.library.models import Document, DocumentAccess, DocumentVersion
 
 
@@ -44,6 +45,21 @@ def _granted(user: User, flag: ColumnElement[bool]) -> ColumnElement[bool]:
 
 def can_view_clause(user: User) -> ColumnElement[bool]:
     return _granted(user, DocumentAccess.can_view)
+
+
+def students_who_can_view(db: Session, document_ids: set[int]) -> dict[int, set[int]]:
+    """Mã tài liệu -> mã những học viên đang được xem. Cùng quy tắc với `_granted`, hỏi theo chiều ngược lại."""
+    in_class = select(class_members.c.class_id).where(class_members.c.user_id == User.id).correlate(User)
+    rows = db.execute(
+        select(DocumentAccess.document_id, User.id)
+        .join(User, or_(DocumentAccess.role == User.role, DocumentAccess.class_id.in_(in_class)))
+        .where(DocumentAccess.document_id.in_(document_ids), DocumentAccess.can_view)
+        .where(User.role == Role.STUDENT.value, User.password_hash != LOCKED)
+    )
+    result: dict[int, set[int]] = {document_id: set() for document_id in document_ids}
+    for document_id, user_id in rows:
+        result[document_id].add(user_id)
+    return result
 
 
 def downloadable_ids(db: Session, user: User) -> set[int]:

@@ -56,3 +56,16 @@ class StudyCard(Base):
     page_no: Mapped[int] = mapped_column(Integer)
     term: Mapped[str] = mapped_column(Text)
     description: Mapped[str] = mapped_column(Text)
+
+
+class StudyAttempt(Base):
+    """Một lần học viên làm hết phần trắc nghiệm của một bộ. Mỗi lần làm lại là một dòng mới."""
+
+    __tablename__ = "study_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    set_id: Mapped[int] = mapped_column(ForeignKey("study_sets.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    correct: Mapped[int] = mapped_column(Integer)
+    total: Mapped[int] = mapped_column(Integer)  # lưu kèm vì giảng viên có thể xoá bớt thẻ sau đó
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utc_now, server_default=func.now())

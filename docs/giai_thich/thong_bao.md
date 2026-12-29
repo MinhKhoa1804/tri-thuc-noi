@@ -42,7 +42,7 @@ Sắp xếp phải làm trong CSDL trước khi cắt trang. Nếu lấy 50 tin 
 - Bấm thẳng "Đã hoàn thành" thì hai mốc trước cũng được ghi.
 - Bấm lại thì giữ mốc của lần đầu.
 
-Người gửi xem được từng người đang ở mốc nào, ai chưa xong đứng trước. Chỉ người gửi xem được bảng này, quản trị viên khác cũng không.
+Người gửi xem được từng người đang ở mốc nào, ai chưa xong đứng trước. Chỉ người gửi xem được bảng này, quản trị viên khác cũng không. Trang Thống kê, mục Việc đã giao, cho quản trị viên biết ai đã giao việc gì và bao nhiêu người đã xong, không kèm nội dung và tên người nhận.
 
 ## 6. Chuông
 Giao diện hỏi `/api/notices/unread` 30 giây một lần, và ngay khi người dùng quay lại cửa sổ. Câu trả lời chỉ có hai con số nên rất nhẹ. Số trên chuông là tin chưa đọc; nền đỏ khi còn việc khẩn chưa xong.

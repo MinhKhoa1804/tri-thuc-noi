@@ -9,7 +9,7 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
 | Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07; rà soát toàn bộ và năm việc đầu của đợt cải thiện 2026-12-29 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng; G-09: bảy việc cải thiện (chờ Khoa xem lại) | Đọc lại mã các mục đã làm và ghi thêm vào cột cuối `docs/AI_USAGE.md` |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng; G-09: bảy việc cải thiện; G-10: theo dõi học tập ở trang Thống kê (chờ Khoa xem lại) | Đọc lại mã các mục đã làm và ghi thêm vào cột cuối `docs/AI_USAGE.md` |
 | Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ; G-06: thông báo và giao việc | |
 | Ngô Đức Hải | Chưa có việc nào được ghi nhận | Phần còn lại của G-07 |
 
@@ -183,7 +183,7 @@ Thử trên bản sao dữ liệu: 6.238 yêu cầu sai kiểu cho 4 loại ngư
 
 Việc 2 và 5 lưu trong trình duyệt, riêng từng tài khoản (`src/progress.js`), nên đổi máy thì bắt đầu lại.
 
-### G-09 · Cải thiện sau rà soát, việc 6–12 — `review` · người làm: Hưng
+### G-09 · Cải thiện sau rà soát, việc 6–12 — `done` · người làm: Hưng
 Chạy `git pull` trước để có việc 1–5, rồi làm trên nhánh `feat/hung-cai-thien`. Có thể tách thành nhiều yêu cầu gộp nhỏ. Việc 11 và 12 liên quan tới bảo mật nên làm trước và cần có kiểm thử.
 
 6. **Thư viện lọc ngay khi gõ**, không cần bấm "Lọc". Trang Quản trị đã làm vậy (`AdminPage.jsx`, chờ 250 ms sau lần gõ cuối). Bộ lọc nằm trên địa chỉ: dùng `changeFilters` trong `LibraryPage.jsx`, đừng tạo `useState` riêng. Gõ tiếng Việt có dấu không được mất chữ.
@@ -201,6 +201,15 @@ Chạy `git pull` trước để có việc 1–5, rồi làm trên nhánh `feat
 - **Chưa thử:** gõ mật khẩu ở việc 12 trên cửa sổ lệnh thật (mới giả lập phần gõ); giao diện trên điện thoại thật.
 
 **Xong khi:** toàn bộ `pytest` đạt; đã thử trên trình duyệt ở cỡ máy tính và điện thoại; ghi vào `docs/AI_USAGE.md`; API có đổi thì sửa `docs/API_CONTRACT.md`. Thử trên bản sao dữ liệu, không thử trên máy chủ mọi người đang dùng.
+
+---
+
+### G-10 · Theo dõi học tập ở trang Thống kê — `review` · người làm: Hưng
+Hưng đề xuất: biết học viên nào đã làm bài, giảng viên nào đã giao việc gì.
+- **Đã làm:** trang Thống kê có thêm mục **Kết quả ôn tập** (từng bộ: ai đã làm, mấy điểm, ai chưa làm) và **Việc đã giao** (ai giao, việc gì, hạn, bao nhiêu người đã xong). Học viên làm hết trắc nghiệm thì kết quả tự gửi về máy chủ, lỗi mạng thì có nút gửi lại.
+- **Ai thấy gì:** giảng viên chỉ thấy bộ mình tạo và việc mình giao; quản trị viên thấy tất cả, trừ nội dung và tên người nhận của việc do người khác giao (giữ quy tắc của G-06).
+- **Cần Khoa và Đức Anh xem:** phần này sửa vào mô-đun `analytics` và `study`; thêm bảng `study_attempts`, tự tạo khi bật máy chủ.
+- **Chưa có:** gắn một bộ ôn tập vào thông báo để giao đúng bộ đó; tải kết quả ra Excel. Ảnh trang Thống kê trong báo cáo chưa có hai mục mới.
 
 ---
 

@@ -9,6 +9,8 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/modules/
 | Số câu hỏi, tỉ lệ chưa trả lời được | bảng `qa_logs` | Đếm theo cột `found` |
 | Tài liệu dùng nhiều | `access_logs` nối `documents` | Đếm lượt xem và lượt tải bằng một câu SQL có `GROUP BY` |
 | Chủ đề hỏi nhiều | `qa_logs` | Gom câu hỏi theo cụm từ khoá chung (mục 3) |
+| Kết quả ôn tập (`tracking.py`) | bảng `study_attempts` | Gom theo bộ rồi theo học viên, lấy lần làm tốt nhất |
+| Việc đã giao (`tracking.py`) | bảng `notices`, `notice_recipients` | Đếm người đã đọc, đã xong bằng một câu SQL có `GROUP BY` |
 
 ## 2. Các quyết định thiết kế
 | Quyết định | Lý do |
@@ -17,6 +19,9 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/modules/
 | Ngày không có ai truy cập vẫn trả về 0 | Nếu bỏ qua, biểu đồ nối thẳng hai ngày xa nhau và che mất chỗ trống |
 | Chưa có câu hỏi nào thì tỉ lệ là `null` | Khác với 0, vốn có nghĩa là mọi câu đều trả lời được |
 | Giảng viên chỉ thấy tên tài liệu và câu hỏi mình được xem | Dùng lại đúng quy tắc quyền của thư viện và trang Xem lại câu hỏi; các con số tổng thì tính toàn thư viện |
+| Giảng viên chỉ thấy bộ mình tạo, việc mình giao; quản trị viên thấy tất cả | Điểm của học viên là thông tin riêng, chỉ người dạy và người quản lý cần biết |
+| Tài liệu mở cho mọi học viên thì giảng viên chỉ thấy người *chưa làm* trong lớp mình | Không để giảng viên có danh sách học viên cả trường. Người đã làm bộ của giảng viên đó thì luôn hiện |
+| Quản trị viên không thấy tên từng người nhận của việc do người khác giao | Giữ quy tắc của phần Thông báo: chỉ người gửi xem được bảng đó |
 
 ## 3. Gom chủ đề (`topics.py`)
 Thuật toán tham lam, giống bài toán phủ tập hợp:
@@ -49,3 +54,5 @@ Mô hình E5 cho điểm tương đồng của mọi câu hỏi khá sát nhau, 
    - Hai chủ đề có chung một từ có thể bị gộp: ở bộ 2, "cây nhị phân" và "tìm kiếm nhị phân" thành "Nhị phân".
    - Lọc theo học phần chỉ tính những câu mà người hỏi có chọn học phần đó.
    - Đọc nhật ký vào bộ nhớ rồi mới đếm, nên khi có hàng triệu lượt truy cập thì phải đổi sang bảng tổng hợp theo ngày.
+6. **Danh sách "chưa làm" lấy từ đâu?** Từ quy tắc quyền của thư viện, hỏi theo chiều ngược lại: thay vì "người này xem được tài liệu nào" thì hỏi "tài liệu này những học viên nào xem được" (`students_who_can_view`). Có kiểm thử so hai chiều với nhau để chúng không lệch.
+7. **Vì sao lấy lần làm tốt nhất?** Mục đích là ôn tới khi thuộc, nên làm lại nhiều lần là tốt, không trừ điểm. Số lần làm vẫn hiện bên cạnh.

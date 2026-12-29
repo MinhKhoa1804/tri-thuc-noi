@@ -102,7 +102,7 @@ documents ----< document_access (theo vai trò hoặc theo lớp)
   |
   +----< document_versions ----< page_texts
                   |
-                  +----< study_sets ----< study_points, study_cards
+                  +----< study_sets ----< study_points, study_cards, study_attempts
 
 users ----< qa_logs        (câu hỏi, câu trả lời, nguồn)
 users ----< conversations ----< conversation_turns >---- qa_logs   (lịch sử trò chuyện)
@@ -126,6 +126,7 @@ Ký hiệu:  A ----< B  là một A có nhiều B
 | `conversations`, `conversation_turns` | user_id, title, updated_at; conversation_id, log_id | Chỉ giữ thứ tự các lượt, nội dung nằm ở `qa_logs` |
 | `access_logs` | user_id, action, document_id, query, created_at | Có chỉ mục theo thời gian |
 | `study_sets`, `study_points`, `study_cards` | version_id, page_from, page_to, published; page_no và nội dung | Gắn với phiên bản, không gắn với tài liệu |
+| `study_attempts` | set_id, user_id, correct, total | Mỗi lần học viên làm hết trắc nghiệm là một dòng |
 
 ### 5.3. Các quyết định thiết kế
 

@@ -49,3 +49,33 @@ export const MOCK_STUDY_SETS = [
     quiz: QUIZ,
   },
 ];
+
+export const MOCK_STUDY_PROGRESS = [
+  {
+    id: 1,
+    title: "Danh sách liên kết và ngăn xếp",
+    document_title: "Cấu trúc dữ liệu",
+    creator: "Giảng viên Nguyễn A",
+    created_at: "2026-12-20T02:00:00Z",
+    published: true,
+    students: 2,
+    done: 1,
+    average: 0.8,
+  },
+];
+
+const student = (username, full_name, result) => ({
+  username,
+  full_name,
+  classes: ["KTLT-01"],
+  attempts: 0,
+  best_correct: null,
+  best_total: null,
+  last_at: null,
+  ...result,
+});
+
+export const MOCK_STUDENT_PROGRESS = [
+  student("hv02", "Học viên Lê C"),
+  student("hv01", "Học viên Trần B", { attempts: 2, best_correct: 4, best_total: 5, last_at: "2026-12-22T03:00:00Z" }),
+];

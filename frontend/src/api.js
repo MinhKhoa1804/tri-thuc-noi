@@ -9,6 +9,8 @@ import {
   MOCK_QA_LOGS,
   MOCK_SEARCH_HITS,
   MOCK_SENT_NOTICE,
+  MOCK_STUDENT_PROGRESS,
+  MOCK_STUDY_PROGRESS,
   MOCK_SPECIAL_PAGES,
   MOCK_STATS_OVERVIEW,
   MOCK_STUDY_SETS,
@@ -1095,6 +1097,35 @@ export async function statsTopTopics({ days = 30, limit = 10, course_id } = {}) 
   return request(`/stats/top-topics${buildQuery({ days, limit, course_id })}`);
 }
 
+/** Mỗi bộ ôn tập: ai tạo, bao nhiêu học viên đã làm. */
+export async function statsStudySets() {
+  if (USE_MOCK) {
+    await delay();
+    requireMockRole(["lecturer", "admin"]);
+    return MOCK_STUDY_PROGRESS;
+  }
+  return request("/stats/study-sets");
+}
+
+/** Từng học viên của một bộ, ai chưa làm đứng trước. */
+export async function statsStudySetStudents(id) {
+  if (USE_MOCK) {
+    await delay();
+    return MOCK_STUDENT_PROGRESS;
+  }
+  return request(`/stats/study-sets/${id}`);
+}
+
+/** Ai đã giao việc gì, bao nhiêu người đã xong. */
+export async function statsAssignments(page = 1) {
+  if (USE_MOCK) {
+    await delay();
+    requireMockRole(["lecturer", "admin"]);
+    return { items: [{ ...MOCK_SENT_NOTICE, sender: "Giảng viên Nguyễn A" }], total: 1 };
+  }
+  return request(`/stats/assignments${buildQuery({ page })}`);
+}
+
 // ---------- Ôn tập ----------
 
 // Bản dữ liệu giả chỉ để xem: có sẵn một bộ, không sinh hay sửa được vì không có mô hình AI.
@@ -1134,6 +1165,16 @@ export async function getStudySet(id) {
     return found;
   }
   return request(`/study/sets/${id}`);
+}
+
+/** Gửi các lựa chọn của một lần làm trắc nghiệm để máy chủ chấm và lưu. */
+export async function submitStudyAttempt(set, answers) {
+  if (USE_MOCK) {
+    await delay();
+    return { correct: 0, total: set.quiz.length };
+  }
+  const body = { card_ids: set.cards.map((card) => card.id), answers };
+  return request(`/study/sets/${set.id}/attempts`, { method: "POST", body: JSON.stringify(body) });
 }
 
 export async function getStudyOutline(documentId) {

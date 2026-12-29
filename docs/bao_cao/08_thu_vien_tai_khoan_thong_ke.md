@@ -7,6 +7,7 @@ Người trình bày: Nguyễn Lê Minh Khoa. Mã nguồn: `backend/app/modules/
 - Quản lý học liệu theo học phần → chương → tài liệu → phiên bản.
 - Mỗi người chỉ xem, tải được tài liệu được cấp quyền, ở mọi chức năng.
 - Cho giảng viên biết học viên dùng tài liệu nào và hỏi nhiều về chủ đề gì.
+- Cho giảng viên biết học viên nào đã làm trắc nghiệm ôn tập, mấy điểm; cho quản trị viên biết ai đã giao việc gì.
 - Dữ liệu sao lưu và khôi phục được.
 
 ## 2. Cấu trúc dữ liệu

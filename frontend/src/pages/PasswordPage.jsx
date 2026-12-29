@@ -2,12 +2,14 @@
 import { useState } from "react";
 import * as api from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
+import PasswordField from "../components/PasswordField.jsx";
 
 export default function PasswordPage() {
   const { user } = useAuth();
   const [form, setForm] = useState({ current: "", next: "", again: "" });
   const [message, setMessage] = useState(null); // { ok, text }
   const [saving, setSaving] = useState(false);
+  const [shown, setShown] = useState({}); // ô nào đang hiện mật khẩu
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -15,6 +17,7 @@ export default function PasswordPage() {
       setMessage({ ok: false, text: "Hai lần nhập mật khẩu mới không giống nhau." });
       return;
     }
+    setShown({}); // không để mật khẩu hiện trên màn hình trong lúc chờ
     setSaving(true);
     setMessage(null);
     try {
@@ -48,9 +51,10 @@ export default function PasswordPage() {
         {fields.map(({ name, label, ...rest }) => (
           <div className="form-group" key={name}>
             <label htmlFor={`password-${name}`}>{label}</label>
-            <input
+            <PasswordField
               id={`password-${name}`}
-              type="password"
+              shown={Boolean(shown[name])}
+              onToggle={() => setShown({ ...shown, [name]: !shown[name] })}
               maxLength={72}
               required
               value={form[name]}

@@ -85,4 +85,4 @@ def test_require_role(users):
 def test_validation_error_is_a_readable_string(client):
     response = client.post("/api/auth/login", json={"username": "student"})
     assert response.status_code == 422
-    assert response.json() == {"detail": "Dữ liệu gửi lên thiếu hoặc không hợp lệ: password"}
+    assert response.json() == {"detail": "Dữ liệu gửi lên thiếu hoặc không hợp lệ: Mật khẩu"}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { hasRole } from "../AuthContext.jsx";
+import { useEscape } from "../escape.js";
 
 const STAFF = ["lecturer", "admin"];
 
@@ -108,6 +109,8 @@ export default function Guide({ user, onClose }) {
     if (`${location.pathname}${location.search}` === step.path) navigate(startedAt.current, { replace: true });
     onClose();
   }
+
+  useEscape(true, finish); // như nút Bỏ qua
 
   // Ô nhập của trang Hỏi trợ lý nằm ở cuối màn hình, nên ở đó khung hướng dẫn chuyển lên trên
   const place = location.pathname === "/ask" ? "guide-top" : "";

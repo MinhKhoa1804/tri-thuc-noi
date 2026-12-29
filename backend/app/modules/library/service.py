@@ -139,6 +139,16 @@ def list_documents(
     return [_to_out(d, user, d.id in downloadable) for d in documents]
 
 
+def documents_with_file(db: Session, user: User, sha256: str) -> list[Document]:
+    """Tài liệu có một phiên bản trùng từng byte với tệp có mã `sha256`.
+
+    Lọc theo quyền xem ngay trong câu lệnh, nên người hỏi không biết được tệp có nằm trong tài liệu riêng tư
+    của người khác hay không.
+    """
+    same = select(DocumentVersion.document_id).where(DocumentVersion.sha256 == sha256)
+    return list(db.scalars(select(Document).where(Document.id.in_(same), can_view_clause(user)).order_by(Document.id)))
+
+
 def get_visible(db: Session, user: User, document_id: int) -> Document:
     """Lấy tài liệu người dùng được xem.
 

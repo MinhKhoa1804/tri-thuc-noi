@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,6 +27,7 @@ from app.modules.library.schemas import (
     DocumentOut,
     DocumentPatch,
     Kind,
+    SameFile,
     ShortText,
 )
 
@@ -109,6 +110,13 @@ def create_document(
     service.add_version(db, user, document, file.file, file.filename)
     jobs.enqueue(document.current_version_id)
     return service.detail(db, user, document)
+
+
+# Phải đứng trước /documents/{document_id}, nếu không "same-file" bị hiểu là mã tài liệu
+@router.get("/documents/same-file", response_model=list[SameFile], dependencies=staff_only)
+def same_file(db: Db, user: CurrentUser, sha256: Annotated[str, Query(pattern="^[0-9a-f]{64}$")]):
+    """Tài liệu đã chứa đúng tệp này, để cảnh báo trước khi tải lên. Chỉ nêu tài liệu người gọi được xem."""
+    return service.documents_with_file(db, user, sha256)
 
 
 @router.get("/documents/{document_id}", response_model=DocumentDetail)

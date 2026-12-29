@@ -11,6 +11,8 @@ import {
   formatLocalDateTime,
 } from "../components/DocumentMeta.jsx";
 import { canRetry } from "../components/LoadError.jsx";
+import SameFileWarning from "../components/SameFileWarning.jsx";
+import { useEscape } from "../escape.js";
 import { libraryPath, readingPage } from "../progress.js";
 
 export default function LibraryDetailPage() {
@@ -295,6 +297,10 @@ export default function LibraryDetailPage() {
       setUploadingVersion(false);
     }
   }
+
+  useEscape(confirmDeleteOpen, () => {
+    if (!deleting) setConfirmDeleteOpen(false);
+  });
 
   async function handleConfirmDelete() {
     setActionError("");
@@ -724,6 +730,7 @@ export default function LibraryDetailPage() {
                   {uploadingVersion ? "Đang tải lên..." : "Tải phiên bản mới"}
                 </button>
               </div>
+              <SameFileWarning file={newVersionFile} exceptId={doc.id} />
             </div>
           </form>
         )}

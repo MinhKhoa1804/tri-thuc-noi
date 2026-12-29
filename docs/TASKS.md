@@ -9,7 +9,7 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
 | Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07; rà soát toàn bộ và năm việc đầu của đợt cải thiện 2026-12-29 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | G-09: bảy việc cải thiện còn lại; đọc lại mã các mục đã làm và ghi thêm vào cột cuối `docs/AI_USAGE.md` |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng; G-09: bảy việc cải thiện (chờ Khoa xem lại) | Đọc lại mã các mục đã làm và ghi thêm vào cột cuối `docs/AI_USAGE.md` |
 | Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ; G-06: thông báo và giao việc | |
 | Ngô Đức Hải | Chưa có việc nào được ghi nhận | Phần còn lại của G-07 |
 
@@ -183,7 +183,7 @@ Thử trên bản sao dữ liệu: 6.238 yêu cầu sai kiểu cho 4 loại ngư
 
 Việc 2 và 5 lưu trong trình duyệt, riêng từng tài khoản (`src/progress.js`), nên đổi máy thì bắt đầu lại.
 
-### G-09 · Cải thiện sau rà soát, việc 6–12 — `todo` · người làm: Hưng
+### G-09 · Cải thiện sau rà soát, việc 6–12 — `review` · người làm: Hưng
 Chạy `git pull` trước để có việc 1–5, rồi làm trên nhánh `feat/hung-cai-thien`. Có thể tách thành nhiều yêu cầu gộp nhỏ. Việc 11 và 12 liên quan tới bảo mật nên làm trước và cần có kiểm thử.
 
 6. **Thư viện lọc ngay khi gõ**, không cần bấm "Lọc". Trang Quản trị đã làm vậy (`AdminPage.jsx`, chờ 250 ms sau lần gõ cuối). Bộ lọc nằm trên địa chỉ: dùng `changeFilters` trong `LibraryPage.jsx`, đừng tạo `useState` riêng. Gõ tiếng Việt có dấu không được mất chữ.
@@ -193,6 +193,12 @@ Chạy `git pull` trước để có việc 1–5, rồi làm trên nhánh `feat
 10. **Nút hiện mật khẩu ở trang Đổi mật khẩu**, dùng lại cách làm ở trang đăng nhập.
 11. **Giới hạn số lần thử mật khẩu** ở `/auth/password` và `/admin/transfer`, dùng lại `auth/login_guard.py`. Đếm riêng với đăng nhập, để người khác gõ sai ở trang đăng nhập không khoá chức năng này.
 12. **Cách lấy lại mật khẩu cho quản trị viên tối cao.** Hiện quên là không vào được, vì không ai khác đặt lại được. Đề xuất: một tệp lệnh trong `backend/scripts` chạy trên máy chủ, hỏi mật khẩu mới ngay trên cửa sổ lệnh. Không thêm trang web hay API cho việc này, không ghi mật khẩu vào mã hoặc nhật ký. Ghi cách dùng vào `docs/MAY_CHU.md`.
+
+- **Đã làm** (Hưng, 2026-12-29): cả bảy việc, 388 kiểm thử đạt, thử trên bản sao dữ liệu.
+  - Việc 9 cảnh báo cả khi tải phiên bản mới. Cần https hoặc `localhost`, nơi khác thì không cảnh báo nhưng vẫn tải lên được.
+  - Việc 11: `/auth/password` và `/admin/transfer` đếm chung với nhau, tách khỏi đăng nhập.
+  - Việc 12: `backend/scripts/dat_lai_admin.py`, cách dùng ở `docs/MAY_CHU.md`.
+- **Chưa thử:** gõ mật khẩu ở việc 12 trên cửa sổ lệnh thật (mới giả lập phần gõ); giao diện trên điện thoại thật.
 
 **Xong khi:** toàn bộ `pytest` đạt; đã thử trên trình duyệt ở cỡ máy tính và điện thoại; ghi vào `docs/AI_USAGE.md`; API có đổi thì sửa `docs/API_CONTRACT.md`. Thử trên bản sao dữ liệu, không thử trên máy chủ mọi người đang dùng.
 

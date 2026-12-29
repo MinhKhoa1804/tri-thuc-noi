@@ -843,6 +843,17 @@ mark {
   color: var(--success-text);
 }
 
+.alert-warning {
+  background: var(--warn-bg);
+  border: 1px solid currentColor;
+  color: var(--warn-text);
+}
+
+.alert-warning a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .alert-info {
   background: var(--accent-soft);
   border: 1px solid var(--brand-cyan);

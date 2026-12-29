@@ -50,3 +50,4 @@ Tài liệu mới mặc định **riêng tư**: quên cấp quyền thì học v
 5. **Vì sao lưu tệp trên đĩa mà không lưu trong CSDL?** CSDL sẽ phình to và sao lưu chậm. CSDL chỉ giữ đường dẫn và mã băm.
 6. **Xoá tài liệu thì thống kê có sai không?** Nhật ký truy cập được giữ lại, chỉ bỏ liên kết tới tài liệu.
 7. **Hạn chế?** Kiểm tra định dạng không thay được quét virus; lọc theo tên xử lý trong Python, đủ cho vài nghìn tài liệu.
+8. **Cảnh báo tệp trùng thế nào?** Trình duyệt tính mã SHA-256 của tệp vừa chọn rồi hỏi máy chủ mã đó đã có chưa, nên biết trước khi tải lên. Máy chủ chỉ nêu tài liệu người hỏi được xem. Khác một byte là khác mã, nên cùng nội dung mà lưu lại lần nữa thì không nhận ra. Trình duyệt chỉ cho tính mã khi trang mở bằng https hoặc `localhost`.

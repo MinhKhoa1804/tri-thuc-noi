@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
 import { USE_MOCK } from "../api.js";
+import PasswordField from "../components/PasswordField.jsx";
 import { MOCK_USERS } from "../mocks/index.js";
 
 // Đánh dấu trang mở ra ngay sau khi đăng nhập, để ProtectedRoute biết đường đưa về Thư viện nếu tài khoản
@@ -89,29 +90,18 @@ export default function LoginPage() {
 
           <div className="form-group">
             <label htmlFor="password">Mật khẩu</label>
-            <div className="password-field">
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder="Nhập mật khẩu"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={submitting}
-                required
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                disabled={submitting}
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? "Ẩn" : "Hiện"}
-              </button>
-            </div>
+            <PasswordField
+              id="password"
+              name="password"
+              shown={showPassword}
+              onToggle={() => setShowPassword(!showPassword)}
+              autoComplete="current-password"
+              placeholder="Nhập mật khẩu"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={submitting}
+              required
+            />
           </div>
 
           {location.state?.expired && !error && (

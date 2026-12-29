@@ -8,6 +8,7 @@ import { useAsk } from "../AskContext.jsx";
 import ChatTurn from "../components/ChatTurn.jsx";
 import CitationPanel from "../components/CitationPanel.jsx";
 import ConversationList from "../components/ConversationList.jsx";
+import LoadError, { canRetry } from "../components/LoadError.jsx";
 
 const MAX_QUESTION_LEN = 500;
 const NO_SOURCE = { turnKey: null, index: null };
@@ -18,10 +19,11 @@ export default function AskPage() {
 
   const {
     turns, conversationId, shownId, loading, asking, input, setInput, courseId, setCourseId,
-    error, setError, history, historyError, reloadHistory, showConversation, submit, removeConversation,
+    error, openError, history, historyError, reloadHistory, showConversation, submit, removeConversation,
   } = useAsk(); // prettier-ignore
 
   const [courses, setCourses] = useState([]);
+  const [coursesError, setCoursesError] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const [source, setSource] = useState(NO_SOURCE);
 
@@ -30,10 +32,18 @@ export default function AskPage() {
   const inputRef = useRef(null);
   const panelRef = useRef(null);
 
+  const [attempt, setAttempt] = useState(0); // tăng lên là tải lại lịch sử, học phần và gợi ý
+
   useEffect(() => {
     reloadHistory();
-    api.listCourses().then(setCourses, (err) => setError(err.message));
-  }, [reloadHistory, setError]);
+    api.listCourses().then(
+      (list) => {
+        setCourses(list);
+        setCoursesError("");
+      },
+      (err) => setCoursesError(err.message)
+    );
+  }, [reloadHistory, attempt]);
 
   useEffect(() => {
     let active = true;
@@ -45,7 +55,7 @@ export default function AskPage() {
     return () => {
       active = false;
     };
-  }, [courseId]);
+  }, [courseId, attempt]);
 
   // Giữ địa chỉ và cuộc trò chuyện đang mở khớp nhau
   useEffect(() => {
@@ -81,6 +91,11 @@ export default function AskPage() {
     box.style.height = "auto";
     box.style.height = `${box.scrollHeight}px`;
   }, [input]);
+
+  function reload() {
+    setAttempt((count) => count + 1);
+    if (openError) showConversation(shownId.current);
+  }
 
   function startNew() {
     showConversation(null);
@@ -123,6 +138,7 @@ export default function AskPage() {
         <ConversationList
           items={history}
           error={historyError}
+          onRetry={reload}
           activeId={openId}
           onNew={startNew}
           onOpen={(id) => setSearchParams({ c: String(id) })}
@@ -132,7 +148,7 @@ export default function AskPage() {
         <section className="card ask-chat-card" aria-label="Hội thoại hỏi đáp">
           <div className="ask-thread" ref={threadRef}>
             {loading && <p className="muted">Đang mở cuộc trò chuyện...</p>}
-            {!loading && turns.length === 0 && (
+            {!loading && !openError && turns.length === 0 && (
               <div className="ask-empty">
                 <img src="/logo.webp" alt="" className="ask-empty-logo" />
                 <h2>Bạn muốn hỏi gì về học liệu?</h2>
@@ -161,6 +177,14 @@ export default function AskPage() {
             ))}
           </div>
 
+          {(openError || coursesError) && (
+            <div className="ask-error">
+              <LoadError
+                message={openError?.message || coursesError}
+                onRetry={!openError || canRetry(openError) ? reload : undefined}
+              />
+            </div>
+          )}
           {error && (
             <div className="alert alert-error ask-error" role="alert">
               {error}

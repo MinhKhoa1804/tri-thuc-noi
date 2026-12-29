@@ -8,8 +8,8 @@ Ghi theo lịch sử commit, các lần gộp nhánh và `docs/AI_USAGE.md`. Kho
 
 | Người làm | Đã làm | Còn phải làm |
 |---|---|---|
-| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1 |
-| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | Đọc lại mã các mục đã làm và ghi thêm vào cột cuối `docs/AI_USAGE.md` |
+| Nguyễn Lê Minh Khoa (nhóm trưởng) | M-01 đến M-15; W-01 đến W-06; AG-01 đến AG-07 (điều phối Antigravity); thử và sửa lỗi G-05, G-07; rà soát toàn bộ và năm việc đầu của đợt cải thiện 2026-12-29 | Đọc lại mã các mục còn `review`; điền trang bìa, slide 1 |
+| Trần Vũ Hưng | G-05 phần đầu: trả lời hiện dần, lịch sử trò chuyện, gợi ý theo học phần, làm lại phần nhìn; G-07: menu tài khoản, sáng/tối, hồ sơ; G-02: bốn vai trò; G-08: hướng dẫn sử dụng, nút hiện mật khẩu, báo khi tạo xong bộ ôn tập; G-01: mở máy chủ qua Internet, cài như ứng dụng | G-09: bảy việc cải thiện còn lại; đọc lại mã các mục đã làm và ghi thêm vào cột cuối `docs/AI_USAGE.md` |
 | Nguyễn Đức Anh | G-05 phần sau: giữ cuộc trò chuyện khi sang trang khác, mỗi người một câu đang chờ; G-06: thông báo và giao việc | |
 | Ngô Đức Hải | Chưa có việc nào được ghi nhận | Phần còn lại của G-07 |
 
@@ -172,6 +172,29 @@ Thử trên bản sao dữ liệu: 6.238 yêu cầu sai kiểu cho 4 loại ngư
 **Đã sửa ở giao diện:** bấm nhanh "Trang sau" chỉ sang một trang; xoá người dùng, lớp, học phần đang mở form thì form còn lại; mất mạng khi đang tải tệp hiện lỗi tiếng Anh; "Tải lên thành công" hiện lại khi tải lại trang; hộp tải lên có thể xoá phần đã nhập; điện thoại tự viết hoa tên đăng nhập; thanh đầu trang xuống dòng ở màn hình hẹp 320px.
 
 **Logo Học viện:** vẽ lại bằng nét vector, đặt ở thanh đầu trang và trang đăng nhập (`docs/brand/README.md`).
+
+## Cải thiện sau rà soát, việc 1–5 — `review` · Khoa + Claude Code
+Đã thử trên trình duyệt với bản sao dữ liệu (học viên, giảng viên, quản trị viên; màn hình máy tính và cỡ điện thoại). Vuốt trang mới thử bằng thao tác giả lập, chưa thử trên điện thoại thật.
+1. **Giữ bộ lọc Thư viện:** bộ lọc nằm trên địa chỉ trang (`/?course_id=2&q=...`), nên mở tài liệu rồi quay lại, tải lại trang hay gửi đường dẫn đều giữ nguyên. Bấm "Thư viện" trên thanh đầu trang thì về danh sách đầy đủ.
+2. **Đọc tiếp:** Thư viện và trang chi tiết có nút "Đọc tiếp trang N". Lật trang bằng phím ← → hoặc vuốt ngang. Chỉ nhớ khi người đọc đã lật trang; đọc tới trang cuối hoặc tài liệu có phiên bản mới thì thôi nhớ.
+3. **Nút "Thử lại"** ở mọi trang tải dữ liệu, dùng chung `components/LoadError.jsx`. Mục không tồn tại hoặc không được xem thì không có nút, vì thử lại cũng vậy.
+4. **Hết phiên:** trang đăng nhập báo "Phiên đăng nhập đã hết hạn", đăng nhập lại thì về đúng trang đang mở. Tự đăng xuất thì không hiện.
+5. **Tiến độ ôn tập:** nhớ thẻ đã thuộc và các câu trắc nghiệm đã trả lời; bộ thẻ thay đổi thì bắt đầu lại.
+
+Việc 2 và 5 lưu trong trình duyệt, riêng từng tài khoản (`src/progress.js`), nên đổi máy thì bắt đầu lại.
+
+### G-09 · Cải thiện sau rà soát, việc 6–12 — `todo` · người làm: Hưng
+Chạy `git pull` trước để có việc 1–5, rồi làm trên nhánh `feat/hung-cai-thien`. Có thể tách thành nhiều yêu cầu gộp nhỏ. Việc 11 và 12 liên quan tới bảo mật nên làm trước và cần có kiểm thử.
+
+6. **Thư viện lọc ngay khi gõ**, không cần bấm "Lọc". Trang Quản trị đã làm vậy (`AdminPage.jsx`, chờ 250 ms sau lần gõ cuối). Bộ lọc nằm trên địa chỉ: dùng `changeFilters` trong `LibraryPage.jsx`, đừng tạo `useState` riêng. Gõ tiếng Việt có dấu không được mất chữ.
+7. **Báo lỗi nhập liệu bằng tên ô tiếng Việt** thay cho tên trong mã như `license_note`. Sửa ở `backend/app/core/errors.py`, một bảng tên dùng chung.
+8. **Đóng hộp thoại bằng phím Esc:** hộp tải lên (`LibraryUploadModal.jsx`), hộp xác nhận xoá (`LibraryDetailPage.jsx`), khung hướng dẫn (`Guide.jsx`). Đang gửi hoặc đã nhập dở trong hộp tải lên thì không đóng làm mất phần đã nhập.
+9. **Cảnh báo khi tải lên tệp đã có trong thư viện.** Mã nhận dạng tệp đã lưu sẵn ở cột `sha256` của `document_versions`. Chỉ cảnh báo, người dùng vẫn được tải lên. Chỉ nêu tên tài liệu mà người đó có quyền xem, để không lộ tài liệu riêng tư của người khác.
+10. **Nút hiện mật khẩu ở trang Đổi mật khẩu**, dùng lại cách làm ở trang đăng nhập.
+11. **Giới hạn số lần thử mật khẩu** ở `/auth/password` và `/admin/transfer`, dùng lại `auth/login_guard.py`. Đếm riêng với đăng nhập, để người khác gõ sai ở trang đăng nhập không khoá chức năng này.
+12. **Cách lấy lại mật khẩu cho quản trị viên tối cao.** Hiện quên là không vào được, vì không ai khác đặt lại được. Đề xuất: một tệp lệnh trong `backend/scripts` chạy trên máy chủ, hỏi mật khẩu mới ngay trên cửa sổ lệnh. Không thêm trang web hay API cho việc này, không ghi mật khẩu vào mã hoặc nhật ký. Ghi cách dùng vào `docs/MAY_CHU.md`.
+
+**Xong khi:** toàn bộ `pytest` đạt; đã thử trên trình duyệt ở cỡ máy tính và điện thoại; ghi vào `docs/AI_USAGE.md`; API có đổi thì sửa `docs/API_CONTRACT.md`. Thử trên bản sao dữ liệu, không thử trên máy chủ mọi người đang dùng.
 
 ---
 

@@ -114,6 +114,12 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {location.state?.expired && !error && (
+            <div className="alert alert-info" role="status">
+              Phiên đăng nhập đã hết hạn. Đăng nhập lại để về đúng trang đang mở.
+            </div>
+          )}
+
           {error && (
             <div className="alert alert-error" role="alert">
               {error}

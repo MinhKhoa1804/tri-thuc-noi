@@ -16,7 +16,8 @@ export function AskProvider({ children }) {
   const [asking, setAsking] = useState(false); // mỗi người chỉ có một câu đang chờ, ở bất kỳ cuộc trò chuyện nào
   const [input, setInput] = useState("");
   const [courseId, setCourseId] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); // gửi câu hỏi không được
+  const [openError, setOpenError] = useState(null); // mở cuộc trò chuyện cũ không được
   const [history, setHistory] = useState(null);
   const [historyError, setHistoryError] = useState("");
 
@@ -53,13 +54,14 @@ export function AskProvider({ children }) {
       setShown(id);
       setTurns([]);
       setError("");
+      setOpenError(null);
       setLoading(id !== null);
       if (id === null) return;
       try {
         const detail = await api.getConversation(id);
         if (mine === view.current) setTurns(detail.turns.map(toTurn));
       } catch (err) {
-        if (mine === view.current) setError(err.message);
+        if (mine === view.current) setOpenError(err);
       } finally {
         if (mine === view.current) setLoading(false);
       }
@@ -83,6 +85,7 @@ export function AskProvider({ children }) {
 
     setAsking(true);
     setError("");
+    setOpenError(null);
     setInput("");
     setTurns((prev) => [
       ...prev,
@@ -129,7 +132,7 @@ export function AskProvider({ children }) {
 
   const value = {
     turns, conversationId, shownId, loading, asking, input, setInput, courseId, setCourseId,
-    error, setError, history, historyError, reloadHistory, showConversation, submit, removeConversation,
+    error, openError, history, historyError, reloadHistory, showConversation, submit, removeConversation,
   }; // prettier-ignore
   return <AskContext.Provider value={value}>{children}</AskContext.Provider>;
 }

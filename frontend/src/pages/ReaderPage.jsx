@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import * as api from "../api.js";
+import { useAuth } from "../AuthContext.jsx";
+import { libraryPath, saveProgress } from "../progress.js";
 
 // Ảnh của một trang. Tải sẵn trang sau để bấm "Trang sau" là thấy ngay.
 function usePageImage(versionId, pageNo, totalPages, enabled) {
@@ -58,9 +60,34 @@ function usePageImage(versionId, pageNo, totalPages, enabled) {
   return { url: image.url, failed: image.failed && image.key === key, current: image.key === key };
 }
 
+const SWIPE_MIN = 60; // điểm ảnh; ngắn hơn thì coi là chạm nhầm
+
+/** Vuốt ngang trên màn hình cảm ứng: gọi onSwipe(1) khi vuốt sang trái (trang sau), onSwipe(-1) khi vuốt sang phải. */
+function useSwipe(onSwipe) {
+  const start = useRef(null);
+  return {
+    onTouchStart(event) {
+      const touch = event.touches[0];
+      // Hai ngón hoặc đang phóng to là xem kỹ trang; sát mép màn hình là cử chỉ Lùi của điện thoại
+      const zoomed = window.visualViewport?.scale > 1.05;
+      const atEdge = touch.clientX < 24 || touch.clientX > window.innerWidth - 24;
+      start.current = event.touches.length > 1 || zoomed || atEdge ? null : { x: touch.clientX, y: touch.clientY };
+    },
+    onTouchEnd(event) {
+      const from = start.current;
+      start.current = null;
+      if (!from || window.getSelection()?.toString()) return; // đang bôi chọn chữ thì không lật
+      const dx = event.changedTouches[0].clientX - from.x;
+      const dy = event.changedTouches[0].clientY - from.y;
+      if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > 2 * Math.abs(dy)) onSwipe(dx < 0 ? 1 : -1);
+    },
+  };
+}
+
 export default function ReaderPage() {
   const { versionId, pageNo } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [page, setPage] = useState(null);
   const [docTitle, setDocTitle] = useState("");
@@ -74,6 +101,7 @@ export default function ReaderPage() {
   const latestFetch = useRef(0);
   const lastVersionRef = useRef(null);
   const knownDocIdRef = useRef(null);
+  const turnedRef = useRef(false); // đã tự lật trang; mở một trang từ Tìm kiếm rồi đóng thì không tính là đọc dở
 
   const loadPage = useCallback(async (verId, targetPageNo) => {
     const turn = ++latestFetch.current;
@@ -142,6 +170,7 @@ export default function ReaderPage() {
     if (!Number.isInteger(nextPage) || nextPage < 1) return;
     if (total && nextPage > total) return;
     if (String(nextPage) === String(pageNo)) return;
+    turnedRef.current = true;
     navigate(`/read/${versionId}/${nextPage}`);
   }
 
@@ -162,13 +191,35 @@ export default function ReaderPage() {
   }
 
   const backToDocId = page?.document_id || knownDocIdRef.current;
-  const backUrl = backToDocId ? `/documents/${backToDocId}` : "/";
+  const backUrl = backToDocId ? `/documents/${backToDocId}` : libraryPath();
   const backLabel = backToDocId ? "← Quay lại tài liệu" : "← Quay lại Thư viện";
 
   const currentPageNo = page?.page_no ?? Number(pageNo);
   const totalPages = page?.total_pages ?? 0;
   // Trang đang mở theo địa chỉ, có thể chưa tải xong: bấm "Trang sau" hai lần liền thì sang đúng hai trang
   const openPageNo = Number(pageNo);
+
+  // Nhớ trang đang đọc để lần sau đọc tiếp. Về trang đầu hoặc tới trang cuối thì không còn gì dở dang
+  useEffect(() => {
+    if (!page || !turnedRef.current) return;
+    const unfinished = page.page_no > 1 && page.page_no < page.total_pages;
+    saveProgress("reading", user.id, page.document_id, unfinished ? { version_id: page.version_id, page: page.page_no } : null);
+  }, [page, user.id]);
+
+  const swipe = useSwipe((step) => goToPage(openPageNo + step));
+
+  useEffect(() => {
+    function handleKey(event) {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      // Alt + mũi tên là Lùi/Tới của trình duyệt; trong ô nhập thì mũi tên dùng để di chuyển con trỏ
+      if (!step || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target.closest?.("input, textarea, select, [role=dialog]")) return;
+      event.preventDefault();
+      goToPage(openPageNo + step);
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  });
 
   // Ảnh lỗi thì tự chuyển sang văn bản, người đọc không bị kẹt
   const image = usePageImage(
@@ -301,8 +352,11 @@ export default function ReaderPage() {
             </p>
           )}
 
+          <p className="muted reader-hint">Lật trang bằng phím ← → hoặc vuốt ngang.</p>
+
           {imageMode ? (
             <article
+              {...swipe}
               className={`reader-sheet ${loading || !image.current ? "reader-loading" : ""}`}
               aria-busy={loading || !image.current}
             >
@@ -317,6 +371,7 @@ export default function ReaderPage() {
             </article>
           ) : (
             <article
+              {...swipe}
               className={`card reader-content-card ${loading ? "reader-loading" : ""}`}
               aria-busy={loading}
             >

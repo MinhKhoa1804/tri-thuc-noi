@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import * as api from "../api.js";
+import { useAuth } from "../AuthContext.jsx";
 import AccessEditor from "../components/AccessEditor.jsx";
 import {
   DOCUMENT_KIND_OPTIONS,
@@ -9,17 +10,21 @@ import {
   DocumentStatusBadge,
   formatLocalDateTime,
 } from "../components/DocumentMeta.jsx";
+import { canRetry } from "../components/LoadError.jsx";
+import { libraryPath, readingPage } from "../progress.js";
 
 export default function LibraryDetailPage() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [doc, setDoc] = useState(null);
   const [courses, setCourses] = useState([]);
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [retryable, setRetryable] = useState(false);
 
   const [actionError, setActionError] = useState("");
   const [actionNotice, setActionNotice] = useState("");
@@ -84,6 +89,7 @@ export default function LibraryDetailPage() {
       }
     } catch (err) {
       setLoadError(err.message || "Không thể tải thông tin tài liệu.");
+      setRetryable(canRetry(err));
     } finally {
       setLoading(false);
     }
@@ -295,7 +301,7 @@ export default function LibraryDetailPage() {
     setDeleting(true);
     try {
       await api.deleteDocument(doc.id);
-      navigate("/", { replace: true });
+      navigate(libraryPath(), { replace: true });
     } catch (err) {
       setActionError(err.message || "Không thể xoá tài liệu.");
       setConfirmDeleteOpen(false);
@@ -325,9 +331,16 @@ export default function LibraryDetailPage() {
       <div className="card state-card" role="alert">
         <h2>Không thể mở tài liệu</h2>
         <p className="muted">{loadError || "Tài liệu không tồn tại."}</p>
-        <Link to="/" className="btn btn-primary">
-          Quay lại Thư viện
-        </Link>
+        <div className="reader-error-actions">
+          {retryable && (
+            <button type="button" className="btn btn-primary" onClick={loadDetail}>
+              Thử lại
+            </button>
+          )}
+          <Link to={libraryPath()} className="btn btn-secondary">
+            Quay lại Thư viện
+          </Link>
+        </div>
       </div>
     );
   }
@@ -336,12 +349,13 @@ export default function LibraryDetailPage() {
   const chapter = course?.chapters?.find((ch) => ch.id === doc.chapter_id);
   const editCourse = courses.find((c) => String(c.id) === String(editCourseId));
   const editChapters = editCourse?.chapters || [];
+  const resumeAt = readingPage(user.id, doc.id, doc.current_version?.id);
   const isPrivate = doc.can_manage && (!doc.access || doc.access.length === 0);
 
   return (
     <div className="detail-page">
       <div className="breadcrumb">
-        <Link to="/" className="breadcrumb-link">
+        <Link to={libraryPath()} className="breadcrumb-link">
           ← Quay lại Thư viện
         </Link>
       </div>
@@ -392,12 +406,19 @@ export default function LibraryDetailPage() {
 
           <div className="detail-actions">
             {doc.current_version?.status === "ready" && (
-              <Link
-                to={`/read/${doc.current_version.id}/1`}
-                className="btn btn-primary btn-sm"
-              >
-                Đọc tài liệu
-              </Link>
+              <>
+                {resumeAt && (
+                  <Link to={`/read/${doc.current_version.id}/${resumeAt}`} className="btn btn-primary btn-sm">
+                    Đọc tiếp trang {resumeAt}
+                  </Link>
+                )}
+                <Link
+                  to={`/read/${doc.current_version.id}/1`}
+                  className={`btn btn-sm ${resumeAt ? "btn-secondary" : "btn-primary"}`}
+                >
+                  {resumeAt ? "Đọc từ đầu" : "Đọc tài liệu"}
+                </Link>
+              </>
             )}
             {doc.can_download && (
               <button

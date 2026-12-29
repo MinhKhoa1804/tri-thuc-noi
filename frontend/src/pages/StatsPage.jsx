@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import * as api from "../api.js";
+import LoadError from "../components/LoadError.jsx";
 
 const DAY_OPTIONS = [7, 14, 30, 90];
 
@@ -52,21 +53,17 @@ export default function StatsPage() {
 
   const latestFetch = useRef(0);
 
-  useEffect(() => {
-    let active = true;
-    async function loadCourses() {
-      try {
-        const list = await api.listCourses();
-        if (active) setCourses(list);
-      } catch {
-        // Bỏ qua lỗi danh sách học phần phụ trợ để không chặn phần thống kê chính.
-      }
+  const loadCourses = useCallback(async () => {
+    try {
+      setCourses(await api.listCourses());
+    } catch {
+      // Bỏ qua lỗi danh sách học phần phụ trợ để không chặn phần thống kê chính.
     }
-    loadCourses();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
 
   const loadStats = useCallback(async () => {
     const turn = ++latestFetch.current;
@@ -158,9 +155,13 @@ export default function StatsPage() {
       </div>
 
       {error && (
-        <div className="alert alert-error" role="alert">
-          {error}
-        </div>
+        <LoadError
+          message={error}
+          onRetry={() => {
+            loadStats();
+            if (courses.length === 0) loadCourses();
+          }}
+        />
       )}
 
       {loading && !overview ? (

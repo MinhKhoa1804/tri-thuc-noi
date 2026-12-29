@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { hasRole, useAuth } from "../AuthContext.jsx";
 import * as api from "../api.js";
+import LoadError from "../components/LoadError.jsx";
 import { watchStudySet } from "../components/StudyNotifier.jsx";
 
 const POLL_MS = 4000;
@@ -261,12 +262,7 @@ export default function StudyPage() {
       )}
 
       {error && (
-        <div className="alert alert-error" role="alert">
-          {error}{" "}
-          <button type="button" className="btn btn-secondary btn-sm" onClick={load}>
-            Thử lại
-          </button>
-        </div>
+        <LoadError message={error} onRetry={load} />
       )}
       {!sets && !error && <p className="muted">Đang tải...</p>}
 

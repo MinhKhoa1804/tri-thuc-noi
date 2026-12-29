@@ -707,6 +707,14 @@ mark {
   font-size: 0.9rem;
 }
 
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
 /* Luôn nhìn thấy kết quả thao tác, kể cả khi nút bấm nằm cuối trang */
 .alert-sticky {
   position: sticky;
@@ -2297,6 +2305,16 @@ mark {
 .reader-mode button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
+}
+
+.reader-hint {
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Vuốt ngang ở trang đọc là lật trang, không phải lệnh Lùi của trình duyệt */
+html:has(.reader-page) {
+  overscroll-behavior-x: none;
 }
 
 /* Trang giấy: luôn nền trắng vì ảnh trang là nền trắng */

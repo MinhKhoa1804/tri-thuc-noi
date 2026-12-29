@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { hasRole, useAuth } from "../AuthContext.jsx";
 import * as api from "../api.js";
 import { NOTICE_POLL_MS, refreshBell } from "../components/NoticeBell.jsx";
+import LoadError from "../components/LoadError.jsx";
 import NoticeForm from "../components/NoticeForm.jsx";
 import NoticeMeta, { UrgentBadge, formatTime } from "../components/NoticeMeta.jsx";
 
@@ -44,12 +45,7 @@ function ListState({ list, empty }) {
   return (
     <>
       {list.error && (
-        <div className="alert alert-error" role="alert">
-          {list.error}{" "}
-          <button type="button" className="btn btn-secondary btn-sm" onClick={list.load}>
-            Thử lại
-          </button>
-        </div>
+        <LoadError message={list.error} onRetry={list.load} />
       )}
       {!list.data && !list.error && <p className="muted">Đang tải...</p>}
       {list.data?.total === 0 && empty}
@@ -181,19 +177,26 @@ function Recipients({ notice }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
 
+  const latest = useRef(0);
+
+  const load = useCallback(async () => {
+    const call = ++latest.current;
+    try {
+      const data = await api.listNoticeRecipients(notice.id);
+      if (call !== latest.current) return;
+      setRows(data);
+      setError("");
+    } catch (err) {
+      if (call === latest.current) setError(err.message);
+    }
+  }, [notice.id]);
+
   // Số liệu đổi (người nhận vừa bấm) thì tải lại bảng cho khớp
   useEffect(() => {
-    let active = true;
-    api
-      .listNoticeRecipients(notice.id)
-      .then((data) => active && setRows(data))
-      .catch((err) => active && setError(err.message));
-    return () => {
-      active = false;
-    };
-  }, [notice.id, notice.read, notice.received, notice.done]);
+    load();
+  }, [load, notice.read, notice.received, notice.done]);
 
-  if (error) return <p className="alert alert-error">{error}</p>;
+  if (error) return <LoadError message={error} onRetry={load} />;
   if (!rows) return <p className="muted">Đang tải...</p>;
   return (
     <div className="table-wrap">

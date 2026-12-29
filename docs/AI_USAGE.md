@@ -48,3 +48,4 @@
 | 2026-12-27 | Claude Code | Hưng | Đưa bản mới vào máy chủ đang chạy, kiểm tra qua Internet, giả lập 24 người dùng cùng lúc trên bản sao dữ liệu | Hưng tự sao lưu dữ liệu và cập nhật máy chủ lên bản có phần thông báo. |
 | 2026-12-27 | Claude Code | Khoa | Xem lại bản sửa khung hướng dẫn của Hưng (G-08): chạy kiểm thử, thử trên trình duyệt; gộp vào `main` | (Khoa điền sau khi đọc lại) |
 | 2026-12-29 | Claude Code | Khoa | Rà soát toàn bộ ứng dụng, sửa lỗi và viết thêm 25 kiểm thử; vẽ lại logo Học viện bằng nét vector theo ảnh gốc, đưa vào giao diện | Khoa đưa logo và yêu cầu rà soát. (Khoa ghi thêm sau khi đọc lại) |
+| 2026-12-29 | Claude Code | Khoa | Năm cải thiện giao diện: giữ bộ lọc Thư viện, đọc tiếp và lật trang bằng phím hoặc vuốt, nút Thử lại, báo hết phiên, lưu tiến độ ôn tập; thử trên trình duyệt với bản sao dữ liệu; soạn mục G-09 | Khoa chọn việc nào làm trước, việc nào giao Hưng. (Khoa ghi thêm sau khi đọc lại) |

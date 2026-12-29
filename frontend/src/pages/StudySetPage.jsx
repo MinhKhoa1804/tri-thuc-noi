@@ -2,7 +2,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import * as api from "../api.js";
+import { useAuth } from "../AuthContext.jsx";
 import DeleteButton from "../components/DeleteButton.jsx";
+import LoadError, { canRetry } from "../components/LoadError.jsx";
+import { loadProgress, saveProgress } from "../progress.js";
 import { StudyStatus } from "./StudyPage.jsx";
 
 const POLL_MS = 4000;
@@ -55,16 +58,44 @@ function Summary({ set }) {
   );
 }
 
-function Flashcards({ set }) {
+// Kèm lúc tạo vì CSDL dùng lại số thứ tự của bộ đã xoá cho bộ tạo sau
+const cardsKeyOf = (set) => [set.created_at, ...set.cards.map((card) => card.id)].join("|");
+
+/** Lượt ôn đang dở của người này: { cards, queue, answers }. Thẻ đã đổi (xoá bớt, sinh thêm) thì bỏ, bắt đầu lại. */
+function savedRun(userId, set) {
+  const saved = loadProgress("study", userId, set.id);
+  return saved?.cards === cardsKeyOf(set) ? saved : { cards: cardsKeyOf(set) };
+}
+
+function saveRun(userId, set, changes) {
+  saveProgress("study", userId, set.id, { ...savedRun(userId, set), ...changes });
+}
+
+const isIndexList = (list, size) => Array.isArray(list) && list.every((i) => Number.isInteger(i) && i >= 0 && i < size);
+
+function Flashcards({ set, userId }) {
   // Hàng đợi vị trí thẻ: "Chưa thuộc" thì đưa xuống cuối, "Đã thuộc" thì bỏ ra
-  const [queue, setQueue] = useState(() => set.cards.map((_, index) => index));
+  const [queue, setQueue] = useState(() => {
+    const saved = savedRun(userId, set).queue;
+    return isIndexList(saved, set.cards.length) ? saved : set.cards.map((_, index) => index);
+  });
   const [flipped, setFlipped] = useState(false);
+
+  function changeQueue(next) {
+    setQueue(next);
+    saveRun(userId, set, { queue: next });
+  }
+
+  function restart() {
+    setFlipped(false);
+    changeQueue(set.cards.map((_, index) => index));
+  }
 
   if (queue.length === 0) {
     return (
       <section className="card state-card">
         <h2>Bạn đã thuộc cả {set.cards.length} thẻ</h2>
-        <button type="button" className="btn btn-primary" onClick={() => setQueue(set.cards.map((_, i) => i))}>
+        <button type="button" className="btn btn-primary" onClick={restart}>
           Ôn lại từ đầu
         </button>
       </section>
@@ -74,7 +105,8 @@ function Flashcards({ set }) {
   const card = set.cards[queue[0]];
   function answer(known) {
     setFlipped(false);
-    setQueue(([first, ...rest]) => (known ? rest : [...rest, first]));
+    const [first, ...rest] = queue;
+    changeQueue(known ? rest : [...rest, first]);
   }
 
   return (
@@ -100,14 +132,34 @@ function Flashcards({ set }) {
           <SourceLink set={set} pageNo={card.page_no} />
         </div>
       )}
+      {queue.length < set.cards.length && (
+        <button type="button" className="btn btn-secondary btn-sm" onClick={restart}>
+          Ôn lại từ đầu
+        </button>
+      )}
     </section>
   );
 }
 
-function Quiz({ set }) {
-  const [answers, setAnswers] = useState([]); // lựa chọn của từng câu đã làm
-  const [chosen, setChosen] = useState(null);
+function Quiz({ set, userId }) {
   const total = set.quiz.length;
+  // Lựa chọn của từng câu đã trả lời, lưu ngay khi chọn: tải lại trang không được chọn lại câu đã thấy đáp án
+  const [answers, setAnswers] = useState(() => {
+    const saved = savedRun(userId, set).answers;
+    const fits = Array.isArray(saved) && saved.length <= total;
+    return fits && saved.every((pick, i) => isIndexList([pick], set.quiz[i].options.length)) ? saved : [];
+  });
+  const [reviewing, setReviewing] = useState(false); // đang xem đáp án của câu vừa trả lời
+
+  function changeAnswers(next) {
+    setAnswers(next);
+    saveRun(userId, set, { answers: next });
+  }
+
+  function restart() {
+    setReviewing(false);
+    changeAnswers([]);
+  }
 
   if (total === 0) {
     return (
@@ -117,7 +169,7 @@ function Quiz({ set }) {
     );
   }
 
-  if (answers.length === total) {
+  if (answers.length === total && !reviewing) {
     const wrong = set.quiz.filter((question, i) => answers[i] !== question.correct);
     return (
       <section className="card study-result">
@@ -137,19 +189,21 @@ function Quiz({ set }) {
             </ul>
           </>
         )}
-        <button type="button" className="btn btn-primary" onClick={() => setAnswers([])}>
+        <button type="button" className="btn btn-primary" onClick={restart}>
           Làm lại
         </button>
       </section>
     );
   }
 
-  const question = set.quiz[answers.length];
-  const done = chosen !== null;
+  const position = reviewing ? answers.length - 1 : answers.length;
+  const question = set.quiz[position];
+  const done = reviewing;
+  const chosen = done ? answers[position] : null;
   return (
     <section className="card study-question" aria-label="Câu trắc nghiệm">
       <p className="muted">
-        Câu {answers.length + 1}/{total}
+        Câu {position + 1}/{total}
       </p>
       <h2>{question.text}</h2>
       <div className="study-options">
@@ -163,7 +217,10 @@ function Quiz({ set }) {
               type="button"
               className={`study-option ${state}`}
               disabled={done}
-              onClick={() => setChosen(index)}
+              onClick={() => {
+                setReviewing(true);
+                changeAnswers([...answers, index]);
+              }}
             >
               <span>{String.fromCharCode(65 + index)}.</span> {option}
               {state === "right" && <strong> ✓ Đáp án đúng</strong>}
@@ -179,12 +236,16 @@ function Quiz({ set }) {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => {
-              setAnswers((list) => [...list, chosen]);
-              setChosen(null);
-            }}
+            onClick={() => setReviewing(false)}
           >
-            {answers.length + 1 === total ? "Xem kết quả" : "Câu tiếp theo"}
+            {answers.length === total ? "Xem kết quả" : "Câu tiếp theo"}
+          </button>
+        </div>
+      )}
+      {answers.length > 0 && (
+        <div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={restart}>
+            Làm lại từ đầu
           </button>
         </div>
       )}
@@ -247,17 +308,19 @@ function tabsOf(set) {
 export default function StudySetPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [set, setSet] = useState(null);
   const [picked, setPicked] = useState("");
+  const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
       setSet(await api.getStudySet(id));
-      setError("");
+      setLoadError(null);
     } catch (err) {
-      setError(err.message || "Không tải được bộ ôn tập.");
+      setLoadError(err);
     }
   }, [id]);
 
@@ -287,7 +350,7 @@ export default function StudySetPage() {
   }
 
   // Thẻ đổi (xoá bớt, sinh thêm) thì lượt ôn đang dở không còn đúng, nên bắt đầu lại
-  const cardsKey = set?.cards.map((card) => card.id).join("-");
+  const cardsKey = set ? cardsKeyOf(set) : "";
   const tabs = set ? tabsOf(set) : [];
   const tab = tabs.some((item) => item.id === picked) ? picked : tabs[0]?.id;
 
@@ -299,12 +362,18 @@ export default function StudySetPage() {
         </Link>
       </div>
 
+      {loadError && (
+        <LoadError
+          message={loadError.message || "Không tải được bộ ôn tập."}
+          onRetry={canRetry(loadError) ? load : undefined}
+        />
+      )}
       {error && (
         <div className="alert alert-error" role="alert">
           {error}
         </div>
       )}
-      {!set && !error && <p className="muted">Đang tải...</p>}
+      {!set && !loadError && <p className="muted">Đang tải...</p>}
 
       {set && (
         <>
@@ -361,8 +430,8 @@ export default function StudySetPage() {
             </section>
           )}
           {!pending && tab === "summary" && <Summary set={set} />}
-          {!pending && tab === "cards" && <Flashcards key={cardsKey} set={set} />}
-          {!pending && tab === "quiz" && <Quiz key={cardsKey} set={set} />}
+          {!pending && tab === "cards" && <Flashcards key={cardsKey} set={set} userId={user.id} />}
+          {!pending && tab === "quiz" && <Quiz key={cardsKey} set={set} userId={user.id} />}
           {((!pending && tab === "manage") || (pending && set.can_manage)) && (
             <Manage
               set={set}
@@ -382,6 +451,7 @@ export default function StudySetPage() {
               onDeleteSet={() =>
                 act(async () => {
                   await api.deleteStudySet(set.id);
+                  saveProgress("study", user.id, set.id, null);
                   navigate("/study", { replace: true });
                 })
               }

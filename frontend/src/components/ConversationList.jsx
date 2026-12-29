@@ -1,5 +1,6 @@
 // Lịch sử trò chuyện của chính người dùng; trên điện thoại thu gọn thành một nút.
 import { useState } from "react";
+import LoadError from "./LoadError.jsx";
 
 function timeLabel(iso) {
   const date = new Date(iso);
@@ -9,7 +10,7 @@ function timeLabel(iso) {
     : date.toLocaleDateString("vi-VN");
 }
 
-export default function ConversationList({ items, error, activeId, onNew, onOpen, onDelete }) {
+export default function ConversationList({ items, error, onRetry, activeId, onNew, onOpen, onDelete }) {
   const [expanded, setExpanded] = useState(false);
   const [confirmingId, setConfirmingId] = useState(null);
 
@@ -36,7 +37,7 @@ export default function ConversationList({ items, error, activeId, onNew, onOpen
 
       <div className={`ask-history-body ${expanded ? "open" : ""}`}>
         <h2>Gần đây</h2>
-        {error && <p className="alert alert-error" role="alert">{error}</p>}
+        {error && <LoadError message={error} onRetry={onRetry} />}
         {!error && items?.length === 0 && (
           <p className="muted field-hint">Chưa có cuộc trò chuyện nào.</p>
         )}

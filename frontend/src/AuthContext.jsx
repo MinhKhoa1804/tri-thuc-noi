@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import * as api from "./api.js";
+import { rememberLibrary } from "./progress.js";
 
 const AuthContext = createContext(null);
 
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sessionError, setSessionError] = useState("");
+  const [expired, setExpired] = useState(false); // bị đưa về trang đăng nhập vì hết phiên, không phải tự đăng xuất
   const [returnTo, setReturnTo] = useState(null); // trang mở sau lần đăng nhập tới; null là trang đang đứng
 
   const hydrateSession = useCallback(async () => {
@@ -51,6 +53,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const unsubscribe = api.onUnauthorized(() => {
       setUser(null);
+      setExpired(true);
       setSessionError("");
     });
     hydrateSession();
@@ -62,6 +65,7 @@ export function AuthProvider({ children }) {
     const profile = await api.me();
     setSessionError("");
     setReturnTo(null);
+    setExpired(false);
     setUser(profile);
     return profile;
   }, []);
@@ -72,14 +76,16 @@ export function AuthProvider({ children }) {
   /** ProtectedRoute tự chuyển sang trang đăng nhập; `nextPath` là nơi mở ra sau lần đăng nhập tới. */
   const logout = useCallback((nextPath = "/") => {
     api.logout();
+    rememberLibrary("");
     setSessionError("");
+    setExpired(false);
     setReturnTo(nextPath);
     setUser(null);
   }, []);
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, sessionError, returnTo, retrySession: hydrateSession, refreshUser, login, logout }}
+      value={{ user, loading, sessionError, expired, returnTo, retrySession: hydrateSession, refreshUser, login, logout }}
     >
       {children}
     </AuthContext.Provider>
@@ -95,7 +101,7 @@ export function useAuth() {
 }
 
 export function ProtectedRoute({ roles, children }) {
-  const { user, loading, sessionError, returnTo, retrySession } = useAuth();
+  const { user, loading, sessionError, expired, returnTo, retrySession } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -123,7 +129,7 @@ export function ProtectedRoute({ roles, children }) {
 
   if (!user) {
     const from = returnTo ?? `${location.pathname}${location.search}${location.hash}`;
-    return <Navigate to="/login" state={{ from }} replace />;
+    return <Navigate to="/login" state={{ from, expired }} replace />;
   }
 
   if (roles && !hasRole(user, roles)) {

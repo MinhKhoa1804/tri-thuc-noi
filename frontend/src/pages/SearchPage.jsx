@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import * as api from "../api.js";
+import LoadError from "../components/LoadError.jsx";
 import SafeSnippet from "../components/SafeSnippet.jsx";
 
 const MAX_RESULTS = 20;
@@ -25,27 +26,21 @@ export default function SearchPage() {
   // Đánh số lượt gọi để bỏ qua câu trả lời cũ khi người dùng đổi từ khoá/học phần liên tiếp.
   const latestFetch = useRef(0);
 
-  useEffect(() => {
-    let active = true;
-    async function loadCourses() {
-      setLoadingCourses(true);
-      setCoursesError("");
-      try {
-        const list = await api.listCourses();
-        if (active) setCourses(list);
-      } catch (err) {
-        if (active) {
-          setCoursesError(err.message || "Không tải được danh sách học phần.");
-        }
-      } finally {
-        if (active) setLoadingCourses(false);
-      }
+  const loadCourses = useCallback(async () => {
+    setLoadingCourses(true);
+    setCoursesError("");
+    try {
+      setCourses(await api.listCourses());
+    } catch (err) {
+      setCoursesError(err.message || "Không tải được danh sách học phần.");
+    } finally {
+      setLoadingCourses(false);
     }
-    loadCourses();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
 
   const runSearch = useCallback(async (q, courseId) => {
     const trimmed = q.trim();
@@ -124,6 +119,12 @@ export default function SearchPage() {
     setSearchParams({});
   }
 
+  // Một nút cho cả hai phần, để mất kết nối không hiện hai lời báo giống nhau
+  function handleRetry() {
+    if (coursesError) loadCourses();
+    if (error) runSearch(urlQuery, urlCourseId);
+  }
+
   const selectedCourse = courses.find((c) => String(c.id) === String(urlCourseId));
 
   return (
@@ -195,17 +196,7 @@ export default function SearchPage() {
         </div>
       </section>
 
-      {coursesError && (
-        <div className="alert alert-error" role="alert">
-          {coursesError}
-        </div>
-      )}
-
-      {error && (
-        <div className="alert alert-error" role="alert">
-          {error}
-        </div>
-      )}
+      {(error || coursesError) && <LoadError message={error || coursesError} onRetry={handleRetry} />}
 
       {!error && (
         <section className="card list-card">

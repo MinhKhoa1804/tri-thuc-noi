@@ -25,7 +25,7 @@ Phiên trò chuyện cũ nằm lại ở máy cũ. Đọc `CLAUDE.md`, tệp nà
 
 **Đã xong:** mọi chức năng của đề (M-01 đến M-15), báo cáo, slide, 369 kiểm thử đều đạt. Dữ liệu có 24 tài khoản giả lập và 19 tài liệu, trong đó 18 học liệu mẫu.
 
-**Đang chờ:** Phần còn lại của G-07 giao cho Hải. G-04 bỏ, không làm. G-01 (Hưng, xem `docs/MAY_CHU.md`), G-02 (Hưng), G-05 (Hưng, Đức Anh), G-06 (Đức Anh), G-07 và G-08 (Hưng) đã xong. Bảng ai làm việc nào ở đầu `docs/TASKS.md`.
+**Đang chờ:** G-09 (bảy việc cải thiện) giao cho Hưng. Phần còn lại của G-07 giao cho Hải. G-04 bỏ, không làm. G-01 (Hưng, xem `docs/MAY_CHU.md`), G-02 (Hưng), G-05 (Hưng, Đức Anh), G-06 (Đức Anh), G-07 và G-08 (Hưng) đã xong. Bảng ai làm việc nào ở đầu `docs/TASKS.md`.
 
 **Cách làm việc Khoa đã thống nhất:**
 - Trả lời bằng tiếng Việt, tránh thuật ngữ, lệnh nào cần chạy thì đưa nguyên lệnh.

@@ -1,6 +1,6 @@
 // Trang Thư viện học liệu: cây học phần -> chương, bộ lọc, danh sách tài liệu, tải lên.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api.js";
 import { hasRole, useAuth } from "../AuthContext.jsx";
 import {
@@ -11,6 +11,12 @@ import {
   formatLocalDateTime,
 } from "../components/DocumentMeta.jsx";
 import LibraryUploadModal from "../components/LibraryUploadModal.jsx";
+import LoadError from "../components/LoadError.jsx";
+import { readingPage, rememberLibrary } from "../progress.js";
+
+/** Địa chỉ do người dùng sửa được: mã không phải số, lựa chọn không có trong danh sách thì coi như không lọc. */
+const idIn = (params, name) => (/^\d{1,9}$/.test(params.get(name)) ? params.get(name) : "");
+const optionIn = (params, name, options) => options.find((item) => item.value === params.get(name))?.value ?? "";
 
 export default function LibraryPage() {
   const { user } = useAuth();
@@ -19,46 +25,51 @@ export default function LibraryPage() {
 
   const [courses, setCourses] = useState([]);
   const [expandedCourses, setExpandedCourses] = useState({});
-  const [selectedCourseId, setSelectedCourseId] = useState("");
-  const [selectedChapterId, setSelectedChapterId] = useState("");
 
-  const [searchInput, setSearchInput] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
-  const [kindFilter, setKindFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  // Bộ lọc nằm trên địa chỉ nên mở tài liệu rồi quay lại, tải lại trang hay gửi đường dẫn đều giữ nguyên
+  const [params, setParams] = useSearchParams();
+  const selectedCourseId = idIn(params, "course_id");
+  const selectedChapterId = idIn(params, "chapter_id");
+  const appliedQuery = params.get("q") ?? "";
+  const kindFilter = optionIn(params, "kind", DOCUMENT_KIND_OPTIONS);
+  const statusFilter = optionIn(params, "status", VERSION_STATUS_OPTIONS);
+  const [searchInput, setSearchInput] = useState(appliedQuery);
 
   const [documents, setDocuments] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [loadingDocs, setLoadingDocs] = useState(true);
-  const [error, setError] = useState("");
+  const [coursesError, setCoursesError] = useState("");
+  const [docsError, setDocsError] = useState("");
+  const [error, setError] = useState(""); // lỗi khi tải tệp về máy
   const [downloadingId, setDownloadingId] = useState(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    async function fetchCourses() {
-      setLoadingCourses(true);
-      try {
-        const list = await api.listCourses();
-        if (!active) return;
-        setCourses(list);
-        const initialExpanded = {};
-        list.forEach((c) => {
-          initialExpanded[c.id] = true;
-        });
-        setExpandedCourses(initialExpanded);
-      } catch (err) {
-        if (active) setError(err.message || "Không tải được danh sách học phần.");
-      } finally {
-        if (active) setLoadingCourses(false);
-      }
+  const fetchCourses = useCallback(async () => {
+    setLoadingCourses(true);
+    setCoursesError("");
+    try {
+      const list = await api.listCourses();
+      setCourses(list);
+      setExpandedCourses(Object.fromEntries(list.map((course) => [course.id, true])));
+    } catch (err) {
+      setCoursesError(err.message || "Không tải được danh sách học phần.");
+    } finally {
+      setLoadingCourses(false);
     }
-    fetchCourses();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
+
+  useEffect(() => {
+    const search = params.toString();
+    rememberLibrary(search ? `?${search}` : "");
+  }, [params]);
+
+  // Bấm "Thư viện" trên thanh đầu trang hoặc nút Lùi: ô tìm phải khớp với danh sách đang hiện
+  useEffect(() => setSearchInput(appliedQuery), [appliedQuery]);
 
   // Đánh số lượt gọi: bấm nhanh nhiều học phần thì chỉ nhận câu trả lời của lượt cuối.
   const latestFetch = useRef(0);
@@ -66,7 +77,7 @@ export default function LibraryPage() {
   const fetchDocuments = useCallback(async () => {
     const turn = ++latestFetch.current;
     setLoadingDocs(true);
-    setError("");
+    setDocsError("");
     try {
       const list = await api.listDocuments({
         course_id: selectedCourseId || undefined,
@@ -76,7 +87,7 @@ export default function LibraryPage() {
       if (turn === latestFetch.current) setDocuments(list);
     } catch (err) {
       if (turn === latestFetch.current) {
-        setError(err.message || "Không tải được danh sách tài liệu.");
+        setDocsError(err.message || "Không tải được danh sách tài liệu.");
       }
     } finally {
       if (turn === latestFetch.current) setLoadingDocs(false);
@@ -120,33 +131,42 @@ export default function LibraryPage() {
     }));
   }
 
+  /** Đổi một phần bộ lọc, phần không nhắc tới giữ nguyên. Thay địa chỉ tại chỗ để nút Lùi không đi qua từng lần lọc. */
+  function changeFilters(changes) {
+    const next = new URLSearchParams(params);
+    for (const [name, value] of Object.entries(changes)) {
+      if (value) next.set(name, value);
+      else next.delete(name);
+    }
+    setParams(next, { replace: true });
+  }
+
   function selectAll() {
-    setSelectedCourseId("");
-    setSelectedChapterId("");
+    changeFilters({ course_id: "", chapter_id: "" });
   }
 
   function selectCourse(courseId) {
-    setSelectedCourseId(String(courseId));
-    setSelectedChapterId("");
+    changeFilters({ course_id: courseId, chapter_id: "" });
     setExpandedCourses((prev) => ({ ...prev, [courseId]: true }));
   }
 
   function selectChapter(courseId, chapterId) {
-    setSelectedCourseId(String(courseId));
-    setSelectedChapterId(String(chapterId));
+    changeFilters({ course_id: courseId, chapter_id: chapterId });
   }
 
   function handleSearchSubmit(event) {
     event.preventDefault();
-    setAppliedQuery(searchInput.trim());
+    changeFilters({ q: searchInput.trim() });
   }
 
   function handleResetFilters() {
     setSearchInput("");
-    setAppliedQuery("");
-    setKindFilter("");
-    setStatusFilter("");
-    selectAll();
+    setParams({}, { replace: true });
+  }
+
+  function handleRetry() {
+    if (coursesError) fetchCourses();
+    if (docsError) fetchDocuments();
   }
 
   async function handleDownload(doc) {
@@ -294,7 +314,7 @@ export default function LibraryPage() {
               <select
                 aria-label="Lọc theo loại tài liệu"
                 value={kindFilter}
-                onChange={(e) => setKindFilter(e.target.value)}
+                onChange={(e) => changeFilters({ kind: e.target.value })}
               >
                 <option value="">Mọi loại tài liệu</option>
                 {DOCUMENT_KIND_OPTIONS.map((item) => (
@@ -307,7 +327,7 @@ export default function LibraryPage() {
               <select
                 aria-label="Lọc theo trạng thái xử lý"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
+                onChange={(e) => changeFilters({ status: e.target.value })}
               >
                 <option value="">Mọi trạng thái</option>
                 {VERSION_STATUS_OPTIONS.map((item) => (
@@ -330,6 +350,7 @@ export default function LibraryPage() {
             </form>
           </div>
 
+          {(docsError || coursesError) && <LoadError message={docsError || coursesError} onRetry={handleRetry} />}
           {error && (
             <div className="alert alert-error" role="alert">
               {error}
@@ -345,13 +366,13 @@ export default function LibraryPage() {
             <div className="list-header">
               <h2>{activeScopeTitle}</h2>
               <span className="muted">
-                {loadingDocs ? "Đang tải..." : `${filteredDocuments.length} tài liệu`}
+                {loadingDocs ? "Đang tải..." : !docsError && `${filteredDocuments.length} tài liệu`}
               </span>
             </div>
 
             {loadingDocs ? (
               <p className="muted list-empty">Đang tải danh sách tài liệu...</p>
-            ) : filteredDocuments.length === 0 ? (
+            ) : docsError ? null : filteredDocuments.length === 0 ? (
               <p className="muted list-empty">
                 Không có tài liệu phù hợp với bộ lọc hiện tại.
               </p>
@@ -361,6 +382,7 @@ export default function LibraryPage() {
                   const course = courseMap[doc.course_id];
                   const chapter = chapterMap[doc.chapter_id];
                   const version = doc.current_version;
+                  const resumeAt = readingPage(user.id, doc.id, version?.id);
 
                   return (
                     <article key={doc.id} className="doc-item">
@@ -390,6 +412,11 @@ export default function LibraryPage() {
                       </div>
 
                       <div className="doc-item-actions">
+                        {resumeAt && (
+                          <Link to={`/read/${version.id}/${resumeAt}`} className="btn btn-secondary btn-sm">
+                            Đọc tiếp trang {resumeAt}
+                          </Link>
+                        )}
                         <Link
                           to={`/documents/${doc.id}`}
                           className="btn btn-secondary btn-sm"

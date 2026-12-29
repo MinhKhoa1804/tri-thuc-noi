@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as api from "../api.js";
 import { ROLE_LABELS, isAdmin, useAuth } from "../AuthContext.jsx";
 import DeleteButton from "../components/DeleteButton.jsx";
+import LoadError from "../components/LoadError.jsx";
 import RosterImport from "../components/RosterImport.jsx";
 
 const PAGE_SIZE = 50; // khớp PAGE_SIZE ở backend/app/modules/auth/admin.py
@@ -60,12 +61,7 @@ function useList(fetcher) {
     reload();
   }, [reload]);
   const status = error ? (
-    <div className="alert alert-error" role="alert">
-      {error}{" "}
-      <button type="button" className="btn btn-secondary btn-sm" onClick={reload}>
-        Thử lại
-      </button>
-    </div>
+    <LoadError message={error} onRetry={reload} />
   ) : (
     !items && <p className="muted">Đang tải...</p>
   );
@@ -262,9 +258,10 @@ function UsersTab() {
     return () => clearTimeout(timer);
   }, [load, filters.q]);
 
+  const loadClasses = useCallback(() => api.listClassDetails().then(setClasses, () => setClasses([])), []);
   useEffect(() => {
-    api.listClassDetails().then(setClasses, () => setClasses([]));
-  }, []);
+    loadClasses();
+  }, [loadClasses]);
 
   const setFilter = (name) => (event) => setFilters({ ...filters, [name]: event.target.value, page: 1 });
 
@@ -364,9 +361,13 @@ function UsersTab() {
         />
       )}
       {error && (
-        <div className="alert alert-error" role="alert">
-          {error}
-        </div>
+        <LoadError
+          message={error}
+          onRetry={() => {
+            load();
+            if (classes.length === 0) loadClasses();
+          }}
+        />
       )}
       {!data && !error && <p className="muted">Đang tải...</p>}
 

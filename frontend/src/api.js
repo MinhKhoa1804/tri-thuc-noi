@@ -149,7 +149,8 @@ async function open(path, options = {}) {
 
   if (!res.ok) {
     const data = await readJson(res);
-    if (res.status === 401 && path !== "/auth/login") {
+    // Câu trả lời muộn của phiên cũ không được làm mất phiên vừa đăng nhập lại
+    if (res.status === 401 && path !== "/auth/login" && token === getToken()) {
       handleUnauthorized();
     }
     const detail = data?.detail || `Lỗi máy chủ (mã ${res.status}).`;

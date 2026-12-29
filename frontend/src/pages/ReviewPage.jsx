@@ -5,6 +5,7 @@ import * as api from "../api.js";
 import AnswerText from "../components/AnswerText.jsx";
 import CitationPanel from "../components/CitationPanel.jsx";
 import { formatLocalDateTime } from "../components/DocumentMeta.jsx";
+import LoadError from "../components/LoadError.jsx";
 import QaFlagForm from "../components/QaFlagForm.jsx";
 
 const PAGE_SIZE = 20;
@@ -31,27 +32,21 @@ export default function ReviewPage() {
   const latestFetch = useRef(0);
   const citationPanelRef = useRef(null);
 
-  useEffect(() => {
-    let active = true;
-    async function loadCourses() {
-      setLoadingCourses(true);
-      setCoursesError("");
-      try {
-        const list = await api.listCourses();
-        if (active) setCourses(list);
-      } catch (err) {
-        if (active) {
-          setCoursesError(err.message || "Không tải được danh sách học phần.");
-        }
-      } finally {
-        if (active) setLoadingCourses(false);
-      }
+  const loadCourses = useCallback(async () => {
+    setLoadingCourses(true);
+    setCoursesError("");
+    try {
+      setCourses(await api.listCourses());
+    } catch (err) {
+      setCoursesError(err.message || "Không tải được danh sách học phần.");
+    } finally {
+      setLoadingCourses(false);
     }
-    loadCourses();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
 
   const loadLogs = useCallback(async () => {
     const turn = ++latestFetch.current;
@@ -169,6 +164,12 @@ export default function ReviewPage() {
     return `${(latencyMs / 1000).toFixed(1)} giây`;
   }
 
+  // Một nút cho cả hai phần, để mất kết nối không hiện hai lời báo giống nhau
+  function handleRetry() {
+    if (coursesError) loadCourses();
+    if (error) loadLogs();
+  }
+
   const activeLog = items.find((item) => item.id === activeSource.logId);
   const activeCitations = activeLog?.citations || [];
 
@@ -231,21 +232,15 @@ export default function ReviewPage() {
         </div>
       </section>
 
-      {coursesError && (
-        <div className="alert alert-error" role="alert">
-          {coursesError}
-        </div>
-      )}
-
       {notice && (
         <div className="alert alert-success alert-sticky" role="status">
           {notice}
         </div>
       )}
 
-      {error && (
-        <div className="alert alert-error alert-sticky" role="alert">
-          {error}
+      {(error || coursesError) && (
+        <div className="alert-sticky">
+          <LoadError message={error || coursesError} onRetry={handleRetry} />
         </div>
       )}
 

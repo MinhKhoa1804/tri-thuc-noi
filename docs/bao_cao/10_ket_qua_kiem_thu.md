@@ -14,7 +14,7 @@ Mọi đáp án và trang đúng được chốt trước khi chạy đo. Cách 
 
 ## 2. Kiểm thử tự động
 
-Bộ kiểm thử viết bằng `pytest`, gồm 369 trường hợp, tất cả đều đạt (chạy ngày 29/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
+Bộ kiểm thử viết bằng `pytest`, gồm 388 trường hợp, tất cả đều đạt (chạy ngày 29/12/2026). Mô hình ngôn ngữ được thay bằng bản giả nên kiểm thử chạy nhanh và cho kết quả ổn định.
 
 | Tệp kiểm thử | Số trường hợp | Kiểm tra |
 |---|---|---|
@@ -25,11 +25,13 @@ Bộ kiểm thử viết bằng `pytest`, gồm 369 trường hợp, tất cả 
 | `test_ask` | 29 | Trộn hạng, đánh số nguồn, từ chối, lọc câu không căn cứ, quyền xem nhật ký |
 | `test_ask_stream` | 31 | Chỉ hiện câu đã kiểm tra, lịch sử riêng từng người, rút quyền, rời trang giữa chừng, gợi ý |
 | `test_study` | 31 | Chia mục, TextRank, kiểm tra thẻ, ghép trắc nghiệm, bộ bị xoá khi đang sinh |
-| `test_library` | 31 | Tải lên, phiên bản, quyền xem và tải, tệp giả định dạng |
+| `test_library` | 36 | Tải lên, phiên bản, quyền xem và tải, tệp giả định dạng, cảnh báo tệp trùng |
 | `test_auth`, `test_admin`, `test_roster` | 32 | Đăng nhập, token giả, khoá tài khoản, nhập Excel |
 | `test_profile` | 9 | Chỉ sửa được hồ sơ của mình, dữ liệu nhập sai bị từ chối |
 | `test_co_admin` | 14 | Đồng quản trị viên không động được tới quản trị viên khác, chuyển quyền tối cao |
 | `test_public_server` | 12 | Chặn dò mật khẩu, phục vụ giao diện, đổi mật khẩu mẫu |
+| `test_password_confirm` | 11 | Giới hạn lần thử khi đổi mật khẩu và chuyển quyền, đặt lại mật khẩu quản trị viên |
+| `test_field_labels` | 3 | Báo lỗi nhập liệu bằng tên ô tiếng Việt |
 | `test_notices` | 21 | Ai gửi được cho ai, việc khẩn lên đầu, tình trạng từng người nhận |
 | `test_analytics` | 16 | Đếm theo ngày, gom chủ đề |
 | `test_backup` | 23 | Phục hồi đúng trạng thái cũ, bản sao lưu hỏng bị từ chối |

@@ -68,8 +68,22 @@ export default function LibraryPage() {
     rememberLibrary(search ? `?${search}` : "");
   }, [params]);
 
-  // Bấm "Thư viện" trên thanh đầu trang hoặc nút Lùi: ô tìm phải khớp với danh sách đang hiện
-  useEffect(() => setSearchInput(appliedQuery), [appliedQuery]);
+  // Bấm "Thư viện" trên thanh đầu trang hoặc nút Lùi: ô tìm phải khớp với danh sách đang hiện.
+  // Từ khoá do chính ô tìm vừa gửi thì bỏ qua, nếu không chữ gõ thêm trong lúc chờ và dấu cách cuối sẽ bị mất.
+  const sentQuery = useRef(appliedQuery);
+  useEffect(() => {
+    if (appliedQuery !== sentQuery.current) setSearchInput(appliedQuery);
+    sentQuery.current = appliedQuery;
+  }, [appliedQuery]);
+
+  // Lọc ngay khi gõ: chờ 250 ms sau lần gõ cuối để không gọi máy chủ theo từng phím
+  useEffect(() => {
+    if (searchInput.trim() === appliedQuery) return undefined;
+    const timer = setTimeout(applySearch, 250);
+    return () => clearTimeout(timer);
+    // params có ở đây để hẹn giờ luôn dùng bộ lọc mới nhất
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput, params]);
 
   // Đánh số lượt gọi: bấm nhanh nhiều học phần thì chỉ nhận câu trả lời của lượt cuối.
   const latestFetch = useRef(0);
@@ -154,9 +168,15 @@ export default function LibraryPage() {
     changeFilters({ course_id: courseId, chapter_id: chapterId });
   }
 
+  function applySearch() {
+    sentQuery.current = searchInput.trim();
+    changeFilters({ q: sentQuery.current });
+  }
+
+  /** Bấm Enter thì lọc luôn, không chờ. */
   function handleSearchSubmit(event) {
     event.preventDefault();
-    changeFilters({ q: searchInput.trim() });
+    applySearch();
   }
 
   function handleResetFilters() {
@@ -337,9 +357,6 @@ export default function LibraryPage() {
                 ))}
               </select>
 
-              <button type="submit" className="btn btn-primary btn-sm">
-                Lọc
-              </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"

@@ -479,6 +479,12 @@ export async function uploadDocument(formData) {
   });
 }
 
+/** Tài liệu mình được xem đang chứa đúng tệp có mã sha256 này. */
+export async function findSameFile(sha256) {
+  if (USE_MOCK) return []; // dữ liệu giả không có tệp thật để so
+  return request(`/documents/same-file${buildQuery({ sha256 })}`);
+}
+
 export async function updateDocument(id, payload = {}) {
   if (USE_MOCK) {
     await delay(200);

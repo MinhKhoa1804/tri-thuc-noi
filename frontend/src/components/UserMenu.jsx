@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ROLE_LABELS, useAuth } from "../AuthContext.jsx";
+import { useEscape } from "../escape.js";
 import { useInstall } from "../install.js";
 import { THEMES, useTheme } from "../theme.js";
 import Avatar from "./Avatar.jsx";
@@ -20,20 +21,18 @@ export default function UserMenu({ onOpen, onGuide }) {
     function closeOutside(event) {
       if (!rootRef.current.contains(event.target)) setOpen(false);
     }
-    function closeOnEscape(event) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current.focus();
-    }
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("focusin", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
     return () => {
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("focusin", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
+
+  useEscape(open, () => {
+    setOpen(false);
+    buttonRef.current.focus();
+  });
 
   if (!user) return null;
 

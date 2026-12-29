@@ -89,6 +89,11 @@ class DocumentPatch(BaseModel):
     license_note: ShortText | None = None
 
 
+class SameFile(_FromDb):
+    id: int
+    title: str
+
+
 class DocumentOut(BaseModel):
     id: int
     course_id: int

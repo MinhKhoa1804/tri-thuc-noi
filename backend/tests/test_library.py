@@ -1,5 +1,6 @@
 """Test quản lý học liệu: học phần, tải lên, phiên bản, phân quyền."""
 
+import hashlib
 import io
 import zipfile
 
@@ -317,3 +318,38 @@ def test_allowed_version_ids_uses_newest_ready_version(api, db, doc, users):
     assert allowed_version_ids(db, student) == {v1}
     set_status(v2, "ready")
     assert allowed_version_ids(db, student) == {v2}
+
+
+# ---------- Cảnh báo tệp trùng ----------
+
+
+def same_file(api, content=PDF):
+    return api("GET", f"/documents/same-file?sha256={hashlib.sha256(content).hexdigest()}")
+
+
+def test_same_file_lists_only_visible_documents(client, db, api, course, doc, users):
+    other = User(username="gv2", full_name="gv2", role="lecturer", password_hash=users["lecturer"].password_hash)
+    db.add(other)
+    db.commit()
+    other = Api(client, other)
+    expected = [{"id": doc["id"], "title": doc["title"]}]
+    assert same_file(api["lecturer"]).json() == expected
+    assert same_file(api["admin"]).json() == expected
+    assert same_file(other).json() == []  # tài liệu riêng tư của người khác: không để lộ
+    grant(api, doc, {"role": "lecturer", "can_view": True})
+    assert same_file(other).json() == expected
+    assert same_file(api["student"]).status_code == 403
+    assert same_file(api["lecturer"], b"%PDF-khac").json() == []
+    assert other.upload(course["id"]).status_code == 201  # chỉ cảnh báo, vẫn tải lên được
+
+
+def test_same_file_looks_at_old_versions_once(api, doc):
+    for content in (PDF + b"2", PDF):  # quay lại tệp của phiên bản 1
+        assert api["lecturer"].new_version(doc["id"], content).status_code == 201
+    assert [d["id"] for d in same_file(api["lecturer"]).json()] == [doc["id"]]
+    assert [d["id"] for d in same_file(api["lecturer"], PDF + b"2").json()] == [doc["id"]]
+
+
+@pytest.mark.parametrize("sha256", ["", "abc", "Z" * 64])
+def test_same_file_rejects_bad_hash(api, sha256):
+    assert api["lecturer"]("GET", f"/documents/same-file?sha256={sha256}").status_code == 422

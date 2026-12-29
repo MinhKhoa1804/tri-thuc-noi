@@ -1,7 +1,9 @@
 // Modal tải lên tài liệu học liệu mới (PDF, DOCX, PPTX).
 import { useEffect, useState } from "react";
 import * as api from "../api.js";
+import { useEscape } from "../escape.js";
 import { DOCUMENT_KIND_OPTIONS } from "./DocumentMeta.jsx";
+import SameFileWarning from "./SameFileWarning.jsx";
 
 export default function LibraryUploadModal({
   open,
@@ -37,6 +39,12 @@ export default function LibraryUploadModal({
   useEffect(() => {
     if (open && !courseId && courses?.[0]) setCourseId(String(courses[0].id));
   }, [open, courseId, courses]);
+
+  // Esc chỉ đóng khi chưa nhập gì, để lỡ tay không mất phần đã nhập. Muốn bỏ thì bấm Huỷ
+  const typed = Boolean(title || author || licenseNote || file);
+  useEscape(open, () => {
+    if (!typed && !submitting) onClose();
+  });
 
   if (!open) return null;
 
@@ -220,6 +228,8 @@ export default function LibraryUploadModal({
               </span>
             )}
           </div>
+
+          <SameFileWarning file={file} />
 
           {error && (
             <div className="alert alert-error" role="alert">
